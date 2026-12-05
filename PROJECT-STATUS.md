@@ -36,3 +36,13 @@ For every meaningful milestone append a dated entry with agent, commit/branch, c
 
 ## Log
 - 2026-12-05 | ChatGPT | Created shared status from committed feature and review document; no app code changed, no release approved. Codex conversation contents and test output remain unverified.
+
+## Owner clarification and execution priority (2026-12-05)
+RaiKiba is not a checklist. The owner explicitly requires Wedding Ready to be integrated into actual functionality, with less discussion and more execution. Supersede the checklist-first interpretation and the previous review-first sequence where it delays functional improvements. Retain existing seasonal dates, progress, artwork, privacy and XP safeguards. Do not add duplicate tracking or make the Today card the primary mechanism for completing habits.
+- Training: make accessible, goal-aligned home sessions actionable inside the existing training flow, with illustrated guidance, appropriate alternatives and canonical activity logging; recovery remains valid.
+- Meals: improve existing recipe selection and meal planning to surface practical balanced options, using existing preferences and ingredients; do not substitute a generic balanced-meal checkbox for actual guidance or classify foods categorically as unhealthy.
+- Shopping: connect recommended meals to existing pantry and shopping functionality, retaining quantities, prices and manual edits.
+- Appearance: improve existing skincare and makeup guidance and scheduling where relevant, reuse existing routines, artwork and records; do not create a parallel routine tracker.
+- Today: surface a concise, visually integrated recommendation/next action and progress derived from existing records wherever possible. Retain manual confirmation only where there is a genuine evidence gap, not as a substitute for functionality. Seasonal objectives should be temporary; beneficial underlying improvements persist.
+- Execute on the preview branch after checking for concurrent/uncommitted work. Resolve straightforward decisions autonomously; reuse existing tests and add targeted checks for changed flows, no duplication, privacy and expiry. Produce an actual mobile preview and concise owner review; recover prior mockups if accessible, but missing mockups should not block functional integration. No merge or deployment without explicit owner approval. Live backend and iOS release gates remain.
+- Next action for Codex: implement the above functional integration rather than repeat the initial audit. Update this status with concrete changes and evidence. ChatGPT cannot initiate or control the existing Codex session directly.
