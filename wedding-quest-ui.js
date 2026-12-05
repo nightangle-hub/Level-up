@@ -95,10 +95,10 @@
     const cutoff = progress.cutoff ?? 30;
     const configs = {
       morning: ['Morning care', 'After waking, use gentle skincare and SPF. Follow prescribed care if applicable.', 'appearance-morning'],
-      meals: ['Balanced meals', 'Choose satisfying meals with protein, carbs and vegetables. Include fruit, water and snacks as needed.', 'dinner'],
+      meals: ['Balanced meals', 'Choose satisfying meals with protein, carbs and vegetables. Include fruit, water and snacks as needed.', 'pantry-meals'],
       move: ['Move or recover', 'Walking, accessible movement, prescribed rehab or rest all count.', 'training'],
       evening: ['Evening care', 'Use gentle skincare and leave skin alone when you feel the urge to pick.', 'appearance-evening'],
-      sleep: ['Wind down', `Finish essentials before gaming. Stop gaming ${cutoff} minutes before bed and shift sleep times gradually to allow enough rest.`],
+      sleep: ['Wind down', `Finish essentials before gaming. Stop gaming ${cutoff} minutes before bed and shift sleep times gradually to allow enough rest.`, 'wedding-wind-down'],
       focus: ['Focus time', `Spend ${progress.focus} minutes on personal development.`],
       prep: ['Event preparation', 'Complete one concrete task.']
     };
@@ -116,7 +116,7 @@
         `<option value="${i}"${i === task ? ' selected' : ''}>${name}</option>`).join('')}</select></label>` : '';
       return `<li><div><strong>${name}</strong>${done[key] ? '<span class="wedding-done"> · Done</span>' : ''}
         <p class="small">${hint}</p>${choice}${key === 'prep' ? noteForm(day) : ''}${move}</div><div class="wedding-tools">
-        ${view ? link(view, key === 'meals' ? 'Meals' : key === 'move' ? 'Train' : 'Routine') : ''}
+        ${view ? link(view, key === 'meals' ? 'Meals' : key === 'move' ? 'Train' : key === 'sleep' ? 'Wind-down plan' : 'Routine') : ''}
         ${key === 'move' ? control('recovery', log.recovery ? 'Undo recovery' : 'Choose recovery',
           `aria-pressed="${!!log.recovery}" data-value="${!log.recovery}"`) : ''}${mark}</div></li>`;
     }).join('');
@@ -143,9 +143,9 @@
     return section(header(active ? 'Wedding Ready' : 'Daily habits', active
       ? `${chapter.name} · ${chapter.count} of ${chapter.target} days toward this chapter · ${Q.daysLeft(day)} day${Q.daysLeft(day) === 1 ? '' : 's'} left`
       : 'Keep the routines that help you.') +
-      ((active || progress.habits) ? `<div class="wedding-progress"><span>${complete} of ${keys.length} actions today</span>
+      ((active || progress.habits) ? `${recommendation}<div class="wedding-progress"><span>${complete} of ${keys.length} actions today</span>
       <progress value="${complete}" max="${keys.length}" aria-label="Daily actions"></progress></div>
-      ${recommendation}<details data-wedding-detail="check-ins"${details.has('check-ins') ? ' open' : ''}>
+      <details data-wedding-detail="check-ins"${details.has('check-ins') ? ' open' : ''}>
        <summary>Daily check-ins</summary><ul>${renderedRows}</ul></details>` : '') + archive + options);
   }
 

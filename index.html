@@ -2054,7 +2054,19 @@ const preConvenienceRender=render;render=function(){preConvenienceRender();addCo
   $('status').textContent=finished?'Done for today. Nice work.':L.steps.length+' steps. Do them in order, then tap Done at the end.';
   if(['street','date'].includes(L.id)&&!finished)$('status').textContent+=' Allow extra time for your hair to air-dry.';
   $('more').innerHTML=LOOKS.filter(l=>!['office','street'].includes(l.id)).map(l=>'<button type="button" data-look="'+l.id+'" data-more="true" aria-pressed="'+(st.look===l.id)+'"><span>'+l.name+' · '+l.alias+'<small>About '+l.mins+' min. '+esc2(l.tag)+'</small></span><span>Use today</span></button>').join('');
-  const gr=$('guideRow');if(gr){if(L.guide){gr.hidden=false;$('guideImg').src='assets/guides/'+L.guide;$('guideImg').alt=L.name+' hair guide';$('saveGuide').dataset.guide=L.guide;$('guideDetails').open=false}else{gr.hidden=true}}
+  const gr=$('guideRow'),guideImg=$('guideImg');
+  if(gr&&guideImg){
+   gr.hidden=true;
+   if(L.guide){
+    $('guideDetails').open=false;
+    guideImg.onload=()=>{if(token===renderToken)gr.hidden=false};
+    guideImg.alt=L.name+' hair guide';
+    guideImg.loading='eager';
+    $('saveGuide').dataset.guide=L.guide;
+    guideImg.src='assets/guides/'+L.guide;
+    if(guideImg.complete&&guideImg.naturalWidth)gr.hidden=false;
+   }
+  }
   renderPhotos(L.id,token);if(control.message())notice(control.message())}
  function toTop(){const de=document.documentElement,pb=de.style.scrollBehavior;de.style.scrollBehavior='auto';scrollTo(0,0);de.scrollTop=0;document.body.scrollTop=0;de.style.scrollBehavior=pb}
  document.addEventListener('click',e=>{if(!e.target.closest('#luApp'))return;const b=e.target.closest('button');if(!b)return;
@@ -2064,7 +2076,7 @@ const preConvenienceRender=render;render=function(){preConvenienceRender();addCo
  document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('#luApp .slot label')){e.preventDefault();e.target.querySelector('input').click()}});
  document.addEventListener('change',async e=>{const input=e.target;if(input.type!=='file'||!input.closest('#luApp')||!input.files?.[0])return;const file=input.files[0],slot=input.closest('.slot'),look=control.get().look,key=photoKey(slot.dataset.photo,look);input.value='';if(!file.type.startsWith('image/')||file.size>20*1024*1024){notice('Choose an image under 20 MB. Your saved photo is unchanged.');return}let url;try{url=URL.createObjectURL(file);const img=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(Error('This image format could not be opened. Try JPEG or PNG.'));image.src=url});const k=Math.min(1,1200/Math.max(img.naturalWidth,img.naturalHeight)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*k));canvas.height=Math.max(1,Math.round(img.naturalHeight*k));canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);await putPhoto(key,canvas.toDataURL('image/jpeg',.82));await renderPhotos(control.get().look,renderToken)}catch(err){notice('Photo not changed. '+err.message)}finally{if(url)URL.revokeObjectURL(url)}});
  window.addEventListener('focus',render);document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
- const LU="<div id=\"luApp\"><div class=\"wrap\">\u0000BACK\u0000<p class=\"micro\">Appearance</p><h1>Your looks</h1>\n<p class=\"sub\">Pick a look, follow the photos, tap Done at the end.</p>\n<div class=\"card\" id=\"main\">\n <p class=\"micro\" id=\"micro\"></p><h2 id=\"title\"></h2><p class=\"sub\" id=\"tag\" style=\"margin:2px 0 0\"></p>\n <div class=\"chips\" id=\"chips\" role=\"group\" aria-label=\"Look\"></div>\n <figure class=\"hero\" id=\"hero\" style=\"margin:6px 0 0\"></figure>\n <p class=\"status\" id=\"status\"></p>\n <div id=\"steps\"></div>\n <div class=\"row\"><button class=\"btn\" id=\"finish\" type=\"button\">Done for today</button><button class=\"btn ghost\" id=\"undo\" type=\"button\">Undo</button></div>\n <div id=\"guideRow\" style=\"margin-top:8px\" hidden><details id=\"guideDetails\"><summary class=\"btn ghost\" style=\"cursor:pointer;display:inline-block\">Hair guide</summary><div style=\"margin:8px 0\"><img id=\"guideImg\" src=\"\" alt=\"Hair guide\" style=\"width:100%;border-radius:8px\" loading=\"lazy\"><div class=\"row\" style=\"margin-top:6px\"><button class=\"btn ghost\" id=\"saveGuide\" type=\"button\" style=\"font-size:.85em\">Save to photos</button></div></div></details></div>\n <p id=\"saveNotice\" class=\"lunote\" role=\"status\" aria-live=\"polite\"></p>\n <details class=\"tools\"><summary>My photo and monthly check</summary>\n  <p class=\"note\">My photo is today's photo for this look, same light and same spot. The baseline is one bare-faced daylight photo, retaken about once a month. Last month fills in by itself. Stop any product that stings. No heat on hair in any look.</p>\n  <div class=\"photos\"><div class=\"slot\" data-photo=\"mine\"><b>My photo</b>Today<label tabindex=\"0\" role=\"button\">Add photo<input type=\"file\" accept=\"image/*\" hidden></label></div><div class=\"slot\" data-photo=\"base\"><b>Baseline</b>This month<label tabindex=\"0\" role=\"button\">Add photo<input type=\"file\" accept=\"image/*\" hidden></label></div><div class=\"slot\" data-photo=\"base0\"><b>Baseline</b>Last month<label tabindex=\"0\" role=\"button\">Add photo<input type=\"file\" accept=\"image/*\" hidden></label></div></div>\n </details>\n</div>\n<details class=\"card more-card\"><summary>More looks</summary><div class=\"more\" id=\"more\"></div></details>\n<div class=\"routine-nav\"><button type=\"button\" class=\"rowlink\" data-action=\"open\" data-view=\"appearance-morning\">Morning skin routine →</button><button type=\"button\" class=\"rowlink\" data-action=\"open\" data-view=\"appearance-evening\">Evening skin routine →</button><button type=\"button\" class=\"rowlink\" data-action=\"open\" data-view=\"appearance-care\">Care & reference →</button></div>\n</div></div>";
+ const LU="<div id=\"luApp\"><div class=\"wrap\">\u0000BACK\u0000<p class=\"micro\">Appearance</p><h1>Your looks</h1>\n<p class=\"sub\">Pick a look, follow its steps, then tap Done.</p>\n<div class=\"card\" id=\"main\">\n <p class=\"micro\" id=\"micro\"></p><h2 id=\"title\"></h2><p class=\"sub\" id=\"tag\" style=\"margin:2px 0 0\"></p>\n <div class=\"chips\" id=\"chips\" role=\"group\" aria-label=\"Look\"></div>\n <figure class=\"hero\" id=\"hero\" style=\"margin:6px 0 0\"></figure>\n <p class=\"status\" id=\"status\"></p>\n <div id=\"steps\"></div>\n <div class=\"row\"><button class=\"btn\" id=\"finish\" type=\"button\">Done for today</button><button class=\"btn ghost\" id=\"undo\" type=\"button\">Undo</button></div>\n <div id=\"guideRow\" style=\"margin-top:8px\" hidden><details id=\"guideDetails\"><summary class=\"btn ghost\" style=\"cursor:pointer;display:inline-block\">Hair guide</summary><div style=\"margin:8px 0\"><img id=\"guideImg\" src=\"\" alt=\"Hair guide\" style=\"width:100%;border-radius:8px\" loading=\"lazy\"><div class=\"row\" style=\"margin-top:6px\"><button class=\"btn ghost\" id=\"saveGuide\" type=\"button\" style=\"font-size:.85em\">Save to photos</button></div></div></details></div>\n <p id=\"saveNotice\" class=\"lunote\" role=\"status\" aria-live=\"polite\"></p>\n <details class=\"tools\"><summary>My photo and monthly check</summary>\n  <p class=\"note\">My photo is today's photo for this look, same light and same spot. The baseline is one bare-faced daylight photo, retaken about once a month. Last month fills in by itself. Stop any product that stings. No heat on hair in any look.</p>\n  <div class=\"photos\"><div class=\"slot\" data-photo=\"mine\"><b>My photo</b>Today<label tabindex=\"0\" role=\"button\">Add photo<input type=\"file\" accept=\"image/*\" hidden></label></div><div class=\"slot\" data-photo=\"base\"><b>Baseline</b>This month<label tabindex=\"0\" role=\"button\">Add photo<input type=\"file\" accept=\"image/*\" hidden></label></div><div class=\"slot\" data-photo=\"base0\"><b>Baseline</b>Last month<label tabindex=\"0\" role=\"button\">Add photo<input type=\"file\" accept=\"image/*\" hidden></label></div></div>\n </details>\n</div>\n<details class=\"card more-card\"><summary>More looks</summary><div class=\"more\" id=\"more\"></div></details>\n<div class=\"routine-nav\"><button type=\"button\" class=\"rowlink\" data-action=\"open\" data-view=\"appearance-morning\">Morning skin routine →</button><button type=\"button\" class=\"rowlink\" data-action=\"open\" data-view=\"appearance-evening\">Evening skin routine →</button><button type=\"button\" class=\"rowlink\" data-action=\"open\" data-view=\"appearance-care\">Care & reference →</button></div>\n</div></div>";
  const mo=new MutationObserver(()=>{const r=document.getElementById('luApp');if(r&&!r.dataset.ready){r.dataset.ready='1';render()}});mo.observe(document.getElementById('app'),{childList:true,subtree:true});
  const prevDV=detailView;detailView=function(v){if(v==='appearance-looks')return LU.replace('\u0000BACK\u0000',back());return prevDV(v)};
  })();
@@ -2111,17 +2123,37 @@ detailView=function(v){try{if(v==='wx3-routine')return wx3Routine();if(v==='trai
 // Wedding Ready uses the same Today render, validated record, sync and backup path as existing habits.
 if(window.WeddingQuestUI){
  const Q=window.WeddingQuest,U=window.WeddingQuestUI,details=new Set();
- let archiveQueued=false,lastWeddingDay='';
+ let archiveQueued=false,lastWeddingDay='',lastWeddingPeriod=-1;
+ const weddingPeriod=()=>{const hour=new Date().getHours();return hour<11?0:hour<19?1:hour<20?2:3};
+ let wakeTime='07:00',sleepHours='8';
+ function windDownTime(minutes){
+  const time=(minutes+1440)%1440;
+  return String(Math.floor(time/60)).padStart(2,'0')+':'+String(time%60).padStart(2,'0');
+ }
+ function updateWindDown(form){
+  const wake=form.elements.wake.value;
+  if(!/^\d{2}:\d{2}$/.test(wake))return;
+  wakeTime=wake;sleepHours=form.elements.hours.value;
+  const [hours,minutes]=wake.split(':').map(Number);
+  const target=hours*60+minutes-Number(sleepHours)*60;
+  form.querySelector('output').textContent='Start winding down at '+windDownTime(target-(state.weddingQuest?.cutoff??30))+
+   ' · Aim for bed at '+windDownTime(target)+'.';
+ }
+ app.addEventListener('change',event=>{
+  const form=event.target.closest('#weddingWindDown');
+  if(form)updateWindDown(form);
+ });
+ app.addEventListener('submit',event=>{if(event.target.id==='weddingWindDown')event.preventDefault()});
  function weddingEvidence(){
   let appearance=null;
   try{appearance=JSON.parse(localStorage.getItem('levelup-appearance-routine-v2'))}catch{}
   return U.evidence(state,window.LevelUpMissions?.load().careActs||[],appearance,KNEE_MOVES.map(([id])=>id));
  }
  function weddingNext(day,done){
-  const hour=new Date().getHours();
-  if(hour<11&&!done.morning)return {label:'Open morning skincare',view:'appearance-morning',copy:'Your existing routine, including SPF.'};
-  if(hour>=19&&!done.evening)return {label:'Open evening skincare',view:'appearance-evening',copy:'Finish the day with your existing routine.'};
-  if(hour>=20&&!done.sleep)return {label:'Open wind-down plan',view:'wedding-wind-down',copy:'Pick a bedtime and give yourself time to switch off.'};
+  const period=weddingPeriod();
+  if(period===0&&!done.morning)return {label:'Open morning skincare',view:'appearance-morning',copy:'Your existing routine, including SPF.'};
+  if(period>=2&&!done.evening)return {label:'Open evening skincare',view:'appearance-evening',copy:'Finish the day with your existing routine.'};
+  if(period===3&&!done.sleep)return {label:'Open wind-down plan',view:'wedding-wind-down',copy:'Pick a bedtime and give yourself time to switch off.'};
   if(activeDraft()&&!wx3Pause()&&!done.move)return {label:'Resume workout',view:'workout-active',copy:'Your recorded sets are waiting.'};
   if(!done.meals){
    const planned=window.LevelUpPlan?.dinnerFor(day);
@@ -2129,6 +2161,7 @@ if(window.WeddingQuestUI){
    if(recipe)return {label:'Open planned dinner',view:'user-recipe-'+recipe.id,copy:recipe.title};
    return {label:'Find a pantry meal',view:'pantry-meals',copy:'See what you can make with the ingredients you have.'};
   }
+  if(!done.move&&wx3Pause())return {label:'Open recovery options',view:'wedding-home',copy:'Take an easier day and keep your progress.'};
   if(!done.move&&kneeActive())return {label:'Open rehab',view:'training-knee',copy:'Follow your existing recovery plan.'};
   if(!done.move&&!wx3Pause())return {label:'Train at home',view:'wedding-home',copy:'Try a short bodyweight session or scale back to one movement.'};
   return null;
@@ -2144,6 +2177,7 @@ if(window.WeddingQuestUI){
   const quest=state.weddingQuest;
   try{Q.validate(quest)}catch{return html}
   const day=lastWeddingDay=C.date(),records=weddingEvidence();
+  lastWeddingPeriod=weddingPeriod();
   if(quest&&!quest.archive&&day>Q.END&&!storageBlocked&&!archiveQueued){
    archiveQueued=true;
    setTimeout(()=>{
@@ -2163,33 +2197,61 @@ if(window.WeddingQuestUI){
   if(v==='pantry-meals'){
    const rows=window.LevelUpFood.pantryMeals(state.userRecipes,state.stockItems,state.confirmedPreferences,C);
    return header('Cook from your pantry','Start with saved meals that use more of what you have.')+
-    (rows.length?rows.slice(0,3).map(({recipe,missing,check,pairing})=>{
+    (rows.length?rows.slice(0,3).map(({recipe,missing,check,pairing,swaps})=>{
      const gaps=missing.map(item=>escape(item.suggested||item.name)).join(', ');
      return `<section class="detail wedding-meal">${recipePicture(recipe)}<h2>${escape(recipe.title)}</h2>
       <p>${gaps?'Still needed: '+gaps:'No known gaps in your stock.'}${check?' Check pantry quantities before cooking.':''}</p>
       ${pairing.length?`<p class="small">To round it out, consider ${pairing.join(' and ')}.</p>`:''}
+      ${swaps.length?`<details><summary>Use a pantry swap</summary><ul>${swaps.map(swap=>
+       `<li>Use ${swap.amount} g ${escape(swap.substitute)} in place of ${escape(swap.name)}.
+        ${swap.quantityKnown?'':'Check you have enough. '}${swap.tip}</li>`).join('')}</ul>
+       <p class="small">Skip the original ingredient in shopping review if you use the swap.</p></details>`:''}
       ${btn('Open recipe','open',`data-view="user-recipe-${escape(recipe.id)}"`)}
       ${gaps||check?btn('Review ingredients for shopping','recipe-shopping',`data-id="${escape(recipe.id)}"`):''}</section>`;
     }).join(''):'<p class="small">Add a recipe to see suggestions that use your stock.</p>')+
     open('All meals','dinner')+open('View stock','stock');
   }
+  if(v==='beauty'&&Q.seasonal(C.date()))return beforeWeddingDetail(v)+
+   `<details class="detail wedding-prep"><summary>Rehearse your event look</summary>
+    <ol><li>Choose a look using products you already own.</li><li>Follow the guide in order and check the result in daylight.</li>
+    <li>Set aside the products and tools that worked so they’re ready on the day.</li></ol>
+    ${open('Choose a look to practise','appearance-looks')}</details>`;
   if(v==='wedding-wind-down'){
    const cutoff=state.weddingQuest?.cutoff??30;
-   return header('Wind down tonight','Leave enough time for a full night of rest.')+
-    `<ol class="detail"><li>Pick a bedtime that leaves enough time before your usual wake-up.</li>
-    <li>Stop gaming ${cutoff} minutes beforehand and put your device on charge.</li>
-    <li>Do your evening routine, then switch to a quiet activity until you feel sleepy.</li></ol>`+
+   const [hours,minutes]=wakeTime.split(':').map(Number),target=hours*60+minutes-Number(sleepHours)*60;
+   return header('Wind down tonight','Work back from when you want to wake up.')+
+    `<form class="detail wedding-wind-down" id="weddingWindDown">
+    <label>Wake-up time <input type="time" name="wake" value="${wakeTime}" required></label>
+    <label>Time for sleep <select name="hours">
+     ${['7.5','8','8.5','9'].map(value=>'<option'+(value===sleepHours?' selected':'')+' value="'+value+'">'+value+' hours</option>').join('')}
+    </select></label>
+    <output aria-live="polite">Start winding down at ${windDownTime(target-cutoff)} · Aim for bed at ${windDownTime(target)}.</output>
+    </form>
+    <ol class="detail"><li>At wind-down, finish your game and put your device on charge.</li>
+    <li>Do your evening routine, dim the lights and switch to something quiet.</li>
+    <li>If the evening runs late, do the short routine and give yourself as much rest as you can.</li></ol>`+
     open('Open evening skincare','appearance-evening');
   }
   if(v!=='wedding-home')return beforeWeddingDetail(v);
-  return header('Move at home','Try one set of each movement, with time to rest between them. On a low-energy day, choose one movement or follow your recovery plan.')+
+  if(wx3Pause())return header('Take a recovery day','Your training progress is saved. Rest or follow your existing recovery plan.')+
+   open('Open rehab','training-knee');
+  const today=C.date();
+  const logs=trainingEntries().filter(log=>log.kind==='set'&&log.date<=today);
+  return header('Move at home','Start with one comfortable set. On a low-energy day, pick just one movement.')+
    (trainingFeedback?`<p class="small" role="status">${escape(trainingFeedback)}</p>`:'')+
-   [['Incline push-up','5–8 comfortable reps'],['Dead bug','4–6 slow reps per side'],['Glute bridge','6–10 comfortable reps']].map(([name,reps])=>{
+   [['Dead bug',4,6,' per side'],['Incline push-up',5,8,''],['Glute bridge',6,10,'']].map(([name,start,capped,side])=>{
     const guide=trainingGuide(name);
-    return `<details class="detail"><summary>${name} · ${reps}</summary>
+    const sets=logs.filter(log=>log.exercise===name&&log.load==null);
+    const last=sets.filter(log=>log.date<today).sort((a,b)=>(a.date+a.createdAt).localeCompare(b.date+b.createdAt)).at(-1);
+    const logged=sets.some(log=>log.date===today);
+    const reps=last?Math.max(start,Math.min(capped,last.reps)):start;
+    return `<details class="detail"><summary>${name} · ${logged?'Logged today':reps+' reps'+side}</summary>
      ${name==='Dead bug'?'<img class="wedding-home-art" src="assets/training/dead-bug.webp" alt="Dead bug starting position">':softExerciseArt(name)}
      <ol>${guide.steps.map(step=>'<li>'+escape(step)+'</li>').join('')}</ol>
-     <p>${escape(guide.cue)}</p>${trainingSetForm(name)}</details>`;
+     <p>${escape(guide.cue)}</p>
+     <p class="small">${last?'Last time: '+last.reps+' reps'+side+'. ':''}
+     ${reps<capped?'If it felt easy and you recovered well, add one rep next time.':'Repeat at a comfortable pace before adding another set.'}</p>
+     ${trainingSetForm(name)}</details>`;
    }).join('')+'<p class="small">Follow any clinician restrictions and stop if a movement hurts.</p>'+open('Open rehab','training-knee');
  };
  app.addEventListener('toggle',e=>{
@@ -2225,7 +2287,7 @@ if(window.WeddingQuestUI){
   });
  });
  function refreshWeddingDate(){
-  if(!view&&state.page==='today'&&lastWeddingDay!==C.date())render();
+  if(!view&&state.page==='today'&&(lastWeddingDay!==C.date()||lastWeddingPeriod!==weddingPeriod()))render();
  }
  window.addEventListener('focus',refreshWeddingDate);
  document.addEventListener('visibilitychange',refreshWeddingDate);

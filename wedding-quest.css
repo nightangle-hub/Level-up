@@ -23,3 +23,16 @@
 .wedding-meal .recipe-picture img { width: 72px; height: 72px; object-fit: cover; border-radius: 10px; }
 .wedding-meal h2 { margin-top: 0; }
 .wedding-meal .subtle-button { min-height: 44px; }
+.wedding-next { padding: 8px 0 4px; }
+.wedding-next .subtle-button { font-weight: 650; }
+.wedding-wind-down { display: grid; gap: 12px; }
+.wedding-wind-down label { display: grid; gap: 4px; }
+.wedding-wind-down output { display: block; font-weight: 650; }
+.wedding-prep summary, .wedding-meal summary { cursor: pointer; min-height: 40px; align-content: center; }
+/* The written guide remains usable when private reference photos are unavailable. */
+#luApp #hero:not(:has(img[src])),
+#luApp #hero:has(.ph.miss),
+#luApp .frame .ph:not(:has(img[src])),
+#luApp .frame .ph.miss { display: none; }
+#luApp .frames:not(:has(img[src])) { display: block; }
+#luApp .frames:not(:has(img[src])) .frame { margin: 0; }

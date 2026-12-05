@@ -28,6 +28,29 @@ function priceSummary(records,name,productId){
  const best=eligible.reduce((b,r)=>!b||value(r)<value(b)?r:b,null),comparable=trusted(last)&&base(last)!=='unknown:line';
  return {rows,last,best,comparable,above:!!best&&trusted(last)&&value(last)>value(best)+0.000001,unit:base(last).endsWith(':unit')?last.packUnit:null,lastValue:value(last),bestValue:best?value(best):null};
 }
+// Small, interchangeable produce groups. The original recipe and shopping list stay editable.
+const swapGroups=[
+ {names:['broccoli','cauliflower'],tip:'Cut into similar-size florets and cook until tender.'},
+ {names:['spinach','baby spinach','bok choy','leafy greens'],tip:'Slice thicker stems and start them before the leaves.'},
+ {names:['button mushrooms','cremini mushrooms','mushrooms'],tip:'Slice and cook as directed for the mushrooms.'}
+];
+function pantrySwaps(missing,stock,avoids) {
+ return missing.flatMap(item=>{
+  if(item.unit!=='g'||item.uncertain||!item.amount)return [];
+  const name=norm(item.name);
+  const group=swapGroups.find(group=>group.names.includes(name));
+  if(!group)return [];
+  const substitute=stock.find(candidate=>{
+   const candidateName=norm(candidate.name);
+   return candidateName!==name&&group.names.includes(candidateName)&&candidate.amount!==0&&
+    !avoids.some(word=>candidateName.includes(word));
+  });
+  if(!substitute)return [];
+  const quantityKnown=substitute.unit==='g'&&substitute.amount>=item.amount&&
+   (!substitute.precision||substitute.precision==='exact');
+  return [{name:item.name,amount:item.amount,substitute:substitute.name,quantityKnown,tip:group.tip}];
+ });
+}
 function pantryMeals(recipes,stock,preferences,core){
  const avoids=preferences.filter(p=>p.kind==='avoid').map(p=>norm(p.value)).filter(Boolean);
  const likes=preferences.filter(p=>p.kind==='like').map(p=>norm(p.value)).filter(Boolean);
@@ -44,7 +67,7 @@ function pantryMeals(recipes,stock,preferences,core){
    const check=needs.some(item=>item.confidence!=='exact'&&present.has(norm(item.name)));
    const pairing=mealComponents.filter(([, pattern])=>!needs.some(item=>pattern.test(item.name))).map(([label])=>label);
    const liked=likes.some(word=>norm(recipe.title).includes(word)||needs.some(item=>norm(item.name).includes(word)));
-   return {recipe,missing,check,pairing,liked};
+   return {recipe,missing,check,pairing,liked,swaps:pantrySwaps(missing,stock,avoids)};
   })
   .sort((a,b)=>a.missing.length-b.missing.length||Number(b.liked)-Number(a.liked)||a.pairing.length-b.pairing.length||Number(a.check)-Number(b.check));
 }

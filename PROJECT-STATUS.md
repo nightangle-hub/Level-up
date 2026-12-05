@@ -9,14 +9,8 @@ Last reconciled: 2026-12-05 (Australia/Melbourne). This is the cross-session coo
 - No merge, production deployment or live data changes without explicit owner approval. Public repository: no personal medical details, private images, credentials, or private records in this file, commits or test fixtures.
 
 ## Current status
-| Stage | Status | Evidence / next action |
-| --- | --- | --- |
-| Audit | Documented | Review document describes Today, training, Looks, meals, shopping, XP, persistence and PWA. Runtime coverage not independently confirmed. |
-| Mock-ups | Unverified | Owner has referenced a separate Codex mock-up comparison session. Its transcript and visual decisions are not available to ChatGPT. Reconcile with actual preview before changing design; do not assume approval. |
-| Implementation | Functional integration in Cloud preview | Local preview extends feature commit `64d5f6aec24239475ede9ebb5a4cda0d80569d12`. Today recommends actions connected to training, skincare, pantry meals and wind-down. See the latest milestone. |
-| Tests | Chromium checks recorded below | Targeted seasonal and functional journeys, on-device OCR with a synthetic receipt, and mobile light and dark captures. Real iOS and backend gates remain. |
-| Owner review | Pending | Review the Cloud build and synthetic mobile captures. The earlier mock-ups were unavailable in this workspace. |
-| Release | Not authorized | Main last observed at `c2c23759839e849a2657d26c45ada9dc587eccb0`; feature not merged. |
+
+The integrated preview is ready for owner review. The final delivery builds on `8c25570c119ddccb058cae20be685b96ad98b3fe` on `wedding-quest-preview`. The acceptance record and rollback are at the end of this file. Release requires explicit owner approval and the device and backend checks below.
 
 ## Decisions to preserve or reconcile
 - Seasonal dates: 6 Dec 2026 through 1 Jan 2027 inclusive, device-local dates. Preserve earned progress and archive event-only tasks afterward.
@@ -25,11 +19,10 @@ Last reconciled: 2026-12-05 (Australia/Melbourne). This is the cross-session coo
 - Home movement guide and meal confirmation are implemented; broader personalized meal recommendation improvements and integration quality are not established by the commit alone. Evaluate only material gaps against the handover.
 - Optional private notes require a passphrase, are local to device/origin, and excluded from sync and export. Review friction and loss risk; do not weaken privacy to simplify.
 
-## Next actions (in order)
-1. Recover Codex's latest task outcomes and design decisions if available, and reconcile any local unpushed work before editing. Use this file rather than asking the owner to repeat the project brief.
-2. Compare actual preview against the agreed visual direction (existing artwork, light/dark styling, clear hierarchy and minimal Today clutter); record screenshots or links containing synthetic data only. Identify real duplication and usability gaps, including existing care chips versus seasonal actions. Do not redesign unrelated screens.
-3. Record actual test results and remaining blockers. Live Supabase row/bucket isolation, signed-in private media and real iOS PWA behavior are not verified by simulated Chromium tests. Verify safely using nonproduction accounts; do not use production personal data for testing. Existing source may contain historical personal context; review privacy separately without copying sensitive text into the status log.
-4. Present a concise owner review with actual screenshots, exact changes, material risks, and rollback plan. Do not release until approved.
+## Release gates
+
+Verify real iPhone PWA behaviour, Supabase row and bucket isolation across dedicated nonproduction accounts, and signed-in private media. Compare OCR on representative real receipts in a private session. Chromium and mocked sync evidence cover preview behaviour. Use the existing approval process before release.
+
 
 ## Handoff protocol
 For every meaningful milestone append a dated entry with agent, commit/branch, completed changes, evidence (test command and outcome or preview link), new decisions (approved vs proposed), blockers, and next action. Keep this summary current; avoid duplicate work, conflicting parallel edits and unnecessary status messages. If a Codex session has uncommitted changes, it must preserve them and coordinate before another agent edits the same files. ChatGPT cannot read Codex transcripts directly; only committed artifacts and separately supplied evidence can be reconciled. Do not treat missing evidence as failure or completion.
@@ -63,3 +56,25 @@ Owner approved proceeding with implementation. Use the private personal progress
 - Train opens a short home session with exercise instructions, reused art where available, a one-movement fallback, and canonical set logging. Receipt import offers on-device scanning first. The existing online option is explicitly selectable and discloses the upload. Confirmed groceries lead to illustrated saved recipes ranked by ingredient gaps and preferences, with portion-aware shortages and a link to the existing shopping review. Approximate stock is flagged for review.
 - Both `node tests/smoke.js` and `node tests/wedding-quest.js` passed with system Chromium. The seasonal suite used the preview base service worker for the upgrade check. Passed routine completion and undo, home set logging, XP, archive and expiry, encrypted notes and backup privacy, mocked account conflict and restore, and offline worker upgrade. A separate Chromium check read a synthetic receipt photo with the bundled on-device OCR, preserved the purchase price, updated the pantry and opened meal suggestions. Mobile screenshots used a synthetic returning-player save at 390 px, including a daytime pantry action and an evening wind-down action in dark mode.
 - Owner review remains pending. The Cloud preview blocks cross-origin network requests. Roll back by reverting this local implementation commit and issuing a fresh service-worker cache version. Review representative receipts, live Supabase account and bucket isolation, signed-in private media and real iOS PWA behavior before release. Out-of-app reminders were not added. The meal prompts use ingredient-name matches, so they suggest pairings without assessing nutrition or logging meal balance automatically.
+
+
+## Final delivery acceptance
+
+| Owner criterion | Result | Evidence |
+| --- | --- | --- |
+| 1. Receipt to pantry to an illustrated meal | Satisfied in preview | Bundled OCR read an actual synthetic PNG in Chromium. Confirming saved the price and stock, then opened an illustrated recipe with quantities and method. Curated produce swaps show an amount and cooking instruction where available. |
+| 2. Missing ingredients into existing shopping | Satisfied | The existing quantity-aware review received the meal. Repeating the review saved one rice line. Protected manual edits and purchase records still use the existing shopping and purchase code. |
+| 3. Illustrated workout into training and rewards | Satisfied in preview | The home session starts with an illustrated Dead bug, offers a one-movement fallback and uses earlier unloaded sets as a starting point. Browser tests logged a set, showed its completion and exercised existing XP and reward rules. |
+| 4. Skincare and appearance guidance | Partially satisfied | Chromium exercised fast skincare, routine completion and undo, and the event rehearsal path into existing timed product and application steps. Missing private photos and hair guides no longer leave broken visual placeholders. Live signed-in private images still need verification. |
+| 5. Sleep and recovery | Satisfied in preview | Wake-up time, time for sleep and the existing cutoff produce a same-evening schedule. Tested crossing midnight and same-day changes in Today. A training pause routes to existing rehab or rest guidance. |
+| 6. One clear next action | Satisfied | Captured the primary action at the top of Today in light and dark. Verified a live transition from daytime to evening without changing date. |
+| 7. Quests, progress and rewards | Satisfied in preview | The existing chapter counts, achievement, companion and rewards remain visible. Manual check-ins are collapsed. Training and skincare reuse canonical records and no new XP source was introduced. |
+| 8. Low-energy days and returning | Satisfied in preview | A returning synthetic player retained chapter credit after missed days. One set, short skincare and rest remain available. The home view shows sets already logged today. |
+| 9. Light and dark usability | Satisfied in mobile Chromium | Inspected rendered 390 px screens for Today, receipt, pantry, recipe, shopping, home training, Looks, wind-down and archive. The same navigation and interactions passed without horizontal overflow at 320 px. Real iPhone verification is a separate release gate. |
+| 10. Post-wedding transition | Satisfied | Simulated the Jan 1–2 local rollover. Event preparation disappeared, earned chapter progress remained in the archive and the regular action stayed available. |
+
+The final preview uses the existing typography, companion, recipe art and exercise art. Meal swaps are intentionally limited to well-understood ingredient groups and remain optional in shopping review. Wind-down inputs last for the visit. Out-of-app reminders remain deferred until delivery and quiet hours can be verified on the target iPhone without adding a service.
+
+Verification uses `node tests/smoke.js` and `node tests/wedding-quest.js` with system Chromium and the prior preview worker for the offline upgrade. Browser checks block real backend calls. The Cloud preview uses separate browser storage and blocks cross-origin fetches. No production data was used.
+
+Rollback on the preview branch by reverting the final delivery commit with a new commit, then issuing a fresh service-worker cache name so installed previews receive the rolled-back shell. Keep existing saves, archive and training records.

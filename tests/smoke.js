@@ -62,6 +62,12 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
     assert.deepEqual(rows[0].missing.map(item => item.suggested), ['50 g tofu']);
     assert.equal(rows[0].check, true);
     assert.deepEqual(rows[0].pairing, []);
+    const alternatives = [{ name:'cauliflower', amount:100, unit:'g', precision:'exact' }];
+    const [withSwap] = food.pantryMeals([recipes[1]], alternatives, [], C);
+    assert.deepEqual(withSwap.swaps.map(({ substitute, amount, quantityKnown })=>[substitute,amount,quantityKnown]),
+      [['cauliflower',50,true]]);
+    const [excludedSwap] = food.pantryMeals([recipes[1]], alternatives,[{kind:'avoid',value:'cauliflower'}], C);
+    assert.deepEqual(excludedSwap.swaps,[]);
   });
 
   const types = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/json' };

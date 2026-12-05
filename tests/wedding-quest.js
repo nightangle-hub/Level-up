@@ -138,6 +138,7 @@ async function todayAndArchive(browser, url) {
     const homeLogs = (await record(page)).trainingLogs.filter(log => log.exercise === 'Dead bug');
     assert.equal(homeLogs.length, 1);
     assert.equal(homeLogs[0].reps, 6);
+    assert.match(await page.locator('summary').getByText('Dead bug').innerText(), /Logged today/);
     console.log('PASS illustrated home set saves to the existing training log');
     await page.locator('nav.bottom [data-view="beauty"]').click();
     assert.match(await page.locator('#content').innerText(), /Appearance/);
@@ -156,9 +157,12 @@ async function todayAndArchive(browser, url) {
     assert.doesNotMatch(await page.locator('.wedding-quest').innerText(), /Morning care · Done/);
     console.log('PASS morning routine completion and undo drive Today without a second check-in');
     await page.locator('nav.bottom [data-view="beauty"]').click();
-    await page.locator('[data-view="appearance-looks"]').click();
+    await page.getByText('Rehearse your event look', { exact: true }).click();
+    await page.getByRole('button', { name: 'Choose a look to practise' }).click();
     await page.locator('#luApp').waitFor();
     await waitFor(page, () => !!document.querySelector('#luApp img.rk-locked'));
+    assert(await page.locator('#luApp #hero').isHidden());
+    assert(await page.locator('#luApp #steps .step').first().isVisible());
     assert.equal(await page.evaluate(() => window.RaiKibaSync.privateJson('content.json')), null);
     await page.locator('nav.bottom [data-view="dinner"]').click();
     assert.match(await page.locator('#content').innerText(), /Pick a mood/i);
@@ -170,6 +174,16 @@ async function todayAndArchive(browser, url) {
     await waitFor(page, () => document.querySelector('.wedding-progress')?.textContent.includes('1 of 7'));
     await page.locator('[data-action="care-tap"][data-kind="walk"]').click();
     await waitFor(page, () => document.querySelector('.wedding-progress')?.textContent.includes('0 of 7'));
+    await page.clock.setSystemTime(new Date('2026-12-07T20:00:00Z'));
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await page.locator('.wedding-next [data-view="appearance-evening"]').waitFor();
+    await openCheckIns(page);
+    await page.getByRole('button', { name: 'Wind-down plan', exact: true }).click();
+    await page.getByLabel('Wake-up time').fill('06:30');
+    await page.getByLabel('Time for sleep').selectOption('8.5');
+    assert.match(await page.locator('#weddingWindDown output').innerText(), /21:15.*22:00/);
+    await page.locator('nav.bottom [data-page="today"]').click();
+    console.log('PASS same-day recommendation refresh and overnight wind-down time calculation');
     await page.clock.setSystemTime(new Date('2027-01-01T23:59:59Z'));
     await page.evaluate(() => window.dispatchEvent(new Event('focus')));
     await waitFor(page, () => document.querySelector('.wedding-quest')?.textContent.includes('1 day left'));
@@ -255,7 +269,7 @@ async function pwa(browser, url, oldCache, useLegacy) {
     await waitFor(page, () => window.workerChanged === true);
     await page.waitForFunction(async oldCache => {
       const keys = await caches.keys();
-      return keys.includes('bloom-zen-v1-wedding-quest-20261205b') && !keys.includes(oldCache);
+      return keys.includes('bloom-zen-v1-wedding-quest-20261205c') && !keys.includes(oldCache);
     }, oldCache, { timeout: 10000 }).catch(async error => {
       throw Error(`Worker cache state: ${await page.evaluate(() => caches.keys())}`, { cause: error });
     });
