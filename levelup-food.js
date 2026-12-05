@@ -28,5 +28,25 @@ function priceSummary(records,name,productId){
  const best=eligible.reduce((b,r)=>!b||value(r)<value(b)?r:b,null),comparable=trusted(last)&&base(last)!=='unknown:line';
  return {rows,last,best,comparable,above:!!best&&trusted(last)&&value(last)>value(best)+0.000001,unit:base(last).endsWith(':unit')?last.packUnit:null,lastValue:value(last),bestValue:best?value(best):null};
 }
-return {norm,stockList,priceSummary};
+function pantryMeals(recipes,stock,preferences,core){
+ const avoids=preferences.filter(p=>p.kind==='avoid').map(p=>norm(p.value)).filter(Boolean);
+ const likes=preferences.filter(p=>p.kind==='like').map(p=>norm(p.value)).filter(Boolean);
+ const mealComponents=[
+  ['a protein',/\b(?:tofu|tempeh|eggs?|chicken|beef|pork|fish|tuna|salmon|prawns?|beans?|lentils?|chickpeas?)\b/i],
+  ['a carb side',/\b(?:rice|noodles?|pasta|bread|potato(?:es)?|quinoa|couscous|tortillas?)\b/i],
+  ['vegetables',/\b(?:broccoli|carrots?|spinach|cabbage|capsicums?|peppers?|cucumber|tomato(?:es)?|peas|zucchini|vegetables)\b/i]
+ ];
+ const present=new Set(stock.filter(item=>item.amount!==0).map(item=>norm(item.name)));
+ return recipes.filter(recipe=>!avoids.some(word=>recipe.ingredients.some(line=>norm(line).includes(word))))
+  .map(recipe=>{
+   const needs=core.plan([recipe],stock).filter(item=>item.essential);
+   const missing=needs.filter(item=>item.missing>0||(!item.stockEnough&&!present.has(norm(item.name))));
+   const check=needs.some(item=>item.confidence!=='exact'&&present.has(norm(item.name)));
+   const pairing=mealComponents.filter(([, pattern])=>!needs.some(item=>pattern.test(item.name))).map(([label])=>label);
+   const liked=likes.some(word=>norm(recipe.title).includes(word)||needs.some(item=>norm(item.name).includes(word)));
+   return {recipe,missing,check,pairing,liked};
+  })
+  .sort((a,b)=>a.missing.length-b.missing.length||Number(b.liked)-Number(a.liked)||a.pairing.length-b.pairing.length||Number(a.check)-Number(b.check));
+}
+return {norm,stockList,priceSummary,pantryMeals};
 });

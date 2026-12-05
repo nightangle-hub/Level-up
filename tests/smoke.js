@@ -45,6 +45,25 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
     assert.deepStrictEqual(M.get(R('Miso soup', ['a'], { moods: ['spicy'] })), ['spicy']);
   });
 
+  await ok('pantry suggestions respect avoid preferences and show exact shortages', () => {
+    const food = require('../levelup-food.js');
+    const C = require('../bloom-core.js');
+    const recipes = [
+      { id: 'a', title: 'Prawn rice', ingredients: ['100 g prawns', '100 g rice'] },
+      { id: 'b', title: 'Tofu bowl', ingredients: ['200 g tofu', '100 g rice', '50 g broccoli'] }
+    ];
+    const stock = [
+      { name: 'tofu', amount: 150, unit: 'g', precision: 'exact' },
+      { name: 'rice', amount: null, unit: 'unknown', precision: 'presence_only' },
+      { name: 'broccoli', amount: 100, unit: 'g', precision: 'exact' }
+    ];
+    const rows = food.pantryMeals(recipes, stock, [{ kind: 'avoid', value: 'prawns' }], C);
+    assert.deepEqual(rows.map(row => row.recipe.id), ['b']);
+    assert.deepEqual(rows[0].missing.map(item => item.suggested), ['50 g tofu']);
+    assert.equal(rows[0].check, true);
+    assert.deepEqual(rows[0].pairing, []);
+  });
+
   const types = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/json' };
   const srv = http.createServer((q, r) => {
     const f = path.join(root, decodeURIComponent(q.url.split('?')[0]).replace(/^\/$/, '/index.html'));
@@ -53,8 +72,9 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
   }).listen(0);
   const port = srv.address().port;
   let chromium; try { ({ chromium } = require('playwright')); } catch (e) { console.log('SKIP browser tests (playwright missing)'); srv.close(); process.exit(fails ? 1 : 0); }
-  const b = await chromium.launch();
+  const b = await chromium.launch({ executablePath: process.env.RAIKIBA_CHROMIUM });
   const page = await (await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' })).newPage();
+  await page.route('**/*', route => route.request().url().startsWith(`http://localhost:${port}/`) ? route.continue() : route.abort());
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   await page.goto(`http://localhost:${port}/index.html`);
   await page.evaluate(() => localStorage.setItem('x', '1')); // storage works
@@ -171,7 +191,17 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
     const back = await page.evaluate(() => [...document.querySelectorAll('#content button')].find(e => /^\u2190/.test(e.innerText)).innerText);
     assert(/Meals/.test(back), 'back label was ' + back);
   });
-  await ok('receipt review: one tap saves purchases and adds all to stock', async () => {
+  await ok('receipt review leads to a pantry meal and quantity-aware shopping', async () => {
+    await page.evaluate(() => {
+      const state = JSON.parse(localStorage.getItem('bloom-zen-v1'));
+      state.userRecipes = [{
+        id: 'receipt-meal', title: 'Garlic tofu bowl', servings: '2',
+        ingredients: ['200 g firm tofu', '100 g broccoli', '150 g rice'],
+        steps: ['Cook the rice and serve with tofu and broccoli.'], notes: '',
+        createdAt: new Date().toISOString(), artworkId: 'garlic-tofu-bowl'
+      }];
+      localStorage.setItem('bloom-zen-v1', JSON.stringify(state));
+    });
     await page.evaluate(() => localStorage.setItem('raikiba-sync-meta-v1', JSON.stringify({ session: { email: 't@t.t', expires_at: Math.floor(Date.now() / 1000) + 3600, access_token: 'x' }, deviceName: 't' })));
     await page.reload(); await page.waitForTimeout(4500);
     const L = (n, name, price) => ({ receiptText: n, name, brand: null, count: 1, packAmount: null, packUnit: null, totalAmount: null, totalUnit: null, price, confidence: 'high' });
@@ -179,12 +209,21 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
     await page.evaluate(() => document.querySelector('.bottom [data-tab="food"]').click()); await page.waitForTimeout(500);
     for (const t of ['Shopping', 'Add a grocery shop']) { await page.evaluate(t => [...document.querySelectorAll('#content button')].find(e => e.innerText.trim().startsWith(t)).click(), t); await page.waitForTimeout(500); }
     const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+    assert(await page.locator('label[for="receiptPhoto"]').isVisible());
+    const online = page.locator('#luAiOptions');
+    assert.equal(await online.getAttribute('open'), null);
+    await online.locator('summary').click();
     await page.setInputFiles('#luAiFile', { name: 'r.png', mimeType: 'image/png', buffer: png }); await page.waitForTimeout(3000);
     assert(await page.evaluate(() => !!document.querySelector('#content input[type=date]').value), 'date should default to today');
     await page.evaluate(() => [...document.querySelectorAll('#content button')].find(e => e.innerText.trim().startsWith('Review items before saving')).click()); await page.waitForTimeout(1000);
     await page.evaluate(() => document.querySelector('[data-confirm-add]').click()); await page.waitForTimeout(1200);
     const n = await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('bloom-zen-v1')); return [s.purchaseRecords.length, s.stockItems.length]; });
     assert.deepStrictEqual(n, [2, 2]);
+    const suggestion = page.locator('.wedding-meal').filter({ hasText: 'Garlic tofu bowl' });
+    assert.match(await suggestion.innerText(), /100 g broccoli.*150 g rice/s);
+    assert.match(await suggestion.innerText(), /Check pantry quantities/);
+    await suggestion.getByRole('button', { name: 'Review ingredients for shopping' }).click();
+    assert.match(await page.locator('#content h1').innerText(), /Review shopping list/);
   });
   await ok('step 3: guardrails, XP tiers and unified log', async () => {
     const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');

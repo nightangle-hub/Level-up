@@ -70,7 +70,11 @@
     }
   }, true);
 
-  function render({ quest, day, records, details }) {
+  const escape = value => String(value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+
+  function render({ quest, day, records, details, next }) {
     const active = Q.seasonal(day);
     const ended = day > Q.END;
     const available = !ended || quest;
@@ -102,11 +106,12 @@
       const [name, hint, view] = configs[key];
       const manual = !!log[key];
       const external = !!done[key] && !manual && !(key === 'move' && log.recovery);
-      const mark = key !== 'move' && !external ? control(key, manual ? 'Undo' : 'Check',
+      const usesRoutine = key === 'morning' || key === 'evening';
+      const mark = key !== 'move' && !external && (!usesRoutine || manual) ? control(key, manual ? 'Undo' : 'Check',
         `aria-label="${manual ? 'Undo' : 'Check'} ${name}" aria-pressed="${manual}" data-value="${!manual}"`) : '';
       const move = key === 'move' ? `<details data-wedding-detail="move"${details.has('move') ? ' open' : ''}>
         <summary>Movement options</summary>
-        <div class="wedding-tools">${link('wedding-home', 'Home guide')}${link('training-knee', 'Rehab')}</div></details>` : '';
+        <div class="wedding-tools">${link('wedding-home', 'Home session')}${link('training-knee', 'Rehab')}</div></details>` : '';
       const choice = key === 'prep' ? `<label class="small">Choose a task <select data-wedding-choice="task">${Q.TASKS.map((name, i) =>
         `<option value="${i}"${i === task ? ' selected' : ''}>${name}</option>`).join('')}</select></label>` : '';
       return `<li><div><strong>${name}</strong>${done[key] ? '<span class="wedding-done"> · Done</span>' : ''}
@@ -133,12 +138,15 @@
         `<option value="${n}"${n === cutoff ? ' selected' : ''}>${n} minutes before bed</option>`).join('')}</select></label>
       ${active ? control('leave', 'Hide quest') : control('habits', progress.habits ? 'Hide daily habits' : 'Show daily habits',
         `data-value="${!progress.habits}"`)}</details>`;
+    const recommendation = next ? `<div class="wedding-next"><p class="small">${escape(next.copy)}</p>
+      ${link(escape(next.view), escape(next.label))}</div>` : '<p class="small">You can pick up where you left off whenever you’re ready.</p>';
     return section(header(active ? 'Wedding Ready' : 'Daily habits', active
-      ? `${chapter.name} · ${Q.daysLeft(day)} day${Q.daysLeft(day) === 1 ? '' : 's'} left`
+      ? `${chapter.name} · ${chapter.count} of ${chapter.target} days toward this chapter · ${Q.daysLeft(day)} day${Q.daysLeft(day) === 1 ? '' : 's'} left`
       : 'Keep the routines that help you.') +
       ((active || progress.habits) ? `<div class="wedding-progress"><span>${complete} of ${keys.length} actions today</span>
       <progress value="${complete}" max="${keys.length}" aria-label="Daily actions"></progress></div>
-      <ul>${renderedRows}</ul>` : '') + archive + options);
+      ${recommendation}<details data-wedding-detail="check-ins"${details.has('check-ins') ? ' open' : ''}>
+       <summary>Daily check-ins</summary><ul>${renderedRows}</ul></details>` : '') + archive + options);
   }
 
   root.WeddingQuestUI = { render, evidence };

@@ -19,3 +19,7 @@
 .wedding-home-art { display: block; max-width: 100%; height: auto; }
 .wedding-note input:not([type="hidden"]), .wedding-note textarea { display: block; width: 100%; box-sizing: border-box; margin: 4px 0 8px; }
 .wedding-note-form { min-width: min(100%, 185px); }
+.wedding-meal .recipe-picture { float: right; margin: 0 0 8px 12px; }
+.wedding-meal .recipe-picture img { width: 72px; height: 72px; object-fit: cover; border-radius: 10px; }
+.wedding-meal h2 { margin-top: 0; }
+.wedding-meal .subtle-button { min-height: 44px; }

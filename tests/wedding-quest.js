@@ -11,7 +11,15 @@ const root = path.join(__dirname, '..');
 const initial = { schemaVersion: 3, theme: 'light', page: 'today', welcomeSeen: true, userRecipes: [] };
 const iso = '2026-12-06T12:00:00Z';
 const record = page => page.evaluate(() => JSON.parse(localStorage.getItem('bloom-zen-v1')));
-const click = (page, key) => page.locator(`[data-wedding="${key}"]`).click();
+async function openCheckIns(page) {
+  const panel = page.locator('[data-wedding-detail="check-ins"]');
+  if (await panel.count() && await panel.getAttribute('open') === null) await panel.locator(':scope > summary').click();
+}
+const click = async (page, key) => {
+  const button = page.locator(`[data-wedding="${key}"]`);
+  if (!await button.isVisible()) await openCheckIns(page);
+  await button.click();
+};
 const stats = page => page.evaluate(() => window.BloomCore.trainingXP(JSON.parse(localStorage.getItem('bloom-zen-v1'))));
 const mockConfig = { url: 'https://wedding-sync.test', key: 'synthetic', debounceMs: 60000 };
 
@@ -46,6 +54,7 @@ async function todayAndArchive(browser, url) {
   try {
     assert.equal(await page.locator('[data-wedding="focus"]').count(), 0);
     await click(page, 'join');
+    await page.locator('[data-wedding-detail="check-ins"] > summary').click();
     const before = await stats(page);
     await page.evaluate(() => {
       const button = document.querySelector('[data-wedding="meals"]');
@@ -93,6 +102,7 @@ async function todayAndArchive(browser, url) {
     await waitFor(page, () => document.querySelector('.wedding-progress')?.textContent.includes('2 of 7'));
     assert.equal(await page.locator('[data-wedding-choice="task"]').inputValue(), '2');
     assert.deepEqual(await stats(page), before);
+    await openCheckIns(page);
     assert.match(await page.locator('.wedding-quest').innerText(), /Stop gaming 45 minutes before bed/);
     const settings = async () => {
       await page.locator('nav.bottom [data-page="library"]').click();
@@ -115,15 +125,37 @@ async function todayAndArchive(browser, url) {
     await waitFor(page, () => JSON.parse(localStorage.getItem('bloom-zen-v1')).weddingQuest?.days?.['2026-12-06']?.focus);
     await page.locator('nav.bottom [data-page="today"]').click();
     console.log('PASS actual JSON file export and restore with quest progress and no private note');
-    await page.locator('[data-wedding-detail="move"] summary').click();
-    await page.locator('[data-view="wedding-home"]').click();
+    await openCheckIns(page);
+    const move = page.locator('[data-wedding-detail="move"]');
+    if (await move.getAttribute('open') === null) await move.locator('summary').click();
+    await move.locator('[data-view="wedding-home"]').click();
     await page.locator('summary').getByText('Dead bug').click();
     await waitFor(page, () => document.querySelector('.wedding-home-art')?.naturalWidth > 0);
+    const set = page.locator('.training-set-form[data-exercise="Dead bug"]');
+    await set.locator('..').locator('summary').click();
+    await set.locator('[name="reps"]').fill('6');
+    await set.locator('button[type="submit"]').click();
+    const homeLogs = (await record(page)).trainingLogs.filter(log => log.exercise === 'Dead bug');
+    assert.equal(homeLogs.length, 1);
+    assert.equal(homeLogs[0].reps, 6);
+    console.log('PASS illustrated home set saves to the existing training log');
     await page.locator('nav.bottom [data-view="beauty"]').click();
     assert.match(await page.locator('#content').innerText(), /Appearance/);
     await page.locator('[data-view="appearance-morning"]').click();
     await page.locator('[data-lazy-toggle="morning"]').check();
     assert.equal(await page.locator('.flow-steps li').count(), 3);
+    await page.getByRole('button', { name: 'Finish routine' }).click();
+    await page.locator('nav.bottom [data-page="today"]').click();
+    await openCheckIns(page);
+    assert.match(await page.locator('.wedding-quest').innerText(), /Morning care · Done/);
+    assert.equal(await page.locator('[data-wedding="morning"]').count(), 0);
+    await page.locator('[data-wedding-detail="check-ins"] [data-view="appearance-morning"]').click();
+    await page.getByRole('button', { name: 'Undo last change' }).click();
+    await page.locator('nav.bottom [data-page="today"]').click();
+    await openCheckIns(page);
+    assert.doesNotMatch(await page.locator('.wedding-quest').innerText(), /Morning care · Done/);
+    console.log('PASS morning routine completion and undo drive Today without a second check-in');
+    await page.locator('nav.bottom [data-view="beauty"]').click();
     await page.locator('[data-view="appearance-looks"]').click();
     await page.locator('#luApp').waitFor();
     await waitFor(page, () => !!document.querySelector('#luApp img.rk-locked'));
@@ -192,17 +224,17 @@ async function sync(browser, url) {
     await waitFor(b.page, () => document.querySelector('.wedding-progress')?.textContent.includes('1 of 7'));
     await click(a.page, 'meals');
     await a.page.evaluate(() => RaiKibaSync.sync('manual'));
-    await click(b.page, 'evening');
+    await click(b.page, 'sleep');
     await b.page.evaluate(() => RaiKibaSync.sync('manual'));
     await waitFor(b.page, () => RaiKibaSync._state().ui.status === 'conflict');
     await b.page.evaluate(() => RaiKibaSync._keepThis());
-    assert.equal(JSON.parse(row.envelope.keys['bloom-zen-v1']).weddingQuest.days[Q.START].evening, true);
+    assert.equal(JSON.parse(row.envelope.keys['bloom-zen-v1']).weddingQuest.days[Q.START].sleep, true);
     assert.equal(JSON.parse(archived.envelope.keys['bloom-zen-v1']).weddingQuest.days[Q.START].meals, true);
     await b.page.evaluate(() => RaiKibaSync._restore('synthetic')).catch(error => {
       if (!error.message.includes('Execution context was destroyed')) throw error;
     });
     await waitFor(b.page, () => JSON.parse(localStorage.getItem('bloom-zen-v1')).weddingQuest.days['2026-12-06'].meals === true);
-    assert.equal((await record(b.page)).weddingQuest.days[Q.START].evening, undefined);
+    assert.equal((await record(b.page)).weddingQuest.days[Q.START].sleep, undefined);
     console.log('PASS mock sign-in, private request gate, cross-device conflict, archived cloud copy and restore');
   } finally { await a.context.close(); await b.context.close(); }
 }
@@ -223,7 +255,7 @@ async function pwa(browser, url, oldCache, useLegacy) {
     await waitFor(page, () => window.workerChanged === true);
     await page.waitForFunction(async oldCache => {
       const keys = await caches.keys();
-      return keys.includes('bloom-zen-v1-wedding-quest-20261205') && !keys.includes(oldCache);
+      return keys.includes('bloom-zen-v1-wedding-quest-20261205b') && !keys.includes(oldCache);
     }, oldCache, { timeout: 10000 }).catch(async error => {
       throw Error(`Worker cache state: ${await page.evaluate(() => caches.keys())}`, { cause: error });
     });
