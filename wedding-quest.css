@@ -1,0 +1,21 @@
+.wedding-quest { margin: 14px 0; padding: 16px; }
+.wedding-quest h2 { margin: 0; font: 500 23px/1.2 var(--serif, Georgia, serif); }
+.wedding-quest p { margin: 5px 0 9px; }
+.wedding-quest ul, .wedding-quest ol { padding: 0; margin: 0; list-style: none; }
+.wedding-quest li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.wedding-quest li > div:first-child { flex: 1 1 130px; min-width: 0; }
+.wedding-quest .small { line-height: 1.4; }
+.wedding-quest .wedding-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.wedding-quest .subtle-button { min-height: 44px; }
+.wedding-quest .wedding-done { color: var(--xp, var(--accent)); font-size: 12px; }
+.wedding-quest .wedding-progress { display: grid; gap: 6px; font-size: 13px; margin: 12px 0; }
+.wedding-quest progress { width: 100%; height: 8px; accent-color: var(--xp, var(--accent)); }
+.wedding-quest details { margin-top: 8px; }
+.wedding-quest summary { cursor: pointer; padding: 10px 0; }
+.wedding-quest label { display: block; }
+.wedding-quest select { display: block; max-width: 100%; margin: 4px 0 8px; }
+.wedding-achievement { display: flex; align-items: center; gap: 10px; }
+.wedding-achievement img { object-fit: contain; }
+.wedding-home-art { display: block; max-width: 100%; height: auto; }
+.wedding-note input:not([type="hidden"]), .wedding-note textarea { display: block; width: 100%; box-sizing: border-box; margin: 4px 0 8px; }
+.wedding-note-form { min-width: min(100%, 185px); }
