@@ -219,3 +219,9 @@ Preview only. Roll back with a revert and a new service-worker cache name. Exist
 Kept Go offline and spaced the Today cards. Removed the read-only Foundation overview and meal shortcut from Train. The guided workouts, Home A/B and training history remain available. Removed the plan-file importer and new wedding-note forms. Already imported preferences continue to personalise guidance. Settings shows their controls only when applicable, and existing encrypted wedding notes can still be unlocked on their original device.
 
 Verified card separation at 320, 390 and 1440 px. Preview rollback uses a revert and a fresh service-worker cache name. The existing local preference and note records remain compatible.
+
+## Everyday recipe flavour pass
+
+Replaced the two toast meals with smoky tomato eggs and crispy potatoes, and lemon-garlic white bean couscous. Removed toast serving suggestions and made the 18 recipes more flavourful through brief browning, seasoning and finishing steps. Rice instructions offer separate dry and cooked quantities where applicable. Saved recipe records and cooking history are preserved. Toast recipes are skipped by automatic pantry and Today suggestions.
+
+Checked every curated recipe with the recipe validator and rendered the two replacements at phone width. Preview rollback uses a revert and a fresh service-worker cache name.

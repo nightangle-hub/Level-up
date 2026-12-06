@@ -2582,7 +2582,7 @@ if(window.WeddingQuestUI){
    <section class="detail wedding-cook"><h2>Cook</h2><ol>${list(recipe.steps)}</ol>
     ${pairing.length?`<p class="small">Round out the meal with ${escape(pairing.join(' and '))}.</p>`:''}
     ${recipe.source==='RaiKiba everyday meals'&&recipe.notes?`<p class="small">${escape(recipe.notes)}</p>`:''}
-    <p class="small">Have water with your meal. If you’re hungry later, try fruit with plain yoghurt, or wholegrain toast with hummus.</p>
+    <p class="small">Have water with your meal. If you’re hungry later, try fruit with plain yoghurt or cucumber and hummus.</p>
     ${localPlan?'<p class="small">Once you’ve finished, put leftovers away and wash up.</p>':''}
     ${btn('Log meal as cooked','recipe-cooked',`data-id="${escape(recipe.id)}"`)}</section>`;
  }
@@ -2593,8 +2593,12 @@ if(window.WeddingQuestUI){
  function everydayIdeas(){
   return BloomRecipeDrafts.everyday.filter(recipe=>!draftSaved(recipe)).map(recipe=>({...recipe,id:'idea-'+recipe.key}));
  }
+ function recommendableSavedMeal(recipe){
+  return !['white-bean-toast','tomato-egg-toast'].includes(recipe.draftKey)&&!/\btoast\b/i.test(recipe.title);
+ }
  function pantryMealChoices(){
-  return window.LevelUpFood.pantryMeals([...state.userRecipes,...everydayIdeas()],state.stockItems,foodPreferencesForSuggestions(),C);
+  const saved=state.userRecipes.filter(recommendableSavedMeal);
+  return window.LevelUpFood.pantryMeals([...saved,...everydayIdeas()],state.stockItems,foodPreferencesForSuggestions(),C);
  }
  function pantryRecipeView(recipe){
   return recipe.key?'everyday-meal-'+recipe.key:'wedding-cook-'+recipe.id;
@@ -2657,7 +2661,7 @@ if(window.WeddingQuestUI){
   const sleep=plannedSleep(day);
   const tasks=assignmentsForToday(day);
   const planned=window.LevelUpPlan?.dinnerFor(day);
-  const dinner=planned&&state.userRecipes.find(recipe=>recipe.id===planned.id);
+  const dinner=planned&&state.userRecipes.find(recipe=>recipe.id===planned.id&&recommendableSavedMeal(recipe));
   const movement=kneeActive()?'Rehab or easy movement':wx3Pause()?'Recovery':'Easy movement or rest';
   const dinnerEnds=sleep&&sleep.gaming>=720?Math.min(1140,sleep.gaming):1140;
   return [

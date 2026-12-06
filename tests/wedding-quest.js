@@ -499,11 +499,15 @@ async function dailySleep(browser, url) {
 async function everydayMeals(browser, url) {
   const stockItems=[['shelled edamame',300,'g'],['broccoli',300,'g'],['rice',500,'g'],['garlic clove',4,'pieces'],['soy sauce',50,'ml'],['olive oil',50,'ml']]
     .map(([name,amount,unit],i)=>({name,amount,unit,id:'meal-stock-'+i,precision:'exact'}));
-  const {page,context,errors}=await setup(browser,url,{}, {...initial,stockItems});
+  const oldToast={id:'old-toast',draftKey:'tomato-egg-toast',title:'Tomato eggs on toast',servings:'1 person',
+    ingredients:['2 eggs','100 g tomatoes','2 slices wholemeal bread'],steps:['Cook eggs and tomatoes. Serve with toast.'],
+    createdAt:'2026-12-05T00:00:00Z'};
+  const {page,context,errors}=await setup(browser,url,{}, {...initial,stockItems,userRecipes:[oldToast]});
   try {
     await page.locator('nav.bottom [data-view="dinner"]').click();
     await page.getByRole('button',{name:'Everyday meals',exact:true}).click();
     assert.equal(await page.locator('.everyday-meal').count(),18);
+    assert.doesNotMatch(await page.locator('.everyday-meal').allTextContents().then(cards=>cards.join(' ')), /\btoast\b/i);
     assert.match(await page.locator('.everyday-meal').first().innerText(),/Broccoli and edamame rice bowl.*No known stock gaps/s);
     const filter=page.getByLabel('Show',{exact:true});
     await filter.selectOption('ready');
@@ -511,6 +515,10 @@ async function everydayMeals(browser, url) {
     assert.match(await page.locator('.everyday-meal').first().innerText(),/Broccoli and edamame/);
     await filter.selectOption('breakfast');
     assert.equal(await page.locator('.everyday-meal').count(),3);
+    await page.locator('.everyday-meal').filter({hasText:'Smoky tomato eggs and crispy potatoes'})
+      .getByRole('button',{name:'View recipe'}).click();
+    assert.match(await page.locator('#content').innerText(), /180 g potato.*smoked paprika.*golden/s);
+    await page.getByRole('button',{name:'Back to Everyday meals'}).click();
     await filter.selectOption('all');
     const openOats=()=>page.locator('.everyday-meal').filter({hasText:'Apple and yoghurt oats'}).getByRole('button',{name:'View recipe'}).click();
     await openOats();
@@ -535,12 +543,14 @@ async function everydayMeals(browser, url) {
     assert.match(await page.locator('#content').innerText(),/45 g rolled oats/);
     await page.locator('nav.bottom [data-view="dinner"]').click();
     await page.getByRole('button',{name:'Cook from your pantry',exact:true}).click();
+    assert.doesNotMatch(await page.locator('#content').innerText(), /Tomato eggs on toast/);
+    assert((await record(page)).userRecipes.some(recipe=>recipe.id===oldToast.id));
     const stocked=page.locator('.wedding-meal').filter({hasText:'Broccoli and edamame rice bowl'});
     await stocked.getByRole('button',{name:'Open recipe'}).click();
     await page.getByRole('button',{name:'Save and cook'}).click();
     await page.getByRole('button',{name:'Log meal as cooked'}).waitFor();
     assert.deepEqual(errors,[]);
-    console.log('PASS 18 everyday recipes, stock-ranked meals, saved edits and one saved copy');
+    console.log('PASS 18 toast-free everyday recipes, stock ranking, saved edits and preserved old recipe');
   } finally {await context.close()}
 }
 
@@ -740,7 +750,7 @@ async function pwa(browser, url, oldCache, useLegacy) {
     await waitFor(page, () => window.workerChanged === true);
     await page.waitForFunction(async oldCache => {
       const keys = await caches.keys();
-      return keys.includes('bloom-zen-v1-wedding-quest-20261206v') && !keys.includes(oldCache);
+      return keys.includes('bloom-zen-v1-wedding-quest-20261206w') && !keys.includes(oldCache);
     }, oldCache, { timeout: 10000 }).catch(async error => {
       throw Error(`Worker cache state: ${await page.evaluate(() => caches.keys())}`, { cause: error });
     });
