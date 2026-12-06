@@ -2128,15 +2128,29 @@ if(window.WeddingQuestUI){
  const Q=window.WeddingQuest,U=window.WeddingQuestUI,details=new Set();
  let archiveQueued=false,lastWeddingDay='',lastWeddingPeriod=-1;
  const weddingPeriod=()=>{const hour=new Date().getHours();return hour<11?0:hour<19?1:hour<20?2:3};
- let wakeTime='07:00',sleepHours='8',lighterDay='';
+ let wakeTime='07:00',sleepHours='8',lighterDay='',focusBlock=null;
+ const sleepPlanKey='raikiba-wedding-schedule-v1';
+ let sleepPlan=null;
+ try{sleepPlan=JSON.parse(localStorage.getItem(sleepPlanKey))}catch{}
+ function lastNight(){
+  const previous=new Date();
+  previous.setDate(previous.getDate()-1);
+  return C.date(previous);
+ }
+ function timeMinutes(value){
+  const match=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(value);
+  return match?Number(match[1])*60+Number(match[2]):null;
+ }
  function windDownTime(minutes){
   const time=(minutes+1440)%1440;
   return String(Math.floor(time/60)).padStart(2,'0')+':'+String(time%60).padStart(2,'0');
  }
- function windDownSchedule(){
+ function windDownSchedule(day=C.date()){
+  const target=Q.sleepTarget(day,sleepPlan);
+  if(target&&Q.seasonal(day))return 'Stop gaming at '+windDownTime(target.gaming)+' · Bed '+windDownTime(target.bed)+' · Wake '+windDownTime(target.wake)+'.';
   const [hours,minutes]=wakeTime.split(':').map(Number);
   const bed=hours*60+minutes-Number(sleepHours)*60;
-  const cutoff=state.weddingQuest?.cutoff??30;
+  const cutoff=Q.seasonal(day)?60:state.weddingQuest?.cutoff??30;
   return 'Start winding down at '+windDownTime(bed-cutoff)+' · Aim for bed at '+windDownTime(bed)+'.';
  }
  function updateWindDown(form){
@@ -2149,7 +2163,20 @@ if(window.WeddingQuestUI){
   const form=event.target.closest('#weddingWindDown');
   if(form)updateWindDown(form);
  });
- app.addEventListener('submit',event=>{if(event.target.id==='weddingWindDown')event.preventDefault()});
+ app.addEventListener('submit',event=>{
+  const form=event.target;
+  if(form.id==='weddingWindDown'){event.preventDefault();return}
+  if(form.id!=='weddingSleepPlan')return;
+  event.preventDefault();
+  const bedtime=timeMinutes(form.elements.bedtime.value);
+  const duration=Number(form.elements.duration.value);
+  const day=C.date();
+  // Preserve the phase when only the sleep duration changes.
+  const plan={start:sleepPlan?.bedtime===bedtime?sleepPlan.start:day,bedtime,duration};
+  if(!Q.sleepTarget(day,plan))return;
+  try{localStorage.setItem(sleepPlanKey,JSON.stringify(plan));sleepPlan=plan;render()}
+  catch{form.querySelector('[role="status"]').textContent='This browser could not save your schedule.'}
+ });
  function weddingEvidence(){
   let appearance=null;
   try{appearance=JSON.parse(localStorage.getItem('levelup-appearance-routine-v2'))}catch{}
@@ -2167,7 +2194,7 @@ if(window.WeddingQuestUI){
   'Remove makeup gently from intact skin, then rinse and pat dry.',
   'Apply your usual moisturiser to intact skin. Leave retinal, acids and makeup off healing spots.'
  ];
- function weddingMeal({recipe,missing,check,swaps},planned){
+ function weddingMeal({recipe,missing,check,swaps,pairing},planned){
   const knownSwap=swaps.find(swap=>swap.quantityKnown);
   const selectedIngredients=recipe.ingredients.filter(line=>!/^optional\s*:/i.test(line));
   const pantryNote=knownSwap?`Use ${knownSwap.amount} g ${knownSwap.substitute} for ${knownSwap.name}. ${knownSwap.tip}`:'';
@@ -2175,18 +2202,28 @@ if(window.WeddingQuestUI){
   return {label:'Open full recipe',view:'user-recipe-'+recipe.id,title:recipe.title,artwork:recipePicture(recipe),
    copy:planned?'Your planned dinner':'',
    ingredients:selectedIngredients.slice(0,3),firstStep:recipe.steps[0],
+   steps:[pairing.length?'Round out this plate with '+pairing.join(' and ')+'.':'Serve yourself a satisfying portion with protein, a carbohydrate and vegetables.',
+    'Have a piece of fruit today and a snack if you’re hungry.'],
    pantryNote,shortage:gaps?'Check before cooking · '+gaps:check?'Check pantry quantities before cooking.':''};
  }
  function weddingNext(day,done){
-  const period=weddingPeriod();
+  const period=weddingPeriod(),tasks=Q.assignments(day);
   if(period<2&&lighterDay===day&&!done.move)return {title:'Take a recovery day',recovery:true,
    steps:['Rest if you’re worn out. If easy movement feels good, take a short comfortable walk and keep it gentle.']};
 
   if(period===0&&!done.morning)return {label:'Open morning skincare',view:'appearance-morning',title:'Prep your skin',
-   steps:morningCareSteps,extra:{label:'Applying makeup?',steps:lightBaseSteps}};
-  if(period>=2&&!done.evening)return {label:'Open evening skincare',view:'appearance-evening',title:'Take off the day',steps:eveningCareSteps};
-  if(period===3&&!done.sleep)return {label:'Adjust wind-down times',view:'wedding-wind-down',title:'Wind down tonight',
-   copy:windDownSchedule(),steps:['At wind-down, finish what you’re doing, put your device on charge and switch to something quiet.']};
+   steps:tasks?[...morningCareSteps,'Before gaming, finish this routine and do any eye lubrication due under your prescribed plan. Set a 20-minute reminder for screen breaks.']:morningCareSteps,extra:{label:'Applying makeup?',steps:lightBaseSteps}};
+  if(period>=2&&!done.evening)return {label:'Open evening skincare',view:'appearance-evening',title:'Take off the day',steps:[...eveningCareSteps,'Leave any spots alone. Skip squeezing, picking or trying to extract them.']};
+  if(period===3&&!done.sleep){
+   const target=Q.sleepTarget(day,sleepPlan);
+   return {label:tasks?'Open bedtime plan':'Adjust wind-down times',view:'wedding-wind-down',title:'Wind down tonight',
+    copy:tasks&&!target?'Choose your usual bedtime once to get tonight’s target and one-hour gaming cutoff.':windDownSchedule(day),
+    steps:['Put your device on charge at the cutoff, then switch to something quiet.']};
+  }
+  if(tasks&&(period===0||period===1&&new Date().getHours()>=16)){
+   if(!done.focus)return {label:'Start a 30-minute block',view:'wedding-focus',title:'Career focus',copy:tasks.focus};
+   if(!done.prep)return {title:'One wedding task',copy:tasks.prep,report:{key:'prep',label:'I finished this task'}};
+  }
   if(activeDraft()&&!wx3Pause()&&!done.move)return {label:'Resume workout',view:'workout-active',copy:'Your recorded sets are waiting.'};
   if(!done.meals){
    const plan=window.LevelUpPlan?.dinnerFor(day);
@@ -2197,8 +2234,10 @@ if(window.WeddingQuestUI){
    return {label:'Find a pantry meal',view:'pantry-meals',copy:'Open a recipe and see what you need to cook it.'};
   }
   if(!done.move&&wx3Pause())return {label:'Open recovery options',view:'wedding-home',copy:'Take an easier day and keep your progress.'};
-  if(!done.move&&kneeActive())return {label:'Open rehab',view:'training-knee',copy:'Follow your existing recovery plan.'};
+  if(!done.move&&kneeActive())return {label:'Open rehab',view:'training-knee',copy:'Complete the exercises in your prescribed plan, or choose comfortable low-impact movement. Stop if it aggravates symptoms.'};
   if(!done.move)return {label:'Train at home',view:'wedding-home',copy:'Try a short bodyweight session or scale back to one movement.'};
+  if(tasks&&!done.focus)return {label:'Start a 30-minute block',view:'wedding-focus',title:'Career focus',copy:tasks.focus};
+  if(tasks&&!done.prep)return {title:'One wedding task',copy:tasks.prep,report:{key:'prep',label:'I finished this task'}};
   return null;
  }
  const beforeWeddingMain=mainView;
@@ -2254,6 +2293,37 @@ if(window.WeddingQuestUI){
     <li>Check the result in daylight.</li>
     <li>Set aside the products and tools that worked so they’re ready on the day.</li></ol>
     ${open('Choose a look to practise','appearance-looks')}</details>`;
+  if(v==='wedding-focus'){
+   const day=C.date(),assignment=Q.assignments(day);
+   if(!assignment)return header('Career focus','The seasonal focus block has ended.');
+   if(state.weddingQuest?.days[day]?.focus)return header('Career focus complete',assignment.focus);
+   const started=focusBlock?.day===day?focusBlock.started:null;
+   return header('30-minute career focus',assignment.focus)+`<section class="detail" data-day="${day}">
+     <p>Work for 30 minutes on the task above. During screen work, look away every 20 minutes for a short break.</p>
+     <p id="weddingFocusTime" role="status">${started===null?'Ready for a 30-minute block.':focusTime(started)}</p>
+     ${started===null?'<button type="button" class="subtle-button" data-wedding-focus>Start 30 minutes</button>':
+     '<button type="button" class="subtle-button" data-wedding="focus" data-value="true" '+(Date.now()-started<1800000?'disabled':'')+'>Save completed block</button>'}
+    </section>`;
+  }
+  if(v==='wedding-wind-down'&&Q.seasonal(C.date())){
+   const day=C.date(),target=Q.sleepTarget(day,sleepPlan),previous=lastNight();
+   const lastTarget=Q.seasonal(previous)&&Q.sleepTarget(previous,sleepPlan);
+   const reported=state.weddingQuest?.days[previous]?.sleep;
+   const duration=sleepPlan?.duration??480;
+   return header('Your bedtime plan','Advance by 30 minutes every three days until midnight, with seven to nine hours for sleep.')+
+    (target?`<section class="detail"><p><strong>${escape(windDownSchedule(day))}</strong></p>
+    <p>Finish your morning routine before gaming if you plan to play tomorrow.</p></section>`:'')+
+    (lastTarget&&state.weddingQuest?.joined?`<section class="detail" data-day="${previous}">
+    <p>Last night’s targets were gaming off at ${windDownTime(lastTarget.gaming)} and bed at ${windDownTime(lastTarget.bed)}.</p>
+    <button type="button" class="subtle-button" data-wedding="sleep" data-value="${!reported}">${reported?'Undo last night’s report':'I met both targets last night'}</button></section>`:'')+
+    `<details class="detail"${target?'':' open'}><summary>${target?'Edit my sleep plan':'Set my starting bedtime'}</summary>
+     <form class="wedding-wind-down" id="weddingSleepPlan">
+      <label>Usual bedtime <input type="time" name="bedtime" value="${sleepPlan&&target?windDownTime(sleepPlan.bedtime):''}" required></label>
+      <label>Time for sleep <select name="duration">${[420,450,480,510,540].map(value=>
+       `<option value="${value}"${duration===value?' selected':''}>${value/60} hours</option>`).join('')}</select></label>
+      <button type="submit" class="subtle-button">Save on this device</button><p role="status"></p>
+     </form></details>`;
+  }
   if(v==='wedding-wind-down'){
    return header('Wind down tonight','Finish your game, put your device on charge and switch to something quiet.')+
     `<form class="detail wedding-wind-down" id="weddingWindDown">
@@ -2298,13 +2368,34 @@ if(window.WeddingQuestUI){
   const key=e.target.dataset?.weddingDetail;
   if(key&&e.target.isConnected){if(e.target.open)details.add(key);else details.delete(key)}
  },true);
+ function focusTime(started){
+  const elapsed=Math.max(0,Date.now()-started);
+  if(elapsed>=1800000)return '30-minute block complete.';
+  const remaining=Math.ceil((1800000-elapsed)/60000);
+  return elapsed>=1200000?`${remaining} minutes left · Take a short screen break if you haven’t yet.`:`${remaining} minutes left.`;
+ }
+ function updateFocusTimer(){
+  const status=content.querySelector('#weddingFocusTime');
+  if(!status||!focusBlock)return;
+  const save=content.querySelector('[data-wedding="focus"]');
+  const text=focusTime(focusBlock.started);
+  if(status.textContent!==text)status.textContent=text;
+  if(save)save.disabled=focusBlock.day!==C.date()||Date.now()-focusBlock.started<1800000;
+ }
+ setInterval(updateFocusTimer,1000);
  function weddingEdit(el,edit){
-  if(el.closest('[data-day]')?.dataset.day!==C.date()){render();return}
+  const expected=el.dataset.wedding==='sleep'?lastNight():C.date();
+  if(el.closest('[data-day]')?.dataset.day!==expected){render();return}
   if(!commit(s=>edit(s.weddingQuest??=Q.fresh())))return;
   render();
   (content.querySelector(`[data-wedding="${el.dataset.wedding}"]`)||content.querySelector('#wedding-heading'))?.focus({preventScroll:true});
  }
  app.addEventListener('click',e=>{
+  if(e.target.closest('[data-wedding-focus]')){
+   focusBlock={day:C.date(),started:Date.now()};
+   render();
+   return;
+  }
   const lighter=e.target.closest('[data-wedding-lighter]');
   if(lighter){
    const day=C.date();
@@ -2316,10 +2407,12 @@ if(window.WeddingQuestUI){
   const el=e.target.closest('[data-wedding]');
   if(!el)return;
   const key=el.dataset.wedding,value=el.dataset.value==='true';
+  if(key==='focus'&&(focusBlock?.day!==C.date()||Date.now()-focusBlock.started<1800000))return;
+  if(['focus','prep','sleep'].includes(key)&&(!Q.seasonal(C.date())||!state.weddingQuest?.joined))return;
   weddingEdit(el,quest=>{
    if(key==='join'||key==='leave')quest.joined=quest.habits=key==='join';
    else if(key==='habits')quest.habits=value;
-   else Q.editDay(quest,C.date(),key,value);
+   else Q.editDay(quest,key==='sleep'?lastNight():C.date(),key,value);
   });
  });
  function refreshWeddingDate(){

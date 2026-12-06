@@ -90,3 +90,9 @@ The Cloud preview is available for owner review. Personal skin details and priva
 ## Quest content follow-up
 
 Today now shows the chosen recipe’s quantities and first cooking step, a supported pantry swap where available, and a direct route to its full method. Morning and evening quests give instructions in place, with an optional light-base guide. The wind-down time appears on Today. A lighter quest offers existing recovery credit without storing a sleep or energy preference. The preset guidance is reusable and contains no private chat content. Targeted Chromium checks covered meal and makeup rendering, recovery, wind-down, sync and offline upgrade.
+
+## Measurable daily commitments
+
+Wedding Ready now assigns a dated career exercise and a concrete event task. The focus timer runs for 30 minutes with a screen-break cue at 20. The bedtime plan uses a device-local starting time and a seven-to-nine-hour sleep window. An after-midnight bedtime moves 30 minutes earlier every three days, stops at midnight, and shows a gaming cutoff one hour before bed. The previous night has a separate self-report. Today gives meal quantities and fruit guidance, connects morning and evening care to the existing routine, and keeps prescribed care and low-impact recovery in their existing flows. Recommendations and reminders provide guidance. They cannot verify activities outside the app.
+
+Targeted Chromium checks exercised rotating tasks, timer completion, three-day bedtime changes, prior-night recording, privacy, sync, archive, and offline upgrade. Existing chapter thresholds and XP are preserved. The bedtime setup stays outside sync and exports.

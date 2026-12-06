@@ -145,6 +145,21 @@ async function todayAndArchive(browser, url) {
     assert(await page.getByText('Saved for today.', {exact:true}).isVisible());
     await page.getByRole('button', { name: 'Undo last change' }).click();
     assert(await page.getByRole('button', { name: 'Finish routine' }).isVisible());
+    await page.getByRole('button',{name:'Finish routine'}).click();
+    await page.clock.setSystemTime(new Date('2026-12-06T09:00:00Z'));
+    await today(page);
+    await page.getByRole('button',{name:'Start a 30-minute block'}).click();
+    await page.getByRole('button',{name:'Start 30 minutes'}).click();
+    assert(await page.getByRole('button',{name:'Save completed block'}).isDisabled());
+    await page.clock.fastForward(20*60000);
+    assert.match(await page.locator('#weddingFocusTime').innerText(),/short screen break/);
+    await page.clock.fastForward(10*60000);
+    await page.getByRole('button',{name:'Save completed block'}).click();
+    assert.equal((await record(page)).weddingQuest.days[Q.START].focus,true);
+    await today(page);
+    assert.match(await page.locator('.wedding-next').innerText(), /Confirm the arrival time/);
+    await page.getByRole('button', {name:'I finished this task'}).click();
+    assert.equal((await record(page)).weddingQuest.days[Q.START].prep,true);
     console.log('PASS morning routine completion and undo drive Today without a second check-in');
     await page.locator('nav.bottom [data-view="beauty"]').click();
     await page.getByText('Rehearse your event look', { exact: true }).click();
@@ -167,15 +182,22 @@ async function todayAndArchive(browser, url) {
     assert.equal(await page.locator('.flow-steps li').count(), 2);
     await page.getByRole('button', {name:'Finish routine'}).click();
     await today(page);
-    assert.match(await page.locator('.wedding-next').innerText(), /22:30.*23:00/);
+    assert.match(await page.locator('.wedding-next').innerText(), /one-hour gaming cutoff/);
     await page.locator('.wedding-next [data-view="wedding-wind-down"]').click();
-    assert.match(await page.locator('#weddingWindDown output').innerText(), /22:30.*23:00/);
-    await page.getByText('Adjust your times').click();
-    await page.getByLabel('Wake-up time').fill('06:30');
-    await page.getByLabel('Time for sleep').selectOption('8.5');
-    assert.match(await page.locator('#weddingWindDown output').innerText(), /21:30.*22:00/);
-    await page.locator('nav.bottom [data-page="today"]').click();
-    console.log('PASS same-day recommendation refresh and overnight wind-down time calculation');
+    await page.getByLabel('Usual bedtime').fill('02:00');
+    await page.getByLabel('Time for sleep').selectOption('480');
+    await page.getByRole('button',{name:'Save on this device'}).click();
+    assert.match(await page.locator('#content').innerText(), /01:00.*02:00.*10:00/);
+    assert(!JSON.stringify(await page.evaluate(()=>RaiKibaSync.snapshot())).includes('raikiba-wedding-schedule'));
+    await page.clock.setSystemTime(new Date('2026-12-10T12:00:00Z'));
+    await today(page);
+    await page.locator('.wedding-chapters > summary').click();
+    await page.getByRole('button',{name:'Bedtime plan and sleep report'}).click();
+    assert.match(await page.locator('#content').innerText(), /00:30.*01:30.*09:30/);
+    await page.getByRole('button',{name:'I met both targets last night'}).click();
+    assert.equal((await record(page)).weddingQuest.days['2026-12-09'].sleep,true);
+    await today(page);
+    console.log('PASS three-day bedtime progression, one-hour gaming cutoff, private schedule and prior-night reporting');
     await page.clock.setSystemTime(new Date('2027-01-01T23:59:59Z'));
     await page.evaluate(() => window.dispatchEvent(new Event('focus')));
     await waitFor(page, () => document.querySelector('.wedding-quest')?.textContent.includes('1 day left'));
@@ -264,7 +286,7 @@ async function pwa(browser, url, oldCache, useLegacy) {
     await waitFor(page, () => window.workerChanged === true);
     await page.waitForFunction(async oldCache => {
       const keys = await caches.keys();
-      return keys.includes('bloom-zen-v1-wedding-quest-20261206b') && !keys.includes(oldCache);
+      return keys.includes('bloom-zen-v1-wedding-quest-20261206c') && !keys.includes(oldCache);
     }, oldCache, { timeout: 10000 }).catch(async error => {
       throw Error(`Worker cache state: ${await page.evaluate(() => caches.keys())}`, { cause: error });
     });
@@ -286,6 +308,15 @@ async function run() {
   assert.equal(Q.daysLeft(Q.END), 1);
   assert.equal(Q.daysLeft('2027-01-02'), 0);
   assert.equal(Q.seasonal('2026-12-05'), false);
+  const schedule={start:Q.START,bedtime:120,duration:480};
+  assert.deepEqual(Q.sleepTarget(Q.START,schedule),{bed:120,gaming:60,wake:600});
+  assert.equal(Q.sleepTarget('2026-12-08',schedule).bed,120);
+  assert.equal(Q.sleepTarget('2026-12-09',schedule).bed,90);
+  assert.deepEqual(Q.sleepTarget('2026-12-18',schedule),{bed:0,gaming:1380,wake:480});
+  assert.equal(Q.sleepTarget(Q.END,{...schedule,bedtime:1410}).bed,1410);
+  assert.equal(Q.sleepTarget(Q.START,{...schedule,duration:360}),null);
+  assert.notDeepEqual(Q.assignments(Q.START),Q.assignments('2026-12-07'));
+  assert.equal(Q.assignments('2027-01-02'),null);
   const quest = Q.fresh();
   for (const day of ['2026-12-06','2026-12-07','2026-12-08','2026-12-09','2026-12-13','2026-12-14','2026-12-15','2026-12-16','2026-12-20','2026-12-21','2026-12-22','2026-12-23','2026-12-27','2026-12-31','2027-01-01']) {
     for (const key of ['morning', 'meals', 'recovery', 'focus']) Q.editDay(quest, day, key, true);

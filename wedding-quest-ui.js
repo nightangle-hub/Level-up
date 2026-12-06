@@ -91,7 +91,8 @@
       ${next.pantryNote ? `<p class="small">${escape(next.pantryNote)}</p>` : ''}
       ${next.firstStep ? `<p class="small"><strong>Start here</strong> · ${escape(next.firstStep)}</p>` : ''}
       ${next.steps ? steps(next.steps) : ''}
-      ${next.recovery ? control('recovery', 'Choose recovery', 'data-value="true"') : link(escape(next.view), escape(next.label))}
+      ${next.recovery ? control('recovery', 'Choose recovery', 'data-value="true"') :
+        next.report ? control(escape(next.report.key), escape(next.report.label), 'data-value="true"') : link(escape(next.view), escape(next.label))}
       ${next.extra ? `<details><summary>${escape(next.extra.label)}</summary>${steps(next.extra.steps)}</details>` : ''}
       ${canGoLighter ? `<button type="button" class="wedding-lighter" data-wedding-lighter aria-pressed="${lighter}">${lighter?'Show my usual quest':'Show a lighter quest'}</button>` : ''}
       </div>` : '<p class="small">You’re all set for now. Take the rest of the day at your own pace.</p>';
@@ -117,7 +118,8 @@
       <p><strong>${earned ? 'Consistency achievement earned' : 'Consistency achievement'}</strong><br>
       <span class="small">A day counts when four actions are recorded. This includes morning care, a cooked meal, movement or recovery, and evening care. Earlier progress is kept.</span></p></div>
       <ol>${summaries.map(c => `<li><span><strong>${c.name}</strong><br><small>${c.label}</small></span>
-        <span>${c.count} / ${c.target} days${c.count >= c.target ? ' ✓' : ''}</span></li>`).join('')}</ol>${link('companion-rewards', 'View your rewards')}${noteForm(active ? day : '')}
+        <span>${c.count} / ${c.target} days${c.count >= c.target ? ' ✓' : ''}</span></li>`).join('')}</ol>${active ? link('wedding-wind-down', 'Bedtime plan and sleep report') : ''}
+      ${link('companion-rewards', 'View your rewards')}${noteForm(active ? day : '')}
       ${active ? control('leave', 'Leave Wedding Ready') : control('habits', progress.habits ? 'Hide guidance' : 'Show guidance',
         `data-value="${!progress.habits}"`)}</details>`;
     return section(header(active ? 'Wedding Ready' : 'Daily habits', active

@@ -87,6 +87,41 @@
     });
   }
 
-  return { START, END, KEYS, FOCUS, CUTOFF, TASKS, isDate, seasonal, validate, fresh, editDay, actions, chapters,
+  function sleepTarget(day, plan) {
+    if (!plan || !isDate(day) || !isDate(plan.start) || day < plan.start ||
+        !Number.isInteger(plan.bedtime) || plan.bedtime < 0 || plan.bedtime >= 1440 ||
+        ![420, 450, 480, 510, 540].includes(plan.duration)) return null;
+    const phase = Math.floor((ordinal(day) - ordinal(plan.start)) / 3);
+    // A clock time before noon is after midnight. Keep an already-earlier bedtime.
+    const bed = plan.bedtime < 720 ? Math.max(0, plan.bedtime - phase * 30) : plan.bedtime;
+    return { bed, gaming: (bed + 1380) % 1440, wake: (bed + plan.duration) % 1440 };
+  }
+
+  const career = [
+    'Write one SQL JOIN query and check the results against a small dataset.',
+    'Tailor one résumé bullet to a job you would genuinely apply for.',
+    'Draft one interview answer using a situation, action and result.',
+    'Write one SQL GROUP BY query and check that the totals match.',
+    'Shortlist one relevant role and make a start on its application.',
+    'Practise a 60-second introduction aloud and improve one sentence.',
+    'Find and fix one SQL query error, then explain why the fix works.'
+  ];
+  const preparation = [
+    'Confirm the arrival time with one supplier or check it against your booking.',
+    'Lay out your shoes and accessories together and decide what goes in the event bag.',
+    'Write down the one photo you most want and add it to your photographer’s brief.',
+    'Check one guest or supplier contact number and save the correct details.',
+    'Try on your shoes and check whether you need a comfortable backup pair.',
+    'Check the travel time to the venue and record when you need to leave.',
+    'Pick one person to contact in case a practical issue comes up on the day.',
+    'Lay out the products for your chosen look and check that you have enough.'
+  ];
+  function assignments(day) {
+    if (!seasonal(day) || !isDate(day)) return null;
+    const offset = ordinal(day) - ordinal(START);
+    return { focus: career[offset % career.length], prep: preparation[offset % preparation.length] };
+  }
+
+  return { START, END, KEYS, FOCUS, CUTOFF, TASKS, isDate, seasonal, validate, fresh, editDay, actions, chapters, sleepTarget, assignments,
     daysLeft: day => Math.max(0, ordinal(END) - ordinal(day) + 1) };
 });
