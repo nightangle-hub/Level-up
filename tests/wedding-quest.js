@@ -51,8 +51,17 @@ async function todayAndArchive(browser, url) {
   try {
     await click(page, 'join');
     assert.equal(await page.locator('[data-wedding-detail="check-ins"],[data-wedding-choice]').count(), 0);
-    assert.equal(await page.locator('.wedding-next button').count(), 1);
+    assert.equal(await page.locator('.wedding-next button[data-view]').count(), 1);
     const before = await stats(page);
+    await page.getByRole('button', {name:'Show a lighter quest'}).click();
+    assert.match(await page.locator('.wedding-next').innerText(), /short comfortable walk/);
+    await click(page, 'recovery');
+    assert.equal((await record(page)).weddingQuest.days[Q.START].recovery,true);
+    await home(page);
+    await click(page, 'recovery');
+    assert.equal((await record(page)).weddingQuest.days[Q.START],undefined);
+    await today(page);
+    await page.getByRole('button', {name:'Show my usual quest'}).click();
     await home(page);
     await click(page, 'recovery');
     await click(page, 'recovery');
@@ -158,6 +167,7 @@ async function todayAndArchive(browser, url) {
     assert.equal(await page.locator('.flow-steps li').count(), 2);
     await page.getByRole('button', {name:'Finish routine'}).click();
     await today(page);
+    assert.match(await page.locator('.wedding-next').innerText(), /22:30.*23:00/);
     await page.locator('.wedding-next [data-view="wedding-wind-down"]').click();
     assert.match(await page.locator('#weddingWindDown output').innerText(), /22:30.*23:00/);
     await page.getByText('Adjust your times').click();
@@ -254,7 +264,7 @@ async function pwa(browser, url, oldCache, useLegacy) {
     await waitFor(page, () => window.workerChanged === true);
     await page.waitForFunction(async oldCache => {
       const keys = await caches.keys();
-      return keys.includes('bloom-zen-v1-wedding-quest-20261206a') && !keys.includes(oldCache);
+      return keys.includes('bloom-zen-v1-wedding-quest-20261206b') && !keys.includes(oldCache);
     }, oldCache, { timeout: 10000 }).catch(async error => {
       throw Error(`Worker cache state: ${await page.evaluate(() => caches.keys())}`, { cause: error });
     });

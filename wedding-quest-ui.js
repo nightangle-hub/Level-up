@@ -74,7 +74,7 @@
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
 
-  function render({ quest, day, records, details, next }) {
+  function render({ quest, day, records, details, next, lighter, canGoLighter }) {
     const active = Q.seasonal(day);
     const ended = day > Q.END;
     const available = !ended || quest;
@@ -82,8 +82,19 @@
     const progress = quest || Q.fresh();
     const header = (title, line) => `<h2 id="wedding-heading">${title}</h2><p class="small">${line}</p>`;
     const section = inner => `<section class="lut-card wedding-quest" aria-labelledby="wedding-heading" data-day="${day}">${inner}</section>`;
-    const recommendation = next ? `<div class="wedding-next">${active ? '<h3>Today’s quest</h3>' : ''}<p class="small">${escape(next.copy)}</p>
-      ${link(escape(next.view), escape(next.label))}</div>` : '<p class="small">You’re all set for now. Take the rest of the day at your own pace.</p>';
+    const steps = items => items.map(text => `<p class="small">${escape(text)}</p>`).join('');
+    const recommendation = next ? `<div class="wedding-next">${active ? '<h3>Today’s quest</h3>' : ''}
+      ${next.artwork || ''}${next.title ? `<h4>${escape(next.title)}</h4>` : ''}
+      ${next.copy ? `<p class="small">${escape(next.copy)}</p>` : ''}
+      ${next.ingredients?.length ? `<p class="wedding-ingredients">${next.ingredients.map(escape).join(' · ')}</p>` : ''}
+      ${next.shortage ? `<p class="small">${escape(next.shortage)}</p>` : ''}
+      ${next.pantryNote ? `<p class="small">${escape(next.pantryNote)}</p>` : ''}
+      ${next.firstStep ? `<p class="small"><strong>Start here</strong> · ${escape(next.firstStep)}</p>` : ''}
+      ${next.steps ? steps(next.steps) : ''}
+      ${next.recovery ? control('recovery', 'Choose recovery', 'data-value="true"') : link(escape(next.view), escape(next.label))}
+      ${next.extra ? `<details><summary>${escape(next.extra.label)}</summary>${steps(next.extra.steps)}</details>` : ''}
+      ${canGoLighter ? `<button type="button" class="wedding-lighter" data-wedding-lighter aria-pressed="${lighter}">${lighter?'Show my usual quest':'Show a lighter quest'}</button>` : ''}
+      </div>` : '<p class="small">You’re all set for now. Take the rest of the day at your own pace.</p>';
     if (!ended && (!active || !progress.joined)) {
       return section(header('Wedding Ready', active
         ? `${Q.daysLeft(day)} days left · Four chapters to the wedding`

@@ -46,3 +46,8 @@
 .wedding-chapter-progress { padding: 12px; margin: 10px 0; border: 1px solid var(--border); border-radius: 12px; }
 .wedding-chapter-progress > div { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
 .wedding-chapter-progress p { margin-bottom: 0; }
+.wedding-next h4 { margin: 8px 0 4px; font-size: 19px; }
+.wedding-next .recipe-picture { float: right; margin: 0 0 8px 12px; }
+.wedding-next .recipe-picture img { width: 60px; height: 60px; object-fit: cover; border-radius: 10px; }
+.wedding-next .wedding-ingredients { font-size: 14px; }
+.wedding-lighter { display: block; min-height: 44px; padding: 6px 0; background: none; border: 0; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }

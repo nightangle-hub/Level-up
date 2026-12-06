@@ -86,3 +86,7 @@ Today leads with one action and names a meal when pantry data supports it. Remov
 Morning and evening now start in gentle mode. The healing-spot guidance sits above the routine and the longer product rotation is optional. Wind-down leads with the calculated time and puts controls under Adjust your times. Bundled meals were reviewed for repeatable, satisfying options. Recipe and purchase records were left intact.
 
 The Cloud preview is available for owner review. Personal skin details and private pantry data were excluded from this update.
+
+## Quest content follow-up
+
+Today now shows the chosen recipe’s quantities and first cooking step, a supported pantry swap where available, and a direct route to its full method. Morning and evening quests give instructions in place, with an optional light-base guide. The wind-down time appears on Today. A lighter quest offers existing recovery credit without storing a sleep or energy preference. The preset guidance is reusable and contains no private chat content. Targeted Chromium checks covered meal and makeup rendering, recovery, wind-down, sync and offline upgrade.

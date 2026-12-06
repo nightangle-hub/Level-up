@@ -2128,19 +2128,22 @@ if(window.WeddingQuestUI){
  const Q=window.WeddingQuest,U=window.WeddingQuestUI,details=new Set();
  let archiveQueued=false,lastWeddingDay='',lastWeddingPeriod=-1;
  const weddingPeriod=()=>{const hour=new Date().getHours();return hour<11?0:hour<19?1:hour<20?2:3};
- let wakeTime='07:00',sleepHours='8';
+ let wakeTime='07:00',sleepHours='8',lighterDay='';
  function windDownTime(minutes){
   const time=(minutes+1440)%1440;
   return String(Math.floor(time/60)).padStart(2,'0')+':'+String(time%60).padStart(2,'0');
+ }
+ function windDownSchedule(){
+  const [hours,minutes]=wakeTime.split(':').map(Number);
+  const bed=hours*60+minutes-Number(sleepHours)*60;
+  const cutoff=state.weddingQuest?.cutoff??30;
+  return 'Start winding down at '+windDownTime(bed-cutoff)+' · Aim for bed at '+windDownTime(bed)+'.';
  }
  function updateWindDown(form){
   const wake=form.elements.wake.value;
   if(!/^\d{2}:\d{2}$/.test(wake))return;
   wakeTime=wake;sleepHours=form.elements.hours.value;
-  const [hours,minutes]=wake.split(':').map(Number);
-  const target=hours*60+minutes-Number(sleepHours)*60;
-  form.querySelector('output').textContent='Start winding down at '+windDownTime(target-(state.weddingQuest?.cutoff??30))+
-   ' · Aim for bed at '+windDownTime(target)+'.';
+  form.querySelector('output').textContent=windDownSchedule();
  }
  app.addEventListener('change',event=>{
   const form=event.target.closest('#weddingWindDown');
@@ -2152,26 +2155,50 @@ if(window.WeddingQuestUI){
   try{appearance=JSON.parse(localStorage.getItem('levelup-appearance-routine-v2'))}catch{}
   return U.evidence(state,window.LevelUpMissions?.load().careActs||[],appearance,KNEE_MOVES.map(([id])=>id));
  }
+ const lightBaseSteps=[
+  'Let moisturiser and sunscreen settle before applying base. Use a thin layer on intact skin and tap it in with a clean sponge.',
+  'Keep coverage light around dry texture. Powder only where you get shiny and leave any open or irritated spot bare.'
+ ];
+ const morningCareSteps=[
+  'Rinse gently. If your usual cleanser stings, use lukewarm water and pat dry.',
+  'Press your usual moisturiser onto intact skin, then apply your usual SPF to exposed, intact skin.'
+ ];
+ const eveningCareSteps=[
+  'Remove makeup gently from intact skin, then rinse and pat dry.',
+  'Apply your usual moisturiser to intact skin. Leave retinal, acids and makeup off healing spots.'
+ ];
+ function weddingMeal({recipe,missing,check,swaps},planned){
+  const knownSwap=swaps.find(swap=>swap.quantityKnown);
+  const selectedIngredients=recipe.ingredients.filter(line=>!/^optional\s*:/i.test(line));
+  const pantryNote=knownSwap?`Use ${knownSwap.amount} g ${knownSwap.substitute} for ${knownSwap.name}. ${knownSwap.tip}`:'';
+  const gaps=missing.filter(item=>item.name!==knownSwap?.name).map(item=>item.suggested||item.name).join(', ');
+  return {label:'Open full recipe',view:'user-recipe-'+recipe.id,title:recipe.title,artwork:recipePicture(recipe),
+   copy:planned?'Your planned dinner':'',
+   ingredients:selectedIngredients.slice(0,3),firstStep:recipe.steps[0],
+   pantryNote,shortage:gaps?'Check before cooking · '+gaps:check?'Check pantry quantities before cooking.':''};
+ }
  function weddingNext(day,done){
   const period=weddingPeriod();
-  if(period===0&&!done.morning)return {label:'Open morning skincare',view:'appearance-morning',copy:'Cleanse gently, moisturise, then use SPF on intact skin.'};
-  if(period>=2&&!done.evening)return {label:'Open evening skincare',view:'appearance-evening',copy:'Cleanse gently and moisturise. The short routine is ready.'};
-  if(period===3&&!done.sleep)return {label:'Open wind-down plan',view:'wedding-wind-down',copy:'Pick a bedtime and give yourself time to switch off.'};
+  if(period<2&&lighterDay===day&&!done.move)return {title:'Take a recovery day',recovery:true,
+   steps:['Rest if you’re worn out. If easy movement feels good, take a short comfortable walk and keep it gentle.']};
+
+  if(period===0&&!done.morning)return {label:'Open morning skincare',view:'appearance-morning',title:'Prep your skin',
+   steps:morningCareSteps,extra:{label:'Applying makeup?',steps:lightBaseSteps}};
+  if(period>=2&&!done.evening)return {label:'Open evening skincare',view:'appearance-evening',title:'Take off the day',steps:eveningCareSteps};
+  if(period===3&&!done.sleep)return {label:'Adjust wind-down times',view:'wedding-wind-down',title:'Wind down tonight',
+   copy:windDownSchedule(),steps:['At wind-down, finish what you’re doing, put your device on charge and switch to something quiet.']};
   if(activeDraft()&&!wx3Pause()&&!done.move)return {label:'Resume workout',view:'workout-active',copy:'Your recorded sets are waiting.'};
   if(!done.meals){
-   const planned=window.LevelUpPlan?.dinnerFor(day);
-   const recipe=planned&&state.userRecipes.find(r=>r.id===planned.id);
-   if(recipe)return {label:'Open planned dinner',view:'user-recipe-'+recipe.id,copy:recipe.title};
-   const featured=window.LevelUpFood.pantryMeals(state.userRecipes,state.stockItems,state.confirmedPreferences,C)[0];
-   if(featured&&state.stockItems.some(item=>item.amount!==0)){
-    return {label:'See tonight’s meal',view:'pantry-meals',copy:featured.recipe.title+
-     (featured.missing.length?' · Check what’s missing before you start.':' · Start with what’s in your pantry.')};
-   }
+   const plan=window.LevelUpPlan?.dinnerFor(day);
+   const rows=window.LevelUpFood.pantryMeals(state.userRecipes,state.stockItems,state.confirmedPreferences,C);
+   const planned=plan&&rows.find(row=>row.recipe.id===plan.id);
+   const featured=planned||rows[0];
+   if(featured)return weddingMeal(featured,!!planned);
    return {label:'Find a pantry meal',view:'pantry-meals',copy:'Open a recipe and see what you need to cook it.'};
   }
   if(!done.move&&wx3Pause())return {label:'Open recovery options',view:'wedding-home',copy:'Take an easier day and keep your progress.'};
   if(!done.move&&kneeActive())return {label:'Open rehab',view:'training-knee',copy:'Follow your existing recovery plan.'};
-  if(!done.move&&!wx3Pause())return {label:'Train at home',view:'wedding-home',copy:'Try a short bodyweight session or scale back to one movement.'};
+  if(!done.move)return {label:'Train at home',view:'wedding-home',copy:'Try a short bodyweight session or scale back to one movement.'};
   return null;
  }
  const beforeWeddingMain=mainView;
@@ -2199,7 +2226,7 @@ if(window.WeddingQuestUI){
   const guided=quest?.joined&&(Q.seasonal(day)||day>Q.END&&quest.habits);
   const todayContent=guided?html.replace(/<p class="today-sub today-sub-standalone">Kind to self<\/p>(<section class="today-care">[\s\S]*?<\/section>)/,
    (_,care)=>`<details class="today-offline" data-wedding-detail="care"${details.has('care')?' open':''}><summary>Optional care tools</summary>${care}</details>`):html;
-  return U.render({quest,day,records,details,next:weddingNext(day,done)})+todayContent;
+  return U.render({quest,day,records,details,next:weddingNext(day,done),lighter:lighterDay===day,canGoLighter:guided&&!done.move&&weddingPeriod()<2})+todayContent;
  };
  const beforeWeddingDetail=detailView;
  detailView=function(v){
@@ -2223,15 +2250,14 @@ if(window.WeddingQuestUI){
   }
   if(v==='beauty'&&Q.seasonal(C.date()))return beforeWeddingDetail(v)+
    `<details class="detail wedding-prep"><summary>Rehearse your event look</summary>
-    <ol><li>Choose a look using products you already own.</li><li>Follow the guide in order and check the result in daylight.</li>
+    <ol><li>Choose a look using products you already own.</li>${lightBaseSteps.map(step=>'<li>'+escape(step)+'</li>').join('')}
+    <li>Check the result in daylight.</li>
     <li>Set aside the products and tools that worked so they’re ready on the day.</li></ol>
     ${open('Choose a look to practise','appearance-looks')}</details>`;
   if(v==='wedding-wind-down'){
-   const cutoff=state.weddingQuest?.cutoff??30;
-   const [hours,minutes]=wakeTime.split(':').map(Number),target=hours*60+minutes-Number(sleepHours)*60;
    return header('Wind down tonight','Finish your game, put your device on charge and switch to something quiet.')+
     `<form class="detail wedding-wind-down" id="weddingWindDown">
-    <output aria-live="polite">Start winding down at ${windDownTime(target-cutoff)} · Aim for bed at ${windDownTime(target)}.</output>
+    <output aria-live="polite">${windDownSchedule()}</output>
     <details><summary>Adjust your times</summary>
     <label>Wake-up time <input type="time" name="wake" value="${wakeTime}" required></label>
     <label>Time for sleep <select name="hours">
@@ -2279,6 +2305,14 @@ if(window.WeddingQuestUI){
   (content.querySelector(`[data-wedding="${el.dataset.wedding}"]`)||content.querySelector('#wedding-heading'))?.focus({preventScroll:true});
  }
  app.addEventListener('click',e=>{
+  const lighter=e.target.closest('[data-wedding-lighter]');
+  if(lighter){
+   const day=C.date();
+   lighterDay=lighterDay===day?'':day;
+   render();
+   content.querySelector('[data-wedding-lighter]')?.focus({preventScroll:true});
+   return;
+  }
   const el=e.target.closest('[data-wedding]');
   if(!el)return;
   const key=el.dataset.wedding,value=el.dataset.value==='true';
