@@ -36,3 +36,9 @@
 #luApp .frame .ph.miss { display: none; }
 #luApp .frames:not(:has(img[src])) { display: block; }
 #luApp .frames:not(:has(img[src])) .frame { margin: 0; }
+.wedding-wind-down { gap: 8px; }
+.wedding-wind-down output { font-size: 1.0625rem; }
+.wedding-wind-down details { margin: 0; }
+.wedding-wind-down summary { cursor: pointer; padding: 8px 0; }
+.wedding-wind-down details label + label { margin-top: 6px; }
+.wedding-wind-down input, .wedding-wind-down select { margin-bottom: 0; }

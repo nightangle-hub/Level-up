@@ -64,6 +64,7 @@
     const record = quest.days[day] || {};
     return {
       ...record,
+      meals: !!(record.meals || evidence.meals?.has(day)),
       morning: !!(record.morning || evidence.morning?.has(day)),
       evening: !!(record.evening || evidence.evening?.has(day)),
       move: !!(record.recovery || evidence.move?.has(day))

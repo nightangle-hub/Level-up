@@ -78,3 +78,11 @@ The final preview uses the existing typography, companion, recipe art and exerci
 Verification uses `node tests/smoke.js` and `node tests/wedding-quest.js` with system Chromium and the prior preview worker for the offline upgrade. Browser checks block real backend calls. The Cloud preview uses separate browser storage and blocks cross-origin fetches. No production data was used.
 
 Rollback on the preview branch by reverting the final delivery commit with a new commit, then issuing a fresh service-worker cache name so installed previews receive the rolled-back shell. Keep existing saves, archive and training records.
+
+## Owner feedback follow-up
+
+Today leads with one action and names a meal when pantry data supports it. Removed the Wedding Ready check-in list and generic event task picker. Existing optional care tools and encrypted notes remain accessible under their own disclosures. Chapter progress uses existing routine, movement, recovery and cooked-meal records, and earlier progress stays readable.
+
+Morning and evening now start in gentle mode. The healing-spot guidance sits above the routine and the longer product rotation is optional. Wind-down leads with the calculated time and puts controls under Adjust your times. Bundled meals were reviewed for repeatable, satisfying options. Recipe and purchase records were left intact.
+
+The Cloud preview is available for owner review. Personal skin details and private pantry data were excluded from this update.
