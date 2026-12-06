@@ -137,7 +137,7 @@ async function todayAndArchive(browser, url) {
     await page.locator('[data-view="appearance-morning"]').click();
     await page.locator('[data-lazy-toggle="morning"]').check();
     assert.equal(await page.locator('.flow-steps li').count(), 4);
-    assert.match(await page.locator('.flow-steps li').first().innerText(), /Brush your teeth.*two minutes/s);
+    assert.match(await page.locator('.flow-steps li').first().innerText(), /Brush your teeth.*two minutes/is);
     assert.equal(await page.getByRole('button', {name:'Finish routine'}).count(),1);
     await page.getByRole('button', { name: 'Finish routine' }).click();
     await page.locator('nav.bottom [data-page="today"]').click();
@@ -246,7 +246,7 @@ async function focusedCooking(browser, url) {
     await overview.getByText('Day ahead',{exact:true}).click();
     assert.equal(await overview.locator('dt').count(),5);
     assert.equal(await overview.locator('button,input').count(),0);
-    assert.match(await overview.innerText(),/SQL JOIN.*17:00.*19:00/s);
+    assert.match(await overview.innerText(),/30 min career focus.*17:00.*19:00/s);
     await overview.getByText('Day ahead',{exact:true}).click();
     await at('12:00');
     await quest.locator('[data-view="wedding-home"]').waitFor();
@@ -355,7 +355,7 @@ async function pwa(browser, url, oldCache, useLegacy) {
     await waitFor(page, () => window.workerChanged === true);
     await page.waitForFunction(async oldCache => {
       const keys = await caches.keys();
-      return keys.includes('bloom-zen-v1-wedding-quest-20261206g') && !keys.includes(oldCache);
+      return keys.includes('bloom-zen-v1-wedding-quest-20261206h') && !keys.includes(oldCache);
     }, oldCache, { timeout: 10000 }).catch(async error => {
       throw Error(`Worker cache state: ${await page.evaluate(() => caches.keys())}`, { cause: error });
     });
