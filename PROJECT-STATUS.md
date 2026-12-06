@@ -225,3 +225,9 @@ Verified card separation at 320, 390 and 1440 px. Preview rollback uses a revert
 Replaced the two toast meals with smoky tomato eggs and crispy potatoes, and lemon-garlic white bean couscous. Removed toast serving suggestions and made the 18 recipes more flavourful through brief browning, seasoning and finishing steps. Rice instructions offer separate dry and cooked quantities where applicable. Saved recipe records and cooking history are preserved. Toast recipes are skipped by automatic pantry and Today suggestions.
 
 Checked every curated recipe with the recipe validator and rendered the two replacements at phone width. Preview rollback uses a revert and a fresh service-worker cache name.
+
+## Live recipe and layout release
+
+After owner approval, `main` advanced from `61c0b79` to `7f36e3a`. GitHub Pages built that revision and the public app files matched it. Both preview regression suites passed. On the public site, fresh Chromium sessions verified both toast replacements, 16 px card spacing at 320, 390 and 1440 px, Go offline and Resume, and entry into the guided workout. Verification used sample records.
+
+To roll back, restore the app files from `61c0b79` in a new commit and use a fresh service-worker cache name. Preserve saved recipes, training records and other browser data.
