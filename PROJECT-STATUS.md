@@ -178,3 +178,10 @@ Checked the filters and home handoff at 320, 390 and 1440 px in Chromium. Previe
 One confirmed produce swap follows a saved recipe through this meal’s ingredient list, shopping review and cooking record. The choice survives reload on this device. Shopping refresh replaces the recipe-linked unchecked line and respects checked or manually edited items. The stock review shows the substitute and only deducts it on confirmation.
 
 Verified that a changed recipe or an insufficient, approximate or ambiguous stock quantity cannot silently reuse a swap. The saved recipe and its revisions retain the original ingredient. Meal history shows the quantity and substitute used. Roll back with a revert and a new service-worker cache name.
+
+## Release readiness audit, 7 December 2026
+
+- Audited application revision `74f17ce` on the preview branch. GitHub Pages serves `/Level-up/` from `main`. Its live build is `c2c2375`, an ancestor of the audited revision. Publishing to `main` is a production action.
+- Both Chromium regression suites passed. Rendered checks at 320, 390 and 1440 px covered first-open, keyboard navigation, recipe swaps through shopping and stock review, the sleep check and home training. The desktop recipe cards use a generous reading width. The tested journeys completed without horizontal overflow or failed same-origin assets.
+- A synthetic phone-sized receipt scan preserved purchase prices and updated the pantry. A simulated upgrade from the exact live revision at `/Level-up/` activated the new worker and retained sample recipe, stock and training records on an offline reload.
+- **Production hold**. Verify the Home Screen app on a physical iPhone, signed-in sync and private media isolation with dedicated test accounts, and OCR against representative real receipts. The preview blocks backend connections, so browser mocks are the available sync evidence. Release still requires owner approval.
