@@ -164,3 +164,11 @@ Home A and B use the existing illustrated home workout flow and log sets through
 Reviewed the private product inventory separately from grocery stock. Gentle care uses the existing cleanser, moisturiser and saved sunscreen. Optional oil cleansing appears only when confirmed on-device. The source sheet, its stock rows and production data were not changed.
 
 Verified stock ranking, saved edits, recipe saving, January session rotation, gym access and care copy in Chromium. Preview rollback uses a revert and a fresh service-worker cache name. Older workout records continue to validate without a home-session marker.
+
+## Fewer steps for meals and home training
+
+The review found that eighteen meals in one list still required scanning and that home set logging buried an empty form under a second disclosure. Everyday meals now filters by meal time or confirmed stock, retaining pantry order and saved edits. The stock filter requires recorded quantities and leaves uncertain quantities for review.
+
+The home guide opens the next unlogged move on regular training days, prefills editable reps and shows Save set in the exercise. Saving focuses the next move. Recovery and rehab options remain available, and date and load sit under one disclosure. The existing training log, XP and gym flows handle the records.
+
+Checked the filters and home handoff at 320, 390 and 1440 px in Chromium. Preview rollback uses a revert and a new service-worker cache name.

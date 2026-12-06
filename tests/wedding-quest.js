@@ -163,10 +163,10 @@ async function todayAndArchive(browser, url) {
     await page.locator('nav.bottom [data-page="today"]').click();
     console.log('PASS actual JSON file export and restore with quest progress and no private note');
     await home(page);
-    await page.locator('summary').getByText('Dead bug').click();
+    const deadBug=page.locator('.home-exercise').filter({hasText:'Dead bug'});
+    if(!(await deadBug.evaluate(panel=>panel.open)))await deadBug.locator('summary').first().click();
     await waitFor(page, () => document.querySelector('.wedding-home-art')?.naturalWidth > 0);
     const set = page.locator('.training-set-form[data-exercise="Dead bug"]');
-    await set.locator('..').locator('summary').click();
     await set.locator('[name="reps"]').fill('6');
     await set.locator('button[type="submit"]').click();
     const homeLogs = (await record(page)).trainingLogs.filter(log => log.exercise === 'Dead bug');
@@ -441,6 +441,13 @@ async function everydayMeals(browser, url) {
     await page.getByRole('button',{name:'Everyday meals',exact:true}).click();
     assert.equal(await page.locator('.everyday-meal').count(),18);
     assert.match(await page.locator('.everyday-meal').first().innerText(),/Broccoli and edamame rice bowl.*No known stock gaps/s);
+    const filter=page.getByLabel('Show',{exact:true});
+    await filter.selectOption('ready');
+    assert.equal(await page.locator('.everyday-meal').count(),1);
+    assert.match(await page.locator('.everyday-meal').first().innerText(),/Broccoli and edamame/);
+    await filter.selectOption('breakfast');
+    assert.equal(await page.locator('.everyday-meal').count(),3);
+    await filter.selectOption('all');
     const openOats=()=>page.locator('.everyday-meal').filter({hasText:'Apple and yoghurt oats'}).getByRole('button',{name:'View recipe'}).click();
     await openOats();
     assert.match(await page.locator('#content').innerText(),/40 g rolled oats/);
@@ -485,11 +492,13 @@ async function januaryTraining(browser, url) {
     await gym.click();
     assert(await gymStart.isVisible());
     await page.getByRole('button',{name:/^Home A/}).click();
-    await page.getByText(/^Dead bug ·/).click();
     const set=page.locator('.training-set-form[data-exercise="Dead bug"]');
-    await set.locator('..').locator('summary').click();
-    await set.getByLabel('Reps completed').fill('4');
+    assert.equal(await set.getByLabel('Reps completed').inputValue(),'4');
+    assert(await set.getByRole('button',{name:'Save set'}).isVisible());
     await set.getByRole('button',{name:'Save set'}).click();
+    const next=page.locator('.home-exercise[open] > summary');
+    assert.match(await next.innerText(),/Incline push-up/);
+    assert(await next.evaluate(summary=>document.activeElement===summary));
     const saved=(await record(page)).trainingLogs.at(-1);
     assert.equal(saved.homeRoutine,'a');
     assert.equal((await stats(page)).total,10);
@@ -617,7 +626,7 @@ async function pwa(browser, url, oldCache, useLegacy) {
     await waitFor(page, () => window.workerChanged === true);
     await page.waitForFunction(async oldCache => {
       const keys = await caches.keys();
-      return keys.includes('bloom-zen-v1-wedding-quest-20261206p') && !keys.includes(oldCache);
+      return keys.includes('bloom-zen-v1-wedding-quest-20261206q') && !keys.includes(oldCache);
     }, oldCache, { timeout: 10000 }).catch(async error => {
       throw Error(`Worker cache state: ${await page.evaluate(() => caches.keys())}`, { cause: error });
     });

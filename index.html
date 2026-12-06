@@ -1129,7 +1129,17 @@ const trainingSessionsMeta=[{areas:['quads','glutes','hamstrings','calves'],purp
 const trainingEntries=(includeVoided=false)=>(state.trainingLogs||[]).filter(e=>includeVoided||!e.voided);
 let trainingFeedback='',trainingLogDrafts={};
 function trainingDateField(value=C.date()){return `<label>Date<input name="date" type="date" required max="${C.date()}" value="${escape(value)}"></label>`}
-function trainingSetForm(name){const d=trainingLogDrafts[name]||{};return `<details class="training-log-panel"><summary>Log a working set</summary><form class="training-set-form" data-exercise="${escape(name)}">${trainingDateField(d.date)}<div class="training-fields"><label>Reps completed<input name="reps" type="number" min="1" max="500" step="1" required value="${escape(d.reps||'')}"></label><label>Load (kg), optional<input name="load" type="number" min="0" max="1500" step="0.1" value="${escape(d.load??'')}"></label></div><p class="capture-note">Record one set. Use total dumbbell weight; leave load blank for bodyweight or unknown. Compare the same machine and setup.</p><button type="submit" class="subtle-button">Save set</button></form></details>`}
+function trainingSetForm(name,home){
+ const d=trainingLogDrafts[name]||{};
+ const reps=`<label>Reps completed${home?.side?' per side':''}<input name="reps" type="number" min="1" max="500" step="1" required value="${escape(d.reps??home?.reps??'')}"></label>`;
+ const load=`<label>Load (kg), optional<input name="load" type="number" min="0" max="1500" step="0.1" value="${escape(d.load??'')}"></label>`;
+ const form=`<form class="training-set-form${home?' home-set-form':''}" data-exercise="${escape(name)}"${home?` data-home-day="${C.date()}"`:''}>${home
+  ?`<div class="home-set-actions">${reps}<button type="submit" class="subtle-button">Save set</button></div>
+     <details class="home-set-options"${d.load||d.date?' open':''}><summary>Date or load</summary>${trainingDateField(d.date)}${load}</details>`
+  :trainingDateField(d.date)+`<div class="training-fields">${reps}${load}</div><p class="capture-note">Record one set. Use total dumbbell weight; leave load blank for bodyweight or unknown. Compare the same machine and setup.</p><button type="submit" class="subtle-button">Save set</button>`}</form>`;
+ if(home&&!home.logged)return form;
+ return `<details class="training-log-panel"><summary>${home?'Log another set':'Log a working set'}</summary>${form}</details>`;
+}
 function readableTrainingAmount(amount){return escape(amount.replace(/^(\d+(?:–\d+)?) × (.+)$/,'$1 sets of $2 reps').replace('each side reps','reps each side').replace('exact reps not recovered','reps to confirm').replace('precise original range not confirmed','reps to confirm').replace('movement/reps not recovered','exercise and reps to confirm'))}
 trainingExerciseRows=function(items){return `<ol class="training-exercises training-guided">${items.map(([name,amount],i)=>{const g=trainingGuide(name);return `<li><span class="training-number" aria-hidden="true">${i+1}</span><div class="training-exercise-body"><h2>${escape(name)}</h2><p class="training-prescription">${readableTrainingAmount(amount)}</p>${g?`<p class="training-target-label">${g.areas.map(a=>escape(trainingAreaNames[a])).join(' · ')}</p><p class="training-why">${escape(g.why)}</p><details class="training-how"><summary>How to do it</summary>${g.image?`<figure class="training-machine-guide"><img src="${g.image}" alt="Two-dimensional seated horizontal leg-press example: back and hips supported, feet flat on fixed plate; from bent knees to softly bent extended legs as the seat moves back."><figcaption>Horizontal seated leg press · example machine. Match the setup diagram on your equipment; do not guess unfamiliar controls.</figcaption></figure>`:trainingMap(g.areas)}<ol>${g.steps.map(s=>`<li>${escape(s)}</li>`).join('')}</ol><p class="training-cue">${escape(g.cue)}</p>${g.variant?`<p class="capture-note">${escape(g.variant)}</p>`:''}<a class="training-source" href="${g.url}" target="_blank" rel="noopener noreferrer">Open illustrated demonstration ↗</a></details>${trainingSetForm(name)}`:'<p class="capture-note">The specific movement has not been chosen. Confirm it before using an exercise guide.</p>'}</div></li>`}).join('')}</ol>`};
 function trainingSafety(){return `<details class="detail"><summary>Warm-up and comfort</summary><p>Start with a gradual warm-up and a light practice set. Breathe steadily; avoid holding your breath. Use the machine’s setup diagram and instructions for adjustments. If controls or the exit procedure are unclear, leave that machine out until you have clear instructions.</p><p>Use a comfortable range for your knee. Stop for sharp pain, chest tightness, wheeze or unusual breathlessness. Follow your asthma action plan and keep your prescribed reliever available.</p><a href="https://www.asthmaandlung.org.uk/conditions/asthma/asthma-triggers/when-exercise-triggers-your-asthma" target="_blank" rel="noopener noreferrer">Exercise and asthma guidance ↗</a></details>`}
@@ -1144,7 +1154,61 @@ detailView=function(v){
  return detailBeforeExperience(v);
 };
 app.addEventListener('input',e=>{const form=e.target.closest('.training-set-form');if(form){const d=trainingLogDrafts[form.dataset.exercise]||{};d[e.target.name]=e.target.value;trainingLogDrafts[form.dataset.exercise]=d}});
-app.addEventListener('submit',e=>{const f=e.target;if(!['trainingSessionLog','trainingCardioLog'].includes(f.id)&&!f.matches('.training-set-form'))return;e.preventDefault();e.stopImmediatePropagation();try{const fd=new FormData(f),date=String(fd.get('date'));if(!C.validDate(date)||date>C.date())throw Error('Choose today or an earlier date.');const entry={id:C.id(),date,createdAt:new Date().toISOString()};if(f.id==='trainingSessionLog'){entry.kind='session';entry.session=Number(f.dataset.session);if(trainingEntries().some(x=>x.kind==='session'&&x.session===entry.session&&x.date===date)){trainingFeedback='This session is already logged for that date.';render();return}}else if(f.id==='trainingCardioLog'){entry.kind='cardio';entry.mode=String(fd.get('mode'));entry.minutes=Number(fd.get('minutes'))}else{entry.kind='set';entry.exercise=f.dataset.exercise;entry.reps=Number(fd.get('reps'));entry.load=String(fd.get('load')).trim()===''?null:Number(fd.get('load'));const homeRoutine=homeRoutineFor(view);if(homeRoutine)entry.homeRoutine=homeRoutine}if(commit(s=>{s.trainingLogs??=[];s.trainingLogs.push(entry)})){trainingFeedback='Saved. Your progress uses this record.';if(entry.kind==='set')delete trainingLogDrafts[entry.exercise];render()}}catch(err){alert('Training not saved: '+err.message)}},true);
+app.addEventListener('invalid',e=>{
+ const options=e.target.closest('.home-set-options');
+ if(options)options.open=true;
+},true);
+app.addEventListener('submit',e=>{
+ const form=e.target;
+ if(!['trainingSessionLog','trainingCardioLog'].includes(form.id)&&!form.matches('.training-set-form'))return;
+ e.preventDefault();
+ e.stopImmediatePropagation();
+ try{
+  const data=new FormData(form);
+  const date=String(data.get('date'));
+  const homeRoutine=form.dataset.homeDay?homeRoutineFor(view):undefined;
+  const draft=trainingLogDrafts[form.dataset.exercise];
+  if(homeRoutine&&form.dataset.homeDay!==C.date()&&draft?.date===undefined){
+   trainingFeedback='A new day started. Check the suggested set before saving.';
+   render();
+   return;
+  }
+  if(!C.validDate(date)||date>C.date())throw Error('Choose today or an earlier date.');
+  const entry={id:C.id(),date,createdAt:new Date().toISOString()};
+  if(form.id==='trainingSessionLog'){
+   entry.kind='session';
+   entry.session=Number(form.dataset.session);
+   if(trainingEntries().some(x=>x.kind==='session'&&x.session===entry.session&&x.date===date)){
+    trainingFeedback='This session is already logged for that date.';
+    render();
+    return;
+   }
+  }else if(form.id==='trainingCardioLog'){
+   entry.kind='cardio';
+   entry.mode=String(data.get('mode'));
+   entry.minutes=Number(data.get('minutes'));
+  }else{
+   entry.kind='set';
+   entry.exercise=form.dataset.exercise;
+   entry.reps=Number(data.get('reps'));
+   entry.load=String(data.get('load')).trim()===''?null:Number(data.get('load'));
+   if(homeRoutine)entry.homeRoutine=homeRoutine;
+  }
+  if(!commit(s=>{s.trainingLogs??=[];s.trainingLogs.push(entry)}))return;
+  trainingFeedback=homeRoutine?(date===C.date()?'Set recorded.':'Set recorded for '+date+'.'):'Saved. Your progress uses this record.';
+  if(entry.kind==='set')delete trainingLogDrafts[entry.exercise];
+  render();
+  if(homeRoutine&&date===C.date()){
+   const previous=content.querySelector('.home-set-form[data-exercise="'+CSS.escape(entry.exercise)+'"]')?.closest('.home-exercise');
+   const next=content.querySelector('.home-exercise[data-home-next]');
+   if(previous&&previous!==next)previous.open=false;
+   if(next&&!kneeActive())next.open=true;
+   const handoff=next?.querySelector('summary')||content.querySelector('[data-home-complete]');
+   handoff?.focus({preventScroll:true});
+   requestAnimationFrame(()=>{if(handoff?.isConnected&&document.activeElement===handoff)handoff.scrollIntoView({block:'nearest'})});
+  }
+ }catch(err){alert('Training not saved: '+err.message)}
+},true);
 app.addEventListener('click',e=>{const b=e.target.closest('[data-action="training-remove"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();if(commit(s=>{const record=s.trainingLogs.find(x=>x.id===b.dataset.id);if(record){if(record.voided&&record.kind==='session'&&s.trainingLogs.some(x=>!x.voided&&x.kind==='session'&&x.date===record.date&&x.session===record.session))throw Error('That session already has an active record on this date.');record.voided=!record.voided}})){trainingFeedback='Record updated. Progress has been recalculated.';render();setTimeout(()=>{trainingFeedback=''},4000)}},true);
 // Voided records remain in backups and can be restored from Recent records.
 
@@ -2217,6 +2281,8 @@ if(window.WeddingQuestUI){
   return `<p class="wedding-morning" role="status">${greeting}</p>`;
  }
  let wakeTime='07:00',sleepHours='8',lighterDay='',focusBlock=null;
+ let everydayFilter='all';
+ const everydayFilters={all:'All meals',ready:'Ready from stock',breakfast:'Breakfast',lunch:'Lunch',dinner:'Dinner'};
  const sleepPlanKey='raikiba-wedding-schedule-v1';
  const sleepSkipKey='raikiba-sleep-report-skip';
  let sleepPlan=null;
@@ -2296,6 +2362,12 @@ if(window.WeddingQuestUI){
   form.querySelector('output').textContent=windDownSchedule();
  }
  app.addEventListener('change',event=>{
+  if(event.target.id==='everyday-filter'&&view==='everyday-meals'&&Object.hasOwn(everydayFilters,event.target.value)){
+   everydayFilter=event.target.value;
+   render();
+   content.querySelector('#everyday-filter')?.focus({preventScroll:true});
+   return;
+  }
   const form=event.target.closest('#weddingWindDown');
   if(form)updateWindDown(form);
  });
@@ -2585,14 +2657,21 @@ if(window.WeddingQuestUI){
    }));
    const rows=window.LevelUpFood.pantryMeals(ideas,state.stockItems,foodPreferencesForSuggestions(),C);
    if(!rows.length)return header('Everyday meals','None of these ideas match your saved food preferences.')+open('Your recipes','dinner');
+   const matching=rows.filter(({recipe,missing,check})=>everydayFilter==='all' ||
+    (everydayFilter==='ready'?!missing.length&&!check:
+     recipe.occasion.endsWith(everydayFilter)||(everydayFilter==='lunch'&&recipe.occasion.endsWith('pantry meal'))));
    return header('Everyday meals','Recipes ranked against your current stock.')+
-    rows.map(({recipe,missing,check})=>
+    `<div class="everyday-filter"><label for="everyday-filter">Show</label>
+    <select id="everyday-filter">${Object.entries(everydayFilters).map(([id,label])=>
+     `<option value="${id}"${id===everydayFilter?' selected':''}>${label}</option>`).join('')}</select></div>`+
+    (matching.length?matching.map(({recipe,missing,check})=>
      `<article class="detail everyday-meal">
       <h2>${escape(recipe.title)}</h2><p class="small">${escape(recipe.occasion)}</p>
       <p class="small">${missing.length?`Still needed · ${escape(missing.map(item=>item.suggested||item.name).slice(0,4).join(', '))}${missing.length>4?' and more':''}`:
        check?'Check pantry quantities':'No known stock gaps'}</p>
       ${open('View recipe','everyday-meal-'+recipe.key)}
-     </article>`).join('');
+     </article>`).join(''):`<p class="small" role="status">${everydayFilter==='ready'?
+      'No meals have all quantities confirmed in stock. Choose All meals to see the closest matches.':'No matching meals for this time.'}</p>`);
   }
   if(v.startsWith('everyday-meal-')){
    const draft=BloomRecipeDrafts.everyday.find(item=>item.key===v.slice('everyday-meal-'.length));
@@ -2687,7 +2766,11 @@ if(window.WeddingQuestUI){
    open('Open rehab','training-knee')+recovery;
   const today=C.date();
   const logs=trainingEntries().filter(log=>log.kind==='set'&&log.date<=today);
-  const easierDay=!kneeActive()&&(!!localPlan?.lowImpact||followStrengthWithEasyMovement());
+  const routine=homeRoutineFor(v);
+  const loggedToday=name=>logs.some(log=>log.date===today&&log.exercise===name&&
+   (log.homeRoutine===routine||(!log.homeRoutine&&log.load==null&&!log.planId)));
+  const nextMove=home.moves.find(([name])=>!loggedToday(name));
+  const easierDay=!kneeActive()&&(recovered||!!localPlan?.lowImpact||followStrengthWithEasyMovement());
   const warmup=kneeActive()
    ?'<p>Follow your prescribed rehab first. Keep other movement within the limits you’ve been given.</p>'+
      open('Open rehab','training-knee')
@@ -2697,20 +2780,21 @@ if(window.WeddingQuestUI){
      btn('Log walk','care-tap','data-kind="walk" aria-pressed="false"')}</details>`;
   return header(home.title,home.focus)+`<section class="detail"><h2>Start here</h2>${warmup}</section>`+
    (trainingFeedback?`<p class="small" role="status">${escape(trainingFeedback)}</p>`:'')+
+   (!nextMove?'<p class="small" data-home-complete tabindex="-1">Home sets recorded for today.</p>':'')+
    home.moves.map(([name,start,capped,side])=>{
     const guide=trainingGuide(name);
     const sets=logs.filter(log=>log.exercise===name&&(log.load==null||log.homeRoutine));
     const last=sets.filter(log=>log.date<today).sort((a,b)=>(a.date+a.createdAt).localeCompare(b.date+b.createdAt)).at(-1);
-    const logged=sets.some(log=>log.date===today);
+    const logged=loggedToday(name);
     const reps=last?Math.max(start,Math.min(capped,last.reps)):start;
-    return `<details class="detail"><summary>${name} · ${logged?'Logged today':reps+' reps'+side}</summary>
+    return `<details class="detail home-exercise" name="home-exercises"${nextMove?.[0]===name?` data-home-next${!easierDay&&!kneeActive()?' open':''}`:''}><summary>${name} · ${logged?'Logged today':reps+' reps'+side}</summary>
      ${name==='Dead bug'?'<img class="wedding-home-art" src="assets/training/dead-bug.webp" alt="Dead bug starting position">':softExerciseArt(name)}
      ${name==='One-arm dumbbell row'?'<p>Use a light dumbbell or a small sealed water bottle. Support your free hand on a fixed counter.</p>':''}
      <ol>${guide.steps.map(step=>'<li>'+escape(step)+'</li>').join('')}</ol>
      <p>${escape(guide.cue)}</p>
      <p class="small">${last?'Last time: '+last.reps+' reps'+side+'. ':''}
      ${reps<capped?'If it felt easy and you recovered well, add one rep next time.':'Repeat at a comfortable pace before adding another set.'}</p>
-     ${trainingSetForm(name)}</details>`;
+     ${trainingSetForm(name,{reps,side,logged})}</details>`;
    }).join('')+'<p class="small">Follow any clinician restrictions and stop if a movement hurts.</p>'+recovery+
    `<details class="detail"><summary>Switch home session</summary>${open(alternative.title,alternative.view)}</details>`;
  };
