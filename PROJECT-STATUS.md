@@ -196,4 +196,6 @@ The physical iPhone, signed-in isolation and real-receipt checks remain unverifi
 
 Checked Today and the paths into a routine, recipe, home training and settings at 320, 390 and 1440 px in light and dark Chromium views. Section buttons open at the destination heading, the originating tab stays selected, and the named Back button restores the previous scroll position and control focus. Switching tabs starts a new navigation path. Routine steps sit closer together, desktop recipe instructions have a bounded reading width, and mobile focus scrolling accounts for the bottom bar.
 
-This update is for the preview branch. The physical iPhone layout remains unverified. Roll back by reverting this change and using a fresh service-worker cache name.
+After explicit owner approval, `main` advanced from `998775a` to the tested navigation commit `3d4a525`. GitHub Pages marked the build successful, and the public `/Level-up/` app root, HTML, stylesheet and service worker matched that revision. Both browser regression suites passed on the preview. The public build passed the same Chromium tab, Back, scroll and focus checks at all three widths with sample records and backend calls blocked. Physical iPhone behavior remains unverified.
+
+For a rollback, restore the prior app files from `998775a` in a new commit and set a fresh service-worker cache name. Preserve browser saves and branch history.
