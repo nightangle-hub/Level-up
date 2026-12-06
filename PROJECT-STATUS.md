@@ -207,3 +207,9 @@ The owner approved +25 XP per chapter clear. Wedding Ready uses the existing qua
 After explicit owner approval, `main` advanced from `3d4a525` to `61c0b79`. GitHub Pages built that commit and the public app root, chapter XP scripts and service worker matched it. Both preview regression suites passed. A phone-width Chromium check on the public site used sample records, confirmed +25 XP on chapter clear, and verified that undo, re-clearing and reloading left one award. No signed-in activity was used for verification.
 
 To roll back, restore the app files from `3d4a525` in a new commit and issue a fresh service-worker cache name. Keep the saved award records so restoring the update preserves earned XP.
+
+## Navigation purpose audit, 7 December 2026
+
+Audited the five live tabs with sample records, then checked the changes in phone-width Chromium. Day ahead shows the day’s guidance. The optional plan-file import is under More → Settings & backups → Advanced. Food has one set of receipt, stock and shopping shortcuts and houses the optional reflection with food history. Train identifies its Foundation workout plans, and the training-break labels explain the effect on training and streaks. Removed an expired fixed appointment from the Knee plan display.
+
+Preview only. Roll back with a revert and a new service-worker cache name. Existing notes, logs and XP continue to use their current records.

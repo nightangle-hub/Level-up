@@ -630,7 +630,11 @@ async function privatePlan(browser,url) {
     await page.getByText('Welcome, Boss.',{exact:true}).waitFor();
     await page.getByText('Day ahead',{exact:true}).click();
     assert.match(await page.locator('.wedding-day-plan').innerText(),/First opened 12:00/);
-    await page.getByRole('button',{name:'Device plan'}).click();
+    assert.equal(await page.locator('.wedding-day-plan [data-view="local-plan"]').count(),0);
+    await page.locator('nav.bottom [data-page="library"]').click();
+    await page.getByRole('button',{name:'Settings & backups',exact:true}).click();
+    await page.getByText('Advanced',{exact:true}).click();
+    await page.getByRole('button',{name:/^Import a personal plan/}).click();
     await page.getByLabel('Load a RaiKiba plan').setInputFiles({name:'fixture.json',mimeType:'application/json',
       buffer:Buffer.from(JSON.stringify({version:1,avoid:['pollock'],middayDrink:true,lowImpact:true,career:true,gettingReady:true}))});
     await page.getByRole('button',{name:'Load on this device'}).click();
@@ -729,7 +733,7 @@ async function pwa(browser, url, oldCache, useLegacy) {
     await waitFor(page, () => window.workerChanged === true);
     await page.waitForFunction(async oldCache => {
       const keys = await caches.keys();
-      return keys.includes('bloom-zen-v1-wedding-quest-20261206t') && !keys.includes(oldCache);
+      return keys.includes('bloom-zen-v1-wedding-quest-20261206u') && !keys.includes(oldCache);
     }, oldCache, { timeout: 10000 }).catch(async error => {
       throw Error(`Worker cache state: ${await page.evaluate(() => caches.keys())}`, { cause: error });
     });

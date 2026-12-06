@@ -25,7 +25,7 @@
   function noteForm(day) {
     if (!root.isSecureContext || !root.WeddingQuestNotes) return '';
     const date = `<label>Event date <input name="date" type="date" min="${Q.START}" max="${Q.END}" value="${day}" required></label>`;
-    return `<details class="wedding-note"><summary>Private task note</summary>
+    return `<details class="wedding-note"><summary>Private wedding note</summary>
       <form class="wedding-note-form" autocomplete="off">${date}
         <p class="small">Encrypted on this device. Keep your passphrase to reopen the note. Notes stay outside sync and exports.</p>
         <label>Passphrase <input name="phrase" type="password" required minlength="12" maxlength="200" autocomplete="off"></label>
@@ -107,8 +107,7 @@
       <summary>Day ahead</summary>
       ${arrival ? `<p class="small">First opened ${escape(arrival)}</p>` : ''}
       <dl>${dayPlan.map(([title, description])=>`<dt>${escape(title)}</dt><dd>${escape(description)}</dd>`).join('')}</dl>
-      <div class="wedding-day-links">${ended ? link('wedding-wind-down', 'Bedtime plan and sleep report', 'wedding-settings-link') : ''}
-      ${link('local-plan', 'Device plan', 'wedding-settings-link')}</div></details>` : '';
+      ${ended ? `<div class="wedding-day-links">${link('wedding-wind-down', 'Bedtime plan and sleep report', 'wedding-settings-link')}</div>` : ''}</details>` : '';
     if (!ended && (!active || !progress.joined)) {
       return section(header('Wedding Ready', active
         ? `${Q.daysLeft(day)} days left · Four chapters to the wedding`
