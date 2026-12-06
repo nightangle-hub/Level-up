@@ -92,7 +92,7 @@
         ${next.artwork || ''}
       </div>
       ${next.recovery ? control('recovery', 'Choose recovery', 'data-value="true"') :
-        next.report ? control(escape(next.report.key), escape(next.report.label), 'data-value="true"') : link(escape(next.view), escape(next.label))}
+        next.report ? control(escape(next.report.key), escape(next.report.label), 'data-value="true"') : next.view ? link(escape(next.view), escape(next.label)) : ''}
       </section>` : '<p class="small">You’re all set for now.</p>';
     const lighterControl = canGoLighter ? `<button type="button" class="wedding-lighter" data-wedding-lighter aria-pressed="${lighter}">${lighter?'Usual quest':'Lighter quest'}</button>` : '';
     if (!ended && (!active || !progress.joined)) {

@@ -102,3 +102,9 @@ Targeted Chromium checks exercised rotating tasks, timer completion, three-day b
 Today now leads with one quest card. Level and chapter progress are visible at a glance. The chapter row opens the archive and supporting controls. Start cooking opens a focused view with full recipe quantities, method, pantry swap and shopping review. Logging uses the existing cooking record and advances Today. Skin and makeup details sit inside the routine.
 
 Verified the cooking journey and layout in light and dark at 320 and 390 px. The seasonal regression suite covers the existing chapter, timer, recovery, backup, mock sync and offline paths.
+
+## Morning-to-bedtime quest order
+
+Today now uses time windows. Morning starts with skincare and its eye-care guidance, then hands off to movement or recovery and the day’s assignments. The afternoon favours career and wedding tasks. The dinner slot runs from 5 to 7 pm, followed by evening care and wind-down. A configured earlier gaming cutoff can take priority, and the quiet window shows rest instead of morning tasks. A missed window leaves earned progress intact and does not push overdue tasks into the evening.
+
+The Chromium walkthrough advances the same save through morning skincare, midday movement, afternoon focus, dinner, evening skincare and wind-down, then checks canonical meal logging and offline upgrade. Unit coverage checks the night window and early and after-midnight cutoffs.

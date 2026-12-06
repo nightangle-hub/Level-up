@@ -2126,8 +2126,7 @@ detailView=function(v){try{if(v==='wx3-routine')return wx3Routine();if(v==='trai
 // Wedding Ready uses the same Today render, validated record, sync and backup path as existing habits.
 if(window.WeddingQuestUI){
  const Q=window.WeddingQuest,U=window.WeddingQuestUI,details=new Set();
- let archiveQueued=false,lastWeddingDay='',lastWeddingPeriod=-1;
- const weddingPeriod=()=>{const hour=new Date().getHours();return hour<11?0:hour<19?1:hour<20?2:3};
+ let archiveQueued=false,lastWeddingDay='',lastWeddingWindow='';
  let wakeTime='07:00',sleepHours='8',lighterDay='',focusBlock=null;
  const sleepPlanKey='raikiba-wedding-schedule-v1';
  let sleepPlan=null;
@@ -2136,6 +2135,11 @@ if(window.WeddingQuestUI){
   const previous=new Date();
   previous.setDate(previous.getDate()-1);
   return C.date(previous);
+ }
+ function weddingWindow(day){
+  const now=new Date();
+  return Q.questOrder(now.getHours()*60+now.getMinutes(),
+   Q.seasonal(day)?Q.sleepTarget(day,sleepPlan):null,Q.sleepTarget(lastNight(),sleepPlan),Q.seasonal(day));
  }
  function timeMinutes(value){
   const match=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(value);
@@ -2205,24 +2209,20 @@ if(window.WeddingQuestUI){
     <p class="small">Have a piece of fruit today and a snack if you’re hungry.</p>
     ${btn('Log meal as cooked','recipe-cooked',`data-id="${escape(recipe.id)}"`)}</section>`;
  }
- function weddingNext(day,done){
-  const period=weddingPeriod(),tasks=Q.assignments(day);
-  if(period<2&&lighterDay===day&&!done.move)return {title:'Take a recovery day',recovery:true,
+ function weddingNext(day,done,order){
+  const tasks=Q.assignments(day);
+  const key=order.find(item=>!done[item]);
+  if(lighterDay===day&&order.includes('move')&&!done.move)return {title:'Take a recovery day',recovery:true,
    copy:'Rest, or take a short, comfortable walk.'};
-
-  if(period===0&&!done.morning)return {label:'Open morning skincare',view:'appearance-morning',title:'Morning skincare',copy:'Cleanse, moisturise and apply SPF.'};
-  if(period>=2&&!done.evening)return {label:'Open evening skincare',view:'appearance-evening',title:'Evening skincare',copy:'Gentle cleanse and moisturiser.'};
-  if(period===3&&!done.sleep){
-   const target=Q.sleepTarget(day,sleepPlan);
-   return {label:'Open bedtime plan',view:'wedding-wind-down',title:'Wind down tonight',
-    copy:tasks&&!target?'Set tonight’s bedtime and gaming cutoff.':windDownSchedule(day)};
-  }
-  if(tasks&&(period===0||period===1&&new Date().getHours()>=16)){
-   if(!done.focus)return {label:'Start a 30-minute block',view:'wedding-focus',title:'Career focus',copy:'30 minutes'};
-   if(!done.prep)return {title:'One wedding task',copy:tasks.prep,report:{key:'prep',label:'I finished this task'}};
-  }
-  if(activeDraft()&&!wx3Pause()&&!done.move)return {label:'Resume workout',view:'workout-active',copy:'Your recorded sets are waiting.'};
-  if(!done.meals){
+  if(!key)return null;
+  if(key==='rest')return {title:'Rest tonight',copy:'Your morning commitments will be here when you’re up.'};
+  if(key==='morning')return {label:'Open morning skincare',view:'appearance-morning',title:'Morning skincare',copy:'Cleanse, moisturise and apply SPF.'};
+  if(key==='evening')return {label:'Open evening skincare',view:'appearance-evening',title:'Evening skincare',copy:'Gentle cleanse and moisturiser.'};
+  if(key==='sleep')return {label:'Open bedtime plan',view:'wedding-wind-down',title:'Wind down tonight',
+   copy:tasks&&!Q.sleepTarget(day,sleepPlan)?'Set tonight’s bedtime and gaming cutoff.':windDownSchedule(day)};
+  if(key==='focus')return {label:'Start a 30-minute block',view:'wedding-focus',title:'Career focus',copy:'30 minutes'};
+  if(key==='prep')return {title:'One wedding task',copy:tasks.prep,report:{key:'prep',label:'I finished this task'}};
+  if(key==='meals'){
    const plan=window.LevelUpPlan?.dinnerFor(day);
    const rows=window.LevelUpFood.pantryMeals(state.userRecipes,state.stockItems,state.confirmedPreferences,C);
    const planned=plan&&rows.find(row=>row.recipe.id===plan.id);
@@ -2231,12 +2231,10 @@ if(window.WeddingQuestUI){
     view:'wedding-cook-'+featured.recipe.id,copy:featured.recipe.servings||''};
    return {label:'Find a pantry meal',view:'pantry-meals',copy:'Open a recipe and see what you need to cook it.'};
   }
-  if(!done.move&&wx3Pause())return {label:'Open recovery options',view:'wedding-home',copy:'Take an easier day and keep your progress.'};
-  if(!done.move&&kneeActive())return {label:'Open rehab',view:'training-knee',copy:'Follow your prescribed plan or choose easy movement.'};
-  if(!done.move)return {label:'Train at home',view:'wedding-home',copy:'Try a short bodyweight session or scale back to one movement.'};
-  if(tasks&&!done.focus)return {label:'Start a 30-minute block',view:'wedding-focus',title:'Career focus',copy:'30 minutes'};
-  if(tasks&&!done.prep)return {title:'One wedding task',copy:tasks.prep,report:{key:'prep',label:'I finished this task'}};
-  return null;
+  if(wx3Pause())return {label:'Open recovery options',view:'wedding-home',copy:'Take an easier day and keep your progress.'};
+  if(kneeActive())return {label:'Open rehab',view:'training-knee',copy:'Follow your prescribed plan or choose easy movement.'};
+  if(activeDraft())return {label:'Resume workout',view:'workout-active',copy:'Your recorded sets are waiting.'};
+  return {label:'Train at home',view:'wedding-home',copy:'Try a short bodyweight session or scale back to one movement.'};
  }
  const beforeWeddingMain=mainView;
  mainView=function(){
@@ -2249,7 +2247,8 @@ if(window.WeddingQuestUI){
   const quest=state.weddingQuest;
   try{Q.validate(quest)}catch{return html}
   const day=lastWeddingDay=C.date(),records=weddingEvidence();
-  lastWeddingPeriod=weddingPeriod();
+  const order=weddingWindow(day);
+  lastWeddingWindow=order.join();
   if(quest&&!quest.archive&&day>Q.END&&!storageBlocked&&!archiveQueued){
    archiveQueued=true;
    setTimeout(()=>{
@@ -2261,10 +2260,11 @@ if(window.WeddingQuestUI){
   }
   const done=Q.actions(quest||Q.fresh(),day,records);
   const guided=quest?.joined&&(Q.seasonal(day)||day>Q.END&&quest.habits);
-  const next=weddingNext(day,done);
+  const next=weddingNext(day,done,order);
   const todayContent=guided?html.replace(/<p class="today-sub today-sub-standalone">Kind to self<\/p>(<section class="today-care">[\s\S]*?<\/section>)/,
-   (_,care)=>`<details class="today-offline" data-wedding-detail="care"${details.has('care')?' open':''}><summary>Optional care tools</summary>${care}</details>`):html;
-  return U.render({quest,day,records,details,next,level:C.trainingXP(state).level,lighter:lighterDay===day,canGoLighter:guided&&!done.move&&weddingPeriod()<2})+todayContent;
+   (_,care)=>`<details class="today-offline" data-wedding-detail="care"${details.has('care')?' open':''}><summary>Optional care tools</summary>${care}</details>`)
+   .replace(/<p class="today-sub today-sub-standalone">Training<\/p><section class="today-training">[\s\S]*?<\/section>/,''):html;
+  return U.render({quest,day,records,details,next,level:C.trainingXP(state).level,lighter:lighterDay===day,canGoLighter:guided&&!done.move&&order.includes('move')})+todayContent;
  };
  const beforeWeddingDetail=detailView;
  detailView=function(v){
@@ -2334,7 +2334,7 @@ if(window.WeddingQuestUI){
       <label>Time for sleep <select name="duration">${[420,450,480,510,540].map(value=>
        `<option value="${value}"${duration===value?' selected':''}>${value/60} hours</option>`).join('')}</select></label>
       <button type="submit" class="subtle-button">Save on this device</button><p role="status"></p>
-     </form></details>`;
+     </form></details>`+open('Open evening skincare','appearance-evening');
   }
   if(v==='wedding-wind-down'){
    return header('Wind down tonight','Finish your game, put your device on charge and switch to something quiet.')+
@@ -2428,7 +2428,8 @@ if(window.WeddingQuestUI){
   });
  });
  function refreshWeddingDate(){
-  if(!view&&state.page==='today'&&(lastWeddingDay!==C.date()||lastWeddingPeriod!==weddingPeriod()))render();
+  const day=C.date();
+  if(!view&&state.page==='today'&&(lastWeddingDay!==day||lastWeddingWindow!==weddingWindow(day).join()))render();
  }
  window.addEventListener('focus',refreshWeddingDate);
  document.addEventListener('visibilitychange',refreshWeddingDate);

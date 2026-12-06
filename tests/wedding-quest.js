@@ -227,6 +227,18 @@ async function focusedCooking(browser, url) {
   });
   try {
     const quest = page.locator('.wedding-next');
+    async function at(time) {
+      await page.clock.setSystemTime(new Date(`2026-12-06T${time}:00Z`));
+      await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    }
+    await at('08:00');
+    await quest.locator('[data-view="appearance-morning"]').waitFor();
+    await at('12:00');
+    await quest.locator('[data-view="wedding-home"]').waitFor();
+    await at('15:00');
+    await quest.locator('[data-view="wedding-focus"]').waitFor();
+    await at('18:00');
+    await quest.getByRole('button', {name:'Start cooking'}).waitFor();
     assert.doesNotMatch(await quest.innerText(), /200 g firm tofu|Pan-fry/);
     await quest.getByRole('button', {name:'Start cooking'}).click();
     assert.match(await page.locator('#content').innerText(), /200 g firm tofu.*100 g cauliflower.*Pan-fry/s);
@@ -234,9 +246,17 @@ async function focusedCooking(browser, url) {
     const meals = (await record(page)).cookedMeals.filter(meal => meal.recipeId === recipe.id);
     assert.equal(meals.length, 1);
     await today(page);
-    await quest.locator('[data-view="wedding-home"]').waitFor();
+    await page.getByText('You’re all set for now.',{exact:true}).waitFor();
+    await at('19:00');
+    await quest.locator('[data-view="appearance-evening"]').waitFor();
+    await at('20:00');
+    await quest.locator('[data-view="appearance-evening"]').waitFor();
+    await quest.locator('[data-view="appearance-evening"]').click();
+    await page.getByRole('button',{name:'Finish routine'}).click();
+    await today(page);
+    await quest.locator('[data-view="wedding-wind-down"]').waitFor();
     assert.deepEqual(errors, []);
-    console.log('PASS compact Today, focused cooking, canonical meal log and next quest');
+    console.log('PASS morning to bedtime, meal logging, and no late catch-up quest');
   } finally { await context.close(); }
 }
 
@@ -314,7 +334,7 @@ async function pwa(browser, url, oldCache, useLegacy) {
     await waitFor(page, () => window.workerChanged === true);
     await page.waitForFunction(async oldCache => {
       const keys = await caches.keys();
-      return keys.includes('bloom-zen-v1-wedding-quest-20261206d') && !keys.includes(oldCache);
+      return keys.includes('bloom-zen-v1-wedding-quest-20261206e') && !keys.includes(oldCache);
     }, oldCache, { timeout: 10000 }).catch(async error => {
       throw Error(`Worker cache state: ${await page.evaluate(() => caches.keys())}`, { cause: error });
     });
@@ -336,6 +356,11 @@ async function run() {
   assert.equal(Q.daysLeft(Q.END), 1);
   assert.equal(Q.daysLeft('2027-01-02'), 0);
   assert.equal(Q.seasonal('2026-12-05'), false);
+  assert.deepEqual(Q.questOrder(60),['rest']);
+  assert.deepEqual(Q.questOrder(720),['move','focus','prep']);
+  assert.deepEqual(Q.questOrder(1020),['meals']);
+  assert.deepEqual(Q.questOrder(1080,{gaming:1080}),['sleep']);
+  assert.deepEqual(Q.questOrder(1140,{gaming:30}),['evening']);
   const schedule={start:Q.START,bedtime:120,duration:480};
   assert.deepEqual(Q.sleepTarget(Q.START,schedule),{bed:120,gaming:60,wake:600});
   assert.equal(Q.sleepTarget('2026-12-08',schedule).bed,120);

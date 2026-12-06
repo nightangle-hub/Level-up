@@ -97,6 +97,22 @@
     return { bed, gaming: (bed + 1380) % 1440, wake: (bed + plan.duration) % 1440 };
   }
 
+  function questOrder(minute, target, previousTarget, scheduled = true) {
+    const wake = previousTarget?.wake ?? 360;
+    // Before a normal morning wake-up, keep the previous night's quiet window.
+    if (wake <= 720 && minute < wake) return ['rest'];
+    const gaming = target?.gaming;
+    // Cutoffs before noon belong to the next calendar morning.
+    if (gaming >= 720 && minute >= gaming) return ['sleep'];
+    if (minute >= 1200) return ['evening', 'sleep'];
+    if (minute >= 1140) return ['evening'];
+    if (minute >= 1020) return ['meals'];
+    const work = scheduled ? ['focus', 'prep'] : [];
+    if (minute >= 900) return [...work, 'move'];
+    if (minute >= 660) return ['move', ...work];
+    return ['morning', 'move', ...work];
+  }
+
   const career = [
     'Write one SQL JOIN query and check the results against a small dataset.',
     'Tailor one résumé bullet to a job you would genuinely apply for.',
@@ -122,6 +138,6 @@
     return { focus: career[offset % career.length], prep: preparation[offset % preparation.length] };
   }
 
-  return { START, END, KEYS, FOCUS, CUTOFF, TASKS, isDate, seasonal, validate, fresh, editDay, actions, chapters, sleepTarget, assignments,
+  return { START, END, KEYS, FOCUS, CUTOFF, TASKS, isDate, seasonal, validate, fresh, editDay, actions, chapters, sleepTarget, questOrder, assignments,
     daysLeft: day => Math.max(0, ordinal(END) - ordinal(day) + 1) };
 });
