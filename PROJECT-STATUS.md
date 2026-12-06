@@ -185,3 +185,9 @@ Verified that a changed recipe or an insufficient, approximate or ambiguous stoc
 - Both Chromium regression suites passed. Rendered checks at 320, 390 and 1440 px covered first-open, keyboard navigation, recipe swaps through shopping and stock review, the sleep check and home training. The desktop recipe cards use a generous reading width. The tested journeys completed without horizontal overflow or failed same-origin assets.
 - A synthetic phone-sized receipt scan preserved purchase prices and updated the pantry. A simulated upgrade from the exact live revision at `/Level-up/` activated the new worker and retained sample recipe, stock and training records on an offline reload.
 - **Production hold**. Verify the Home Screen app on a physical iPhone, signed-in sync and private media isolation with dedicated test accounts, and OCR against representative real receipts. The preview blocks backend connections, so browser mocks are the available sync evidence. Release still requires owner approval.
+
+## Production release, 7 December 2026
+
+The owner explicitly approved publishing after the audit. GitHub Pages built `998775a` from `main` at the existing `/Level-up/` URL. Public HTTPS returned the release HTML, service worker and key assets byte for byte. The matching build rendered Wedding Ready and Moss at phone width in Chromium.
+
+The physical iPhone, signed-in isolation and real-receipt checks remain unverified. The previous production revision was `c2c2375`. Rollback would restore its app files in a new commit with a fresh service-worker cache name to preserve branch history and browser saves.
