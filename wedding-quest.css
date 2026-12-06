@@ -81,6 +81,10 @@ body:has(.wedding-result) > :is(.lu-xpbar, .lu-xpfloat, .lu-spark) { display: no
 .wedding-chapter-progress > span { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 13px; }
 .wedding-cook ul, .wedding-cook ol { padding-inline-start: 22px; }
 .wedding-cook li + li { margin-top: 7px; }
+.app #content .section-back { justify-self: start; max-width: 100%; min-width: 44px; padding-inline-end: 12px; text-align: left; }
+.app #content .hint:empty { display: none; }
+.app .appearance-routine .flow-steps > li { margin: 0; }
+.app .appearance-routine:has(.lazy-toggle) > .micro { display: none; }
 .app .pantry-swap-panel { margin: 12px 0; padding: 10px 0; border-block: 1px solid var(--border); }
 .app .pantry-swap-panel p { margin: 0 0 8px; }
 .app .pantry-swap-panel [data-action="v1-pantry-swap-clear"] { background: transparent; border-color: transparent; padding-inline: 0; text-decoration: underline; text-underline-offset: 3px; }
@@ -117,6 +121,9 @@ body:has(.wedding-result) > :is(.lu-xpbar, .lu-xpfloat, .lu-spark) { display: no
 @media (max-width: 360px) {
   .wedding-footer .wedding-chapters { flex-basis: 150px; }
 }
+@media (max-width: 999px) {
+  html:has(.app:not(.intro)) { scroll-padding-block-end: calc(86px + env(safe-area-inset-bottom, 0px)); }
+}
 @media (min-width: 1000px) {
   .app .wedding-quest, .app .wedding-quest ~ .today-offline, .app .wedding-quest ~ .today-offline-card { width: 100%; max-width: 960px; }
   .wedding-layout:has(> .wedding-current) { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 28px; align-items: start; }
@@ -129,6 +136,7 @@ body:has(.wedding-result) > :is(.lu-xpbar, .lu-xpfloat, .lu-spark) { display: no
   .wedding-footer .wedding-lighter { margin: 0; min-height: 44px; }
   .wedding-support { max-width: 42rem; }
   .app #content:has(> .wedding-guide) { max-width: 40rem; }
+  .app #content:has(> .wedding-cook, > #v1CookConfirm) { max-width: 44rem; }
 }
 @media (min-width: 1400px) {
   .app #content > .everyday-meal { grid-column: auto; margin-block: 0 10px; }

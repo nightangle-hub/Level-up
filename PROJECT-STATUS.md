@@ -191,3 +191,9 @@ Verified that a changed recipe or an insufficient, approximate or ambiguous stoc
 The owner explicitly approved publishing after the audit. GitHub Pages built `998775a` from `main` at the existing `/Level-up/` URL. Public HTTPS returned the release HTML, service worker and key assets byte for byte. The matching build rendered Wedding Ready and Moss at phone width in Chromium.
 
 The physical iPhone, signed-in isolation and real-receipt checks remain unverified. The previous production revision was `c2c2375`. Rollback would restore its app files in a new commit with a fresh service-worker cache name to preserve branch history and browser saves.
+
+## Section navigation and spacing, 7 December 2026
+
+Checked Today and the paths into a routine, recipe, home training and settings at 320, 390 and 1440 px in light and dark Chromium views. Section buttons open at the destination heading, the originating tab stays selected, and the named Back button restores the previous scroll position and control focus. Switching tabs starts a new navigation path. Routine steps sit closer together, desktop recipe instructions have a bounded reading width, and mobile focus scrolling accounts for the bottom bar.
+
+This update is for the preview branch. The physical iPhone layout remains unverified. Roll back by reverting this change and using a fresh service-worker cache name.

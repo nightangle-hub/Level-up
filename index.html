@@ -1792,10 +1792,16 @@ document.querySelector('.shell>.footer-note')?.remove();
 document.querySelector('#welcomeReplay')?.remove();
 
 
-// Shared in-app navigation extends the existing meal trail. History is presentation-only.
+// Shared in-app navigation. Section history and focus stay on this device visit.
 const mealRoutes=v=>typeof v==='string'&&v.length>0;
 let mealTrail=[],mealCurrent={page:state.page,view},mealReturning=null,mealDisclosureIntent=null;
-function mealPosition(){const active=document.activeElement,focus=content.contains(active)?{id:active.id,name:active.getAttribute('name'),tag:active.tagName,data:{...active.dataset}}:null;return {page:mealCurrent.page,view:mealCurrent.view,title:content.querySelector('h1')?.textContent?.trim()||'',y:scrollY,details:[...content.querySelectorAll('details')].map(d=>d.open),focus}}
+let primaryTabIntent='',sectionTrigger=null,activeSection=state.page,sectionRoot='';
+function mealPosition(trigger){
+ const active=trigger||document.activeElement;
+ const focus=content.contains(active)?{id:active.id,name:active.getAttribute('name'),tag:active.tagName,data:{...active.dataset}}:null;
+ return {page:mealCurrent.page,view:mealCurrent.view,title:content.querySelector('h1')?.textContent?.trim()||'',y:scrollY,
+  details:[...content.querySelectorAll('details')].map(d=>d.open),focus};
+}
 function restoreMealPosition(position,intent){[...content.querySelectorAll('details')].forEach((d,i)=>{if(d.matches('.dinner-new')&&intent!==null)d.open=intent;else if(position.details?.[i]!==undefined)d.open=position.details[i]});const identity=position.focus;let target=null;if(identity){if(identity.id)target=document.getElementById(identity.id);else if(identity.name)target=[...content.querySelectorAll('[name]')].find(e=>e.tagName===identity.tag&&e.getAttribute('name')===identity.name);else if(Object.keys(identity.data).length)target=[...content.querySelectorAll(identity.tag)].find(e=>Object.entries(identity.data).every(([k,v])=>e.dataset[k]===v));if(target?.getClientRects().length)target.focus({preventScroll:true})}requestAnimationFrame(()=>scrollTo({top:position.y||0,behavior:'instant'}))}
 const beforeMealFlowDetail=detailView;
 detailView=function(v){
@@ -1826,19 +1832,50 @@ detailView=function(v){
 const beforeMealFlowRender=render;
 render=function(){
  const changed=mealCurrent.view!==view||mealCurrent.page!==state.page;
- const place=mealPosition(),intent=mealDisclosureIntent;mealDisclosureIntent=null;let restore=null;
- if(mealReturning){restore=mealReturning;mealReturning=null}
+ const primary=primaryTabIntent,place=mealPosition(changed?sectionTrigger:null),intent=mealDisclosureIntent;
+ primaryTabIntent='';sectionTrigger=null;mealDisclosureIntent=null;
+ let restore=null;
+ if(primary){
+  activeSection=primary;sectionRoot=view||'';mealTrail=[];mealReturning=null;
+ }else if(mealReturning){restore=mealReturning;mealReturning=null}
  else if(changed){
   if(state.page!==mealCurrent.page||!mealRoutes(view)){mealTrail=[]}
   else if(mealRoutes(view))mealTrail.push({...place,page:mealCurrent.page});
  }else if(mealRoutes(view))restore=place;
+ if(!view){activeSection=state.page;sectionRoot=''}
  mealCurrent={page:state.page,view};beforeMealFlowRender();
  if(mealRoutes(view)){
   const button=content.querySelector('[data-action="back"]'),previous=mealTrail.at(-1);
-  if(button){const target=previous?.view||'';const label=target==='dinner'||target==='recipes'?'Meals':target.startsWith('user-recipe-')?'Recipe':target==='dinner-request'?'Recipe request':target?(previous.title||'Previous page'):state.page==='library'?'More':state.page==='week'?'Week':'Today';button.textContent='← '+(label.length>44?'Previous page':label);button.setAttribute('aria-label','Back to '+label)}
+  if(button){
+   const target=previous?.view||'';
+   const title={dinner:'Food',recipes:'Food',training:'Train',beauty:'Looks','dinner-request':'Recipe request'}[target];
+   const label=title||(target.startsWith('user-recipe-')?'Recipe':target?(previous.title||'Previous page'):
+    state.page==='library'?'More':state.page==='week'?'Week':'Today');
+   button.classList.add('section-back');
+   button.textContent='← '+(label.length>44?'Previous page':label);
+   button.setAttribute('aria-label','Back to '+label);
+  }
  }
- if(restore)restoreMealPosition(restore,intent);else if(changed&&mealRoutes(view)){scrollTo({top:0,behavior:'instant'});content.querySelector('h1')?.setAttribute('tabindex','-1');content.querySelector('h1')?.focus({preventScroll:true})}
+ if(restore)restoreMealPosition(restore,intent);
+ else if(changed||primary){
+  scrollTo({top:0,behavior:'instant'});
+  const title=content.querySelector('h1')||content.querySelector('#wedding-heading')||content;
+  title.setAttribute('tabindex','-1');
+  title.focus({preventScroll:true});
+ }
 };
+document.addEventListener('click',e=>{
+ const button=e.target.closest('button');
+ if(!button||!app.contains(button))return;
+ if(button.closest('nav.bottom')){
+  const tab=button.dataset.tab||button.dataset.page||'';
+  primaryTabIntent=tab;
+  setTimeout(()=>{if(primaryTabIntent===tab)primaryTabIntent=''},0);
+ }else if(content.contains(button)){
+  sectionTrigger=button;
+  setTimeout(()=>{if(sectionTrigger===button)sectionTrigger=null},0);
+ }
+},true);
 // Capture intent before the existing action handlers render. Native disclosure
 // restoration must not undo an explicit Find new / Clear filters action.
 document.addEventListener('click',e=>{const a=e.target.closest('[data-action]')?.dataset.action;if(a==='dinner-new'||a==='dinner-apply')mealDisclosureIntent=true;if(a==='dinner-reset')mealDisclosureIntent=false;if(a==='dinner-return'){const index=mealTrail.findLastIndex(p=>p.view==='dinner');if(index>=0){e.preventDefault();e.stopImmediatePropagation();mealReturning=mealTrail[index];mealTrail.length=index;view='dinner';render()}}},true);
@@ -1976,7 +2013,13 @@ mainView=function(){let html=mainBeforeWeekPlan();if(state.page!=='week')return 
 const preCleanupRender=render;
 render=function(){ensureMeals();if(['recipes','recipe-drafts'].includes(view))view='dinner';preCleanupRender();content.querySelectorAll('[data-action="back"]').forEach(b=>{b.textContent=b.textContent.replace('Meal ideas','Meals').replace('Saved recipes','Meals')});document.querySelector('.concept-companion-link')?.remove()};
 const renderBeforeNav=render;
-render=function(){renderBeforeNav();const v=view||'';const root=v==='training'||v==='dinner'||v==='beauty';content.classList.toggle('tab-root',root);if(root)content.querySelectorAll('[data-action="back"]').forEach(b=>b.remove());const tab=v?(v==='wedding-home'||/^(training|workout|foundation|split)/.test(v)?'train':/dinner|recipe|grocer|stock|purchase|price|shop|meal|weekly|pantry|inventory|receipt|scan|food/.test(v)?'food':/^(beauty|face-|outfit|body-)/.test(v)?'appearance':''):state.page;document.querySelectorAll('.bottom button').forEach(b=>b.setAttribute('aria-current',(b.dataset.tab||b.dataset.page)===tab?'page':'false'))};
+render=function(){
+ renderBeforeNav();
+ const root=!!view&&view===sectionRoot&&!mealTrail.length;
+ content.classList.toggle('tab-root',root);
+ if(root&&view)content.querySelectorAll('[data-action="back"]').forEach(b=>b.remove());
+ app.querySelectorAll('.bottom button').forEach(b=>b.setAttribute('aria-current',(b.dataset.tab||b.dataset.page)===activeSection?'page':'false'));
+};
 // Capture ahead of old app handlers; failed commits retain form drafts.
 document.addEventListener('submit',e=>{
  const form=e.target;if(!['quickStock','parseStock','confirmStock','mealRequestForm','renameStore'].includes(form.id)&&!form.matches('.itemStoreForm'))return;

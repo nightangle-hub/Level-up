@@ -524,6 +524,47 @@ async function everydayMeals(browser, url) {
   } finally {await context.close()}
 }
 
+async function sectionNavigation(browser, url) {
+  const {page,context,errors}=await setup(browser,url,{viewport:{width:320,height:650}});
+  const nav=page.locator('nav.bottom');
+  const current=()=>nav.locator('[aria-current="page"]');
+  try{
+    await nav.locator('[data-tab="appearance"]').click();
+    const morning=page.locator('#content [data-view="appearance-morning"]');
+    await morning.click();
+    assert.equal(await current().getAttribute('data-tab'),'appearance');
+    assert(await page.getByRole('heading',{name:'Your morning',exact:true}).evaluate(title=>title===document.activeElement));
+    await page.getByRole('button',{name:'Back to Looks',exact:true}).click();
+    assert(await morning.evaluate(button=>button===document.activeElement));
+    await nav.locator('[data-tab="food"]').click();
+    assert.equal(await page.locator('#content [data-action="back"]').count(),0);
+    await page.getByRole('button',{name:'Everyday meals',exact:true}).click();
+    const details=page.locator('.everyday-meal').last().getByRole('button',{name:'View recipe'});
+    await details.scrollIntoViewIfNeeded();
+    const y=await page.evaluate(()=>scrollY);
+    await details.evaluate(button=>button.click());
+    assert.equal(await page.evaluate(()=>scrollY),0);
+    assert.equal(await current().getAttribute('data-tab'),'food');
+    await page.getByRole('button',{name:'Back to Everyday meals',exact:true}).click();
+    await page.waitForFunction(start=>Math.abs(scrollY-start)<3,y);
+    assert(await details.evaluate(button=>button===document.activeElement));
+    assert(Math.abs(await page.evaluate(()=>scrollY)-y)<3);
+    await nav.locator('[data-page="library"]').click();
+    assert.equal(await page.evaluate(()=>scrollY),0);
+    await page.getByRole('button',{name:'Settings & backups',exact:true}).click();
+    assert.equal(await current().getAttribute('data-page'),'library');
+    await page.getByRole('button',{name:'Back to More',exact:true}).click();
+    assert.equal(await page.locator('#content [data-action="back"]').count(),0);
+    await nav.locator('[data-tab="train"]').click();
+    await page.getByRole('button',{name:/^Train at home/}).click();
+    assert.equal(await current().getAttribute('data-tab'),'train');
+    await page.getByRole('button',{name:'Back to Train',exact:true}).click();
+    assert.equal(await page.locator('#content [data-action="back"]').count(),0);
+    assert.deepEqual(errors,[]);
+    console.log('PASS narrow-screen tab context, named Back, focus and scroll restoration');
+  }finally{await context.close()}
+}
+
 async function januaryTraining(browser, url) {
   const {page,context,errors}=await setup(browser,url,{timezoneId:'Australia/Sydney'},initial,undefined,'2027-01-02T12:00:00+11:00');
   const train=()=>page.locator('nav.bottom [data-view="training"]').click();
@@ -670,7 +711,7 @@ async function pwa(browser, url, oldCache, useLegacy) {
     await waitFor(page, () => window.workerChanged === true);
     await page.waitForFunction(async oldCache => {
       const keys = await caches.keys();
-      return keys.includes('bloom-zen-v1-wedding-quest-20261206r') && !keys.includes(oldCache);
+      return keys.includes('bloom-zen-v1-wedding-quest-20261206s') && !keys.includes(oldCache);
     }, oldCache, { timeout: 10000 }).catch(async error => {
       throw Error(`Worker cache state: ${await page.evaluate(() => caches.keys())}`, { cause: error });
     });
@@ -764,6 +805,7 @@ async function run() {
     await questResult(browser, url);
     await dailySleep(browser, url);
     await everydayMeals(browser, url);
+    await sectionNavigation(browser, url);
     await januaryTraining(browser, url);
     await privatePlan(browser, url);
     await sync(browser, url);

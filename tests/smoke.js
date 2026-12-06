@@ -188,7 +188,7 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
     await page.reload(); await page.waitForTimeout(1200);
     await page.evaluate(() => document.querySelector('nav.bottom [data-view="dinner"]').click()); await page.waitForTimeout(400);
   });
-  await ok('New recipe shows the three way strip and Back returns to Meals', async () => {
+  await ok('New recipe shows the three way strip and Back returns to Food', async () => {
     await page.evaluate(() => document.querySelector('nav.bottom [data-view="dinner"]').click());
     await page.waitForTimeout(500);
     await page.evaluate(() => [...document.querySelectorAll('#content button')].find(e => e.innerText.trim().startsWith('New recipe')).click());
@@ -198,7 +198,7 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
       await page.waitForTimeout(400);
     }
     const back = await page.evaluate(() => [...document.querySelectorAll('#content button')].find(e => /^\u2190/.test(e.innerText)).innerText);
-    assert(/Meals/.test(back), 'back label was ' + back);
+    assert(back === '← Food', 'back label was ' + back);
   });
   await ok('receipt review leads to a pantry meal and quantity-aware shopping', async () => {
     await page.evaluate(() => {
