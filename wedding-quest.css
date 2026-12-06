@@ -120,6 +120,9 @@ body:has(.wedding-result) > :is(.lu-xpbar, .lu-xpfloat, .lu-spark) { display: no
   .wedding-support { max-width: 42rem; }
   .app #content:has(> .wedding-guide) { max-width: 40rem; }
 }
+@media (min-width: 1400px) {
+  .app #content > .everyday-meal { grid-column: auto; margin-block: 0 10px; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .wedding-morning { animation: wedding-greeting 5s ease both; }
   .wedding-result-clear img { animation: wedding-moss .65s ease-out; }

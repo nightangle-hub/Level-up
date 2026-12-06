@@ -433,11 +433,14 @@ async function dailySleep(browser, url) {
 }
 
 async function everydayMeals(browser, url) {
-  const {page,context,errors}=await setup(browser,url);
+  const stockItems=[['shelled edamame',300,'g'],['broccoli',300,'g'],['rice',500,'g'],['garlic clove',4,'pieces'],['soy sauce',50,'ml'],['olive oil',50,'ml']]
+    .map(([name,amount,unit],i)=>({name,amount,unit,id:'meal-stock-'+i,precision:'exact'}));
+  const {page,context,errors}=await setup(browser,url,{}, {...initial,stockItems});
   try {
     await page.locator('nav.bottom [data-view="dinner"]').click();
     await page.getByRole('button',{name:'Everyday meals',exact:true}).click();
-    assert.equal(await page.locator('.everyday-meal').count(),6);
+    assert.equal(await page.locator('.everyday-meal').count(),18);
+    assert.match(await page.locator('.everyday-meal').first().innerText(),/Broccoli and edamame rice bowl.*No known stock gaps/s);
     const openOats=()=>page.locator('.everyday-meal').filter({hasText:'Apple and yoghurt oats'}).getByRole('button',{name:'View recipe'}).click();
     await openOats();
     assert.match(await page.locator('#content').innerText(),/40 g rolled oats/);
@@ -449,9 +452,60 @@ async function everydayMeals(browser, url) {
     await page.getByRole('button',{name:'Open saved recipe'}).click();
     const recipes=(await record(page)).userRecipes.filter(recipe=>recipe.draftKey==='apple-yoghurt-oats');
     assert.equal(recipes.length,1);
+    await page.evaluate(()=>{
+      const state=JSON.parse(localStorage.getItem('bloom-zen-v1'));
+      state.userRecipes.find(recipe=>recipe.draftKey==='apple-yoghurt-oats').ingredients[0]='45 g rolled oats';
+      localStorage.setItem('bloom-zen-v1',JSON.stringify(state));
+    });
+    await page.reload();
+    await page.locator('nav.bottom [data-view="dinner"]').click();
+    await page.getByRole('button',{name:'Everyday meals',exact:true}).click();
+    await openOats();
+    assert.match(await page.locator('#content').innerText(),/45 g rolled oats/);
+    await page.locator('nav.bottom [data-view="dinner"]').click();
+    await page.getByRole('button',{name:'Cook from your pantry',exact:true}).click();
+    const stocked=page.locator('.wedding-meal').filter({hasText:'Broccoli and edamame rice bowl'});
+    await stocked.getByRole('button',{name:'Open recipe'}).click();
+    await page.getByRole('button',{name:'Save and cook'}).click();
+    await page.getByRole('button',{name:'Log meal as cooked'}).waitFor();
     assert.deepEqual(errors,[]);
-    console.log('PASS six everyday recipes, quantities and one saved copy');
+    console.log('PASS 18 everyday recipes, stock-ranked meals, saved edits and one saved copy');
   } finally {await context.close()}
+}
+
+async function januaryTraining(browser, url) {
+  const {page,context,errors}=await setup(browser,url,{timezoneId:'Australia/Sydney'},initial,undefined,'2027-01-02T12:00:00+11:00');
+  const train=()=>page.locator('nav.bottom [data-view="training"]').click();
+  try{
+    await train();
+    const gym=page.getByText('Gym workouts',{exact:true});
+    const gymStart=page.locator('[data-action="workout-start"]');
+    await gym.waitFor();
+    assert(await gymStart.isHidden());
+    await gym.click();
+    assert(await gymStart.isVisible());
+    await page.getByRole('button',{name:/^Home A/}).click();
+    await page.getByText(/^Dead bug ·/).click();
+    const set=page.locator('.training-set-form[data-exercise="Dead bug"]');
+    await set.locator('..').locator('summary').click();
+    await set.getByLabel('Reps completed').fill('4');
+    await set.getByRole('button',{name:'Save set'}).click();
+    const saved=(await record(page)).trainingLogs.at(-1);
+    assert.equal(saved.homeRoutine,'a');
+    assert.equal((await stats(page)).total,10);
+    await page.clock.setSystemTime(new Date('2027-01-03T12:00:00+11:00'));
+    await train();
+    await page.getByRole('button',{name:/^Home B/}).click();
+    await page.getByText(/^Side kicks ·/).click();
+    assert(await page.getByText('Stack your hips.',{exact:false}).isVisible());
+    await page.locator('nav.bottom [data-view="beauty"]').click();
+    await page.locator('[data-view="appearance-evening"]').click();
+    assert.match(await page.locator('.flow-steps').innerText(),/Centella Hyalu-Cica/);
+    await page.getByLabel('Gentle routine').uncheck();
+    assert.doesNotMatch(await page.locator('.flow-steps').innerText(),/Oil cleanse/);
+    assert.deepEqual(errors,[]);
+    console.log('PASS January Home A/B rotation, existing XP, gym access and use-what-you-own care');
+  }finally{await context.close()}
 }
 
 async function privatePlan(browser,url) {
@@ -563,7 +617,7 @@ async function pwa(browser, url, oldCache, useLegacy) {
     await waitFor(page, () => window.workerChanged === true);
     await page.waitForFunction(async oldCache => {
       const keys = await caches.keys();
-      return keys.includes('bloom-zen-v1-wedding-quest-20261206o') && !keys.includes(oldCache);
+      return keys.includes('bloom-zen-v1-wedding-quest-20261206p') && !keys.includes(oldCache);
     }, oldCache, { timeout: 10000 }).catch(async error => {
       throw Error(`Worker cache state: ${await page.evaluate(() => caches.keys())}`, { cause: error });
     });
@@ -649,6 +703,7 @@ async function run() {
     await questResult(browser, url);
     await dailySleep(browser, url);
     await everydayMeals(browser, url);
+    await januaryTraining(browser, url);
     await privatePlan(browser, url);
     await sync(browser, url);
     await pwa(browser, url, oldCache, enabled => { legacy = enabled; });

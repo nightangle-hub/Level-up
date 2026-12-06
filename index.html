@@ -844,7 +844,8 @@ app.addEventListener('change',async e=>{if(e.target.id==='recipePictureFile'){co
 app.addEventListener('submit',e=>{if(e.target.id==='recipeForm'&&recipeImageDraft.busy){e.preventDefault();e.stopImmediatePropagation();document.getElementById('recipePictureStatus').textContent='Wait for the picture preview before saving.'}},true);
 function recipeArtwork(r){if(r.artworkId==='')return null;return BloomRecipeDrafts.artwork.find(a=>a.id===r.artworkId)||BloomRecipeDrafts.artwork.find(a=>C.norm(a.title)===C.norm(r.title))||(/edamame/i.test(r.title)?BloomRecipeDrafts.artwork.find(a=>a.id==='garlic-edamame'):null)}
 function recipePicture(r,hero=false){if(r.image?.data)return `<span class="recipe-picture ${hero?'recipe-picture-hero':''}"><img src="${escape(r.image.data)}" alt="${escape(r.title||'Recipe')} — ${r.image.kind==='photo'?'photo':'illustration'}" loading="lazy" width="${r.image.width}" height="${r.image.height}"></span>`;const a=recipeArtwork(r);return a?`<span class="recipe-picture ${hero?'recipe-picture-hero':''}"><img src="assets/recipes/${a.id}.webp" alt="${escape(a.title)} — illustrative artwork" loading="lazy" width="512" height="512"></span>`:''}
-function draftSaved(d){return state.userRecipes.some(r=>r.draftKey===d.key||C.norm(r.title)===C.norm(d.title))}
+function findSavedDraft(d){return state.userRecipes.find(r=>r.draftKey===d.key||C.norm(r.title)===C.norm(d.title))}
+function draftSaved(d){return !!findSavedDraft(d)}
 function dinnerRequestView(){return header('Find a few options first','Copy this request into ChatGPT. Nothing is sent automatically.')+`<ol class="dinner-steps"><li>Copy the request below and paste it into ChatGPT.</li><li>Choose from ChatGPT’s 3–5 short options.</li><li>Ask for the full recipe and picture. Paste the recipe here, add its picture on the same form, then save once.</li></ol><label for="dinnerRequestText">Your request<textarea id="dinnerRequestText" rows="12" maxlength="12000">${escape(dinnerRequest)}</textarea></label><div class="action-row">${btn('Copy request','dinner-copy')}${btn('Paste chosen full recipe','dinner-import')}</div><p id="dinnerCopyStatus" role="status" class="capture-note">${escape(dinnerCopyStatus)}</p>${btn('Back to dinner ideas','dinner-return')}`}
 function recipeLibraryView(){const missing=BloomRecipeDrafts.drafts.filter(d=>!draftSaved(d));const rows=state.userRecipes.filter(r=>(r.title+' '+r.ingredients.join(' ')).toLocaleLowerCase().includes(recipeQuery.toLocaleLowerCase()));return header('Your recipes','Open a recipe to cook, or edit it right here.')+`<label for="recipeSearch">Find a recipe</label><input id="recipeSearch" type="search" placeholder="Search recipes or ingredients" value="${escape(recipeQuery)}"><div class="action-row">${btn('+ Add recipe','new-recipe')}${missing.length?btn('Add '+missing.length+' prepared recipe'+(missing.length===1?'':'s'),'v1-add-prepared-recipes'):''}</div>${rows.map(r=>`<article class="detail recipe-card recipe-library-card"><button class="recipe-card-open" data-action="open" data-view="user-recipe-${escape(r.id)}" aria-label="Open ${escape(r.title)}">${recipePicture(r)}<span class="recipe-card-title">${escape(r.title)}</span><span class="recipe-card-serving">${escape(r.servings||'Servings not recorded')}</span></button>${btn('Edit','edit-recipe',`data-card-edit="true" data-id="${escape(r.id)}" aria-label="Edit ${escape(r.title)}"`)}</article>`).join('')||'<p class="hint">'+(recipeQuery?'No recipes match this search.':'Your recipe library is empty.')+'</p>'}<details class="detail"><summary>Historical source notes</summary>${open('Historically recorded pantry','verified-pantry')}${open('Source quality notes','source-audit')}${open('Recovered edamame record','recovered-recipe')}</details>`}
 function addPreparedRecipes(){const missing=BloomRecipeDrafts.drafts.filter(d=>!draftSaved(d));if(!missing.length)return true;return commit(s=>{if(s.userRecipes.length+missing.length>500)throw Error('Recipe limit reached. Export a backup before adding more.');if(persistedRaw)localStorage.setItem(KEY+'-before-prepared-recipes',persistedRaw);for(const d of missing){const parsed=C.recipe(JSON.stringify(d));s.userRecipes.push({id:C.id(),title:parsed.title,servings:parsed.servings,ingredients:parsed.ingredients,steps:parsed.steps,notes:cookingNotes(parsed.notes),origin:BloomRecipeDrafts.provenance,source:BloomRecipeDrafts.provenance,draftKey:d.key,artworkId:d.key,status:'personal recipe · editable',history:[]})}})}
@@ -953,7 +954,7 @@ if(a==='v1-recipe-paste-clipboard'){const field=document.getElementById('recipeJ
 if(a==='v1-save-everyday'){
  const recipe=BloomRecipeDrafts.everyday.find(item=>item.key===b.dataset.key);
  if(!recipe)return;
- let saved=state.userRecipes.find(item=>item.draftKey===recipe.key||C.norm(item.title)===C.norm(recipe.title));
+ let saved=findSavedDraft(recipe);
  if(!saved){
   const parsed=C.recipe(JSON.stringify(recipe));
   saved={id:C.id(),...parsed,source:recipe.source,origin:recipe.source,draftKey:recipe.key,artworkId:'',history:[]};
@@ -1143,7 +1144,7 @@ detailView=function(v){
  return detailBeforeExperience(v);
 };
 app.addEventListener('input',e=>{const form=e.target.closest('.training-set-form');if(form){const d=trainingLogDrafts[form.dataset.exercise]||{};d[e.target.name]=e.target.value;trainingLogDrafts[form.dataset.exercise]=d}});
-app.addEventListener('submit',e=>{const f=e.target;if(!['trainingSessionLog','trainingCardioLog'].includes(f.id)&&!f.matches('.training-set-form'))return;e.preventDefault();e.stopImmediatePropagation();try{const fd=new FormData(f),date=String(fd.get('date'));if(!C.validDate(date)||date>C.date())throw Error('Choose today or an earlier date.');const entry={id:C.id(),date,createdAt:new Date().toISOString()};if(f.id==='trainingSessionLog'){entry.kind='session';entry.session=Number(f.dataset.session);if(trainingEntries().some(x=>x.kind==='session'&&x.session===entry.session&&x.date===date)){trainingFeedback='This session is already logged for that date.';render();return}}else if(f.id==='trainingCardioLog'){entry.kind='cardio';entry.mode=String(fd.get('mode'));entry.minutes=Number(fd.get('minutes'))}else{entry.kind='set';entry.exercise=f.dataset.exercise;entry.reps=Number(fd.get('reps'));entry.load=String(fd.get('load')).trim()===''?null:Number(fd.get('load'))}if(commit(s=>{s.trainingLogs??=[];s.trainingLogs.push(entry)})){trainingFeedback='Saved. Your progress uses this record.';if(entry.kind==='set')delete trainingLogDrafts[entry.exercise];render()}}catch(err){alert('Training not saved: '+err.message)}},true);
+app.addEventListener('submit',e=>{const f=e.target;if(!['trainingSessionLog','trainingCardioLog'].includes(f.id)&&!f.matches('.training-set-form'))return;e.preventDefault();e.stopImmediatePropagation();try{const fd=new FormData(f),date=String(fd.get('date'));if(!C.validDate(date)||date>C.date())throw Error('Choose today or an earlier date.');const entry={id:C.id(),date,createdAt:new Date().toISOString()};if(f.id==='trainingSessionLog'){entry.kind='session';entry.session=Number(f.dataset.session);if(trainingEntries().some(x=>x.kind==='session'&&x.session===entry.session&&x.date===date)){trainingFeedback='This session is already logged for that date.';render();return}}else if(f.id==='trainingCardioLog'){entry.kind='cardio';entry.mode=String(fd.get('mode'));entry.minutes=Number(fd.get('minutes'))}else{entry.kind='set';entry.exercise=f.dataset.exercise;entry.reps=Number(fd.get('reps'));entry.load=String(fd.get('load')).trim()===''?null:Number(fd.get('load'));const homeRoutine=homeRoutineFor(view);if(homeRoutine)entry.homeRoutine=homeRoutine}if(commit(s=>{s.trainingLogs??=[];s.trainingLogs.push(entry)})){trainingFeedback='Saved. Your progress uses this record.';if(entry.kind==='set')delete trainingLogDrafts[entry.exercise];render()}}catch(err){alert('Training not saved: '+err.message)}},true);
 app.addEventListener('click',e=>{const b=e.target.closest('[data-action="training-remove"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();if(commit(s=>{const record=s.trainingLogs.find(x=>x.id===b.dataset.id);if(record){if(record.voided&&record.kind==='session'&&s.trainingLogs.some(x=>!x.voided&&x.kind==='session'&&x.date===record.date&&x.session===record.session))throw Error('That session already has an active record on this date.');record.voided=!record.voided}})){trainingFeedback='Record updated. Progress has been recalculated.';render();setTimeout(()=>{trainingFeedback=''},4000)}},true);
 // Voided records remain in backups and can be restored from Recent records.
 
@@ -1154,7 +1155,8 @@ mainView=function(){let html=mainBeforeTrainingExperience();if(state.page==='wee
 // Programme draft only. No clock-based activation, user-state migration or clinical clearance.
 const foundationDrafts=[{title:'Foundation A',purpose:'Lean Density & Posture',items:[['Chest press','1–2 × 8–12'],['Chest-supported row','1–2 × 8–12'],['Dead bug','1–2 × 6 each side']]},{title:'Foundation B',purpose:'Compact Strength',items:[['Lat pulldown','1–2 × 8–12'],['Chest press','1–2 × 8–12'],['Dead bug','1–2 × 6 each side']]}];
 trainingGuides['standing dumbbell overhead press']={areas:['shoulders','arms','core'],why:'Builds shoulder strength while your core keeps you steady.',steps:['Stand tall, feet hip width apart, a light dumbbell in each hand at shoulder height with palms facing forward.','Brace your stomach gently and press the dumbbells straight up until your arms are almost straight. Do not arch your back.','Lower slowly to shoulder height. Keep breathing and keep your ribs down.'],cue:'Start light. Stop if your shoulder, neck or back pinches, or do it seated.',url:''};
-trainingGuides['one-arm dumbbell row']={areas:['back','arms'],why:'Works your upper back and arms one side at a time.',steps:['Stand with one hand on a sturdy bench, feet staggered and knees soft. Keep your back flat.','Let a dumbbell hang from your other hand, then pull it towards your hip, squeezing your shoulder blade back.','Lower slowly. Finish all reps, then switch sides.'],cue:'Keep your hips square and avoid twisting. Stop for back or shoulder discomfort.',url:''};
+trainingGuides['one-arm dumbbell row']={areas:['back','arms'],why:'Works your upper back and arms one side at a time.',steps:['Support one hand on a sturdy bench or fixed counter, with staggered feet and soft knees. Keep your back flat.','Let a dumbbell hang from your other hand, then pull it towards your hip, squeezing your shoulder blade back.','Lower slowly. Finish all reps, then switch sides.'],cue:'Keep your hips square and avoid twisting. Stop for back or shoulder discomfort.',url:''};
+trainingGuides['side kicks']={areas:['glutes'],why:'Works the muscles around the side of your hip.',steps:['Lie on your side with the lower knee bent comfortably. Stack your hips.','Straighten the top leg and lift it a little without rolling backwards.','Lower slowly. Finish your reps before switching sides.'],cue:'Use a small, comfortable range and keep the movement slow.',url:''};
 trainingGuides['hollow body hold']={areas:['core'],why:'Builds deep core strength and trunk control.',steps:['Lie on your back on a mat, arms by your sides or overhead.','Brace and press your lower back gently into the mat. Lift your shoulders and legs a little off the floor. Higher legs are easier.','Hold while breathing steadily, then lower with control.'],cue:'If your lower back arches or aches, bend your knees or raise your legs higher. Dead bug is the easier choice.',url:''};
 trainingGuides['plank shoulder taps']={areas:['core','shoulders'],why:'Trains core stability while your arms move.',steps:['Start in a high plank, hands under shoulders, feet a little wider than hip width.','Brace, then tap one hand to the opposite shoulder without rocking your hips.','Return the hand and tap the other side. Go slowly.'],cue:'Make it easier with your hands on a bench or wall. Stop for wrist, shoulder or back discomfort.',url:''};
 const trainingArtImg={'chest press':'assets/training/chest-press.webp','chest-supported row':'assets/training/chest-supported-row.webp','dead bug':'assets/training/dead-bug.webp','standing dumbbell overhead press':'assets/training/overhead-press.webp','one-arm dumbbell row':'assets/training/one-arm-row.webp','side kicks':'assets/training/side-kicks.webp','leg press':'assets/training/leg-press.webp','hollow body hold':'assets/training/hollow-hold.webp','plank shoulder taps':'assets/training/plank-shoulder-taps.webp','cable crunch':'assets/training/cable-crunch.webp'};
@@ -1584,6 +1586,18 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-wx3]');if(!b)re
 // Retain the existing storage key and routes so older data/backups stay usable.
 const LEVEL_UP_REVISION='Meals & mobile cleanup · 29 Oct';
 let mealOccasion='any';
+const HOME_ROUTINES={
+ a:{title:'Home A',view:'wedding-home',focus:'Push, hips and core',moves:[['Dead bug',4,6,' per side'],['Incline push-up',5,8,''],['Glute bridge',6,10,'']]},
+ b:{title:'Home B',view:'training-home-b',focus:'Pull, hips and core',moves:[['One-arm dumbbell row',5,8,' per side'],['Side kicks',5,8,' per side'],['Dead bug',4,6,' per side']]}
+};
+function homeFirst(day=C.date()){return day>='2027-01-01'}
+function homeRoutineFor(view){return view===HOME_ROUTINES.a.view?'a':view===HOME_ROUTINES.b.view?'b':undefined}
+function nextHome(day=C.date()){
+ const last=trainingEntries().filter(log=>log.kind==='set'&&HOME_ROUTINES[log.homeRoutine]&&log.date<=day)
+  .sort((a,b)=>a.date.localeCompare(b.date)||a.createdAt.localeCompare(b.createdAt)).at(-1);
+ if(!last)return HOME_ROUTINES.a;
+ return HOME_ROUTINES[last.date===day?last.homeRoutine:last.homeRoutine==='a'?'b':'a'];
+}
 function nextFoundation(){const d=activeDraft();if(d)return d.plan;const last=trainingEntries().filter(e=>e.kind==='session'&&e.planId==='foundation-v1').sort((a,b)=>a.date.localeCompare(b.date)||a.createdAt.localeCompare(b.createdAt)).at(-1);return last?(last.session+1)%2:0}
 function conceptRow(title,copy,destination){return `<button type="button" class="concept-row" data-action="open" data-view="${destination}"><span><strong>${title}</strong>${copy?`<small>${copy}</small>`:''}</span><span aria-hidden="true">→</span></button>`}
 function conceptXP(){const x=C.trainingXP(state);return `<div class="concept-xp"><div><span>Level ${x.level}</span><span>${x.towards} / 100 XP</span></div><div class="concept-meter" role="progressbar" aria-label="Training XP towards next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${x.towards}"><i style="width:${x.towards}%"></i></div></div>`}
@@ -1647,7 +1661,16 @@ detailView=function(v){
   const template=document.createElement('template');template.innerHTML=html;
   const earlier=template.content.querySelectorAll('details.detail'),notes=[...earlier].find(el=>el.querySelector('summary')?.textContent.includes('Earlier routines'))?.outerHTML||'';
   const meal=template.content.querySelector('.training-meal-bridge')?.outerHTML||'';
-  return `<div class="concept-training">${header('Choose your activity.','')}${conceptXP()}${wx3Pause()?.reason==='injury'?kneeRow():''}${conceptTrainingCard()}${!wx3Pause()?conceptRow('Train at home','A short bodyweight session','wedding-home'):''}${wx3Pause()?.reason==='injury'?'':kneeRow()}${moveWeekCard()}<div class="wx3-duo">${conceptRow('View routine','','wx3-routine')}${conceptRow('Your progress','','training-progress')}</div>${conceptRow('Log something else','Walk, dance, class, bike','training-free')}${meal}</div>`;
+  const home=nextHome(),gym=conceptTrainingCard();
+  const openHome=conceptRow(homeFirst()?home.title:'Train at home',homeFirst()?home.focus:'Short sessions without gym machines',home.view);
+  const routine=conceptRow('View routine','','wx3-routine');
+  const progress=conceptRow('Your progress','','training-progress');
+  const gymSection=`<details class="detail"><summary>${activeDraft()?'Gym workouts · In progress':'Gym workouts'}</summary>${wx3Pause()?'':gym}${routine}</details>`;
+  return `<div class="concept-training">${header('Choose your activity.','')}${conceptXP()}${wx3Pause()?.reason==='injury'?kneeRow():''}
+   ${homeFirst()?(wx3Pause()?gym:openHome):(gym+(!wx3Pause()?openHome:''))}
+   ${wx3Pause()?.reason==='injury'?'':kneeRow()}${moveWeekCard()}
+   ${homeFirst()?gymSection+progress:`<div class="wx3-duo">${routine}${progress}</div>`}
+   ${conceptRow('Log something else','Walk, dance, class, bike','training-free')}${meal}</div>`;
  }
  if(v==='dinner'){
   /* step 2: new Pick a meal view handles its own layout, so skip the "What are you planning?" occasion picker */
@@ -1861,7 +1884,7 @@ mainView=function(){let html=mainBeforeWeekPlan();if(state.page!=='week')return 
 const preCleanupRender=render;
 render=function(){ensureMeals();if(['recipes','recipe-drafts'].includes(view))view='dinner';preCleanupRender();content.querySelectorAll('[data-action="back"]').forEach(b=>{b.textContent=b.textContent.replace('Meal ideas','Meals').replace('Saved recipes','Meals')});document.querySelector('.concept-companion-link')?.remove()};
 const renderBeforeNav=render;
-render=function(){renderBeforeNav();const v=view||'';const root=v==='training'||v==='dinner'||v==='beauty';content.classList.toggle('tab-root',root);if(root)content.querySelectorAll('[data-action="back"]').forEach(b=>b.remove());const tab=v?(/^(training|workout|foundation|split)/.test(v)?'train':/dinner|recipe|grocer|stock|purchase|price|shop|meal|weekly|pantry|inventory|receipt|scan|food/.test(v)?'food':/^(beauty|face-|outfit|body-)/.test(v)?'appearance':''):state.page;document.querySelectorAll('.bottom button').forEach(b=>b.setAttribute('aria-current',(b.dataset.tab||b.dataset.page)===tab?'page':'false'))};
+render=function(){renderBeforeNav();const v=view||'';const root=v==='training'||v==='dinner'||v==='beauty';content.classList.toggle('tab-root',root);if(root)content.querySelectorAll('[data-action="back"]').forEach(b=>b.remove());const tab=v?(v==='wedding-home'||/^(training|workout|foundation|split)/.test(v)?'train':/dinner|recipe|grocer|stock|purchase|price|shop|meal|weekly|pantry|inventory|receipt|scan|food/.test(v)?'food':/^(beauty|face-|outfit|body-)/.test(v)?'appearance':''):state.page;document.querySelectorAll('.bottom button').forEach(b=>b.setAttribute('aria-current',(b.dataset.tab||b.dataset.page)===tab?'page':'false'))};
 // Capture ahead of old app handlers; failed commits retain form drafts.
 document.addEventListener('submit',e=>{
  const form=e.target;if(!['quickStock','parseStock','confirmStock','mealRequestForm','renameStore'].includes(form.id)&&!form.matches('.itemStoreForm'))return;
@@ -1926,8 +1949,8 @@ const preConvenienceRender=render;render=function(){preConvenienceRender();addCo
  return x;}
  try{savedRaw=localStorage.getItem(progressKey);if(savedRaw)routine=validate(JSON.parse(savedRaw))}catch{blocked=true;message='Appearance saving is paused. Existing progress has been kept.'}
  function dateKey(now=new Date()){return [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-')}
- function evening(now=new Date()){const d=now.getDay(),steps=[['pm-oil-cleanse','Oil cleanse','Massage oil cleanser on dry skin, rinse.'],['pm-foam-cleanse','Foam cleanse','Japanese bubble foam on damp skin.'],['pm-tone','Tone','Pat toner onto clean skin.']];if(d===3)steps.push(['pm-glycolic','Glycolic acid','Wednesday only. No retinal tonight.']);else steps.push(['pm-retinal','Retinal','Celimax retinal, even layer.']);if([2,4,6].includes(d))steps.push(['pm-azelaic','Azelaic acid','Green azelaic acid serum.']);steps.push(['pm-snail','Snail mucin','Cosrx snail mucin essence.']);if([1,5].includes(d))steps.push(['pm-sleeping-mask','Sleeping mask','Instead of moisturiser tonight.']);else steps.push(['pm-moisturise','Moisturise','Cica moisturiser, seal everything in.']);return steps}
- function rows(group,now=new Date()){if(group==='morning')return [['am-cleanse','Cleanse','Japanese bubble foam cleanser.'],['am-vitc','Vitamin C','On dry skin, pH-dependent. Wait 1 min.'],['am-niacinamide','Niacinamide','The Ordinary Niacinamide, a few drops.'],['am-snail','Snail mucin','Cosrx snail mucin essence.'],['am-moisturise','Moisturise','Cica moisturiser.'],['am-spf','Sunscreen','Apply SPF to intact, exposed skin.']];if(group==='evening')return evening(now);if(group==='hair')return [['hair-wash','Wash','Every 3-4 days, low porosity wavy hair.'],['hair-condition','Condition','Squeeze out water first, mid-lengths to ends.'],['hair-dry','Dry','Air-dry default, scrunch out the crunch.'],['hair-scalp','Scalp treatment','Seapuri scalp serum along your part.']];return []}
+ function evening(now=new Date()){const d=now.getDay(),steps=[...(routine.confirmed.oilcleanser?[['pm-oil-cleanse','Oil cleanse','Use your oil cleanser if needed, then rinse.']]:[]),['pm-foam-cleanse','Foam cleanse','Use your Simple foaming cleanser on damp skin.'],['pm-tone','Tone','Pat toner onto clean skin.']];if(d===3)steps.push(['pm-glycolic','Glycolic acid','Wednesday only. No retinal tonight.']);else steps.push(['pm-retinal','Retinal','Celimax retinal, even layer.']);if([2,4,6].includes(d))steps.push(['pm-azelaic','Azelaic acid','Green azelaic acid serum.']);steps.push(['pm-snail','Snail mucin','Cosrx snail mucin essence.']);if([1,5].includes(d))steps.push(['pm-sleeping-mask','Sleeping mask','Instead of moisturiser tonight.']);else steps.push(['pm-moisturise','Moisturise','Cica moisturiser, seal everything in.']);return steps}
+ function rows(group,now=new Date()){if(group==='morning')return [['am-cleanse','Cleanse','Use your Simple foaming cleanser if comfortable.'],['am-vitc','Vitamin C','On dry skin, pH-dependent. Wait 1 min.'],['am-niacinamide','Niacinamide','The Ordinary Niacinamide, a few drops.'],['am-snail','Snail mucin','Cosrx snail mucin essence.'],['am-moisturise','Moisturise','Cica moisturiser.'],['am-spf','Sunscreen','Apply SPF to intact, exposed skin.']];if(group==='evening')return evening(now);if(group==='hair')return [['hair-wash','Wash','Every 3-4 days, low porosity wavy hair.'],['hair-condition','Condition','Squeeze out water first, mid-lengths to ends.'],['hair-dry','Dry','Air-dry default, scrunch out the crunch.'],['hair-scalp','Scalp treatment','Seapuri scalp serum along your part.']];return []}
  function save(next){try{if(blocked)throw Error('Existing progress needs recovery.');if(localStorage.getItem(progressKey)!==savedRaw)throw Error('Another tab changed appearance progress. Reload before saving.');validate(next);const raw=JSON.stringify(next);if(new Blob([raw]).size>1024*1024)throw Error('Appearance progress is full. Existing progress was kept.');localStorage.setItem(progressKey,raw);routine=next;savedRaw=raw;message='Saved on this device.';return true}catch(e){message='Not saved. '+e.message;return false}}
  function routineKeys(group,short){const items=rows(group).map(x=>x[0]);if(!short)return items;
   if(group==='morning')return ['am-cleanse','am-moisturise','am-spf'];
@@ -1943,11 +1966,12 @@ const preConvenienceRender=render;render=function(){preConvenienceRender();addCo
  function setProducts(ids,value){const next=structuredClone(routine);next.history.push({kind:'products',before:{spf:routine.spf,confirmed:structuredClone(routine.confirmed)}});next.history=next.history.slice(-30);for(const id of ids)if(id!=='spf'&&Object.hasOwn(products,id))next.confirmed[id]=value;return save(next)}
  function clinicians(){return (window.RK_PRIVATE&&window.RK_PRIVATE.clinicians)||'<p class="small">Sign in (menu, Sync) to see your private notes.</p>'}
  function comfort(){return (window.RK_PRIVATE&&window.RK_PRIVATE.comfort)||''}
+ const spfStep=()=>routine.confirmed.spf?`Apply ${escape(routine.spf)} to exposed, intact skin.`:'Use your usual SPF50+ on exposed, intact skin.';
  const beforeAppearance=detailView;
  detailView=function(v){let body='';
  if(v==='beauty')body=header('Appearance','')+'<p class="micro">PICK WHAT HELPS</p>'+conceptRow('Morning','Gentle cleanse, moisturiser, SPF','appearance-morning')+conceptRow('Evening','Gentle cleanse and moisturiser','appearance-evening')+conceptRow('Hair care','Wash day, scalp, drying','appearance-hair')+conceptRow('Choose a look','11 guides with photos','appearance-looks')+conceptRow('Care & reference','','appearance-care')+'<p class="capture-note">Each routine opens with gentle steps.</p>';
- else if(v==='appearance-morning'){const lazySteps='<ol class="flow-steps"><li data-n="1"><strong>Cleanse</strong><span class="flow-detail">Rinse with lukewarm water if cleanser stings.</span></li><li data-n="2"><strong>Moisturise</strong><span class="flow-detail">Use your usual moisturiser on intact skin.</span></li><li data-n="3"><strong>Sunscreen</strong><span class="flow-detail">Use your usual SPF50+ on exposed, intact skin.</span></li></ol>',fullSteps='<ol class="flow-steps"><li data-n="1"><strong>Cleanse</strong><span class="flow-detail">Japanese bubble foam on damp skin. Rinse and pat dry.</span></li><li data-n="2"><strong>Vitamin C</strong><span class="flow-detail">On dry skin, pH-dependent. Wait about a minute before next step.</span></li><li data-n="3"><strong>Niacinamide</strong><span class="flow-detail">The Ordinary Niacinamide, a few drops on slightly damp skin.</span></li><li data-n="4"><strong>Snail mucin</strong><span class="flow-detail">Cosrx snail mucin essence, pat in gently.</span></li><li data-n="5"><strong>Moisturise</strong><span class="flow-detail">Cica moisturiser, pressed gently into skin.</span></li><li data-n="6"><strong>Sunscreen</strong><span class="flow-detail">Whichever owned SPF50+ is to hand.</span></li></ol>';body=header('Your morning','Skin first, then a look.')+'<p class="micro">MORNING ROUTINE</p><div class="routine-flow"><label class="lazy-toggle"><input type="checkbox" data-lazy-toggle="morning" '+(lazyMode?'checked':'')+'>Gentle routine</label><p class="routine-intro">'+(lazyMode?'Gentle steps.':'Layer these on in order. Each one goes on while the last is still settling.')+'</p>'+(lazyMode?lazySteps:fullSteps)+'</div>'+conceptRow('Choose a look','','appearance-looks')+'<p class="routine-note">Allow about 3 to 4 minutes for skin, then follow the steps in your chosen look.</p>'+links()}
- else if(v==='appearance-evening'){const d=new Date().getDay(),dayLabel=['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'][d],isGlycolic=d===3,isAzelaic=[2,4,6].includes(d),isMask=[1,5].includes(d);let tonight='';if(isGlycolic)tonight='Glycolic acid night. No retinal.';else if(isAzelaic&&isMask)tonight='Retinal + azelaic + sleeping mask.';else if(isAzelaic)tonight='Retinal + azelaic acid tonight.';else if(isMask)tonight='Retinal + sleeping mask tonight.';else tonight='Retinal night. Simple.';const lazySteps='<ol class="flow-steps"><li data-n="1"><strong>Cleanse</strong><span class="flow-detail">Use a gentle cleanser and pat dry. Avoid scrubbing irritated skin.</span></li><li data-n="2"><strong>Moisturise</strong><span class="flow-detail">Use your usual moisturiser on intact skin if it feels comfortable.</span></li></ol>';let n=0;const fullSteps='<ol class="flow-steps"><li data-n="'+(++n)+'"><strong>Oil cleanse</strong><span class="flow-detail">Massage oil cleanser on dry skin to break down SPF and makeup. Rinse.</span></li><li data-n="'+(++n)+'"><strong>Foam cleanse</strong><span class="flow-detail">Japanese bubble foam on damp skin. Double cleanse done.</span></li><li data-n="'+(++n)+'"><strong>Tone</strong><span class="flow-detail">Pat toner onto clean skin.</span></li>'+(isGlycolic?'<li data-n="'+(++n)+'"><strong>Glycolic acid</strong><span class="flow-detail">Wednesday only. No retinal tonight.</span></li>':'<li data-n="'+(++n)+'"><strong>Retinal</strong><span class="flow-detail">Celimax retinal, even layer.</span></li>')+(isAzelaic?'<li data-n="'+(++n)+'"><strong>Azelaic acid</strong><span class="flow-detail">Green azelaic acid serum on top.</span></li>':'')+'<li data-n="'+(++n)+'"><strong>Snail mucin</strong><span class="flow-detail">Cosrx snail mucin essence, pat in.</span></li>'+(isMask?'<li data-n="'+(++n)+'"><strong>Sleeping mask</strong><span class="flow-detail">Instead of moisturiser tonight. Mon and Fri.</span></li>':'<li data-n="'+(++n)+'"><strong>Moisturise</strong><span class="flow-detail">Cica moisturiser, seal everything in.</span></li>')+'</ol>';body=header('Your evening','A short wind-down for your skin.')+'<p class="micro">TONIGHT · '+dayLabel+'</p><div class="routine-flow"><label class="lazy-toggle"><input type="checkbox" data-lazy-toggle="evening" '+(lazyMode?'checked':'')+'>Gentle routine</label><p class="routine-intro">'+(lazyMode?'Keep tonight’s routine short.':tonight)+'</p>'+(lazyMode?lazySteps:fullSteps)+'</div><details class="detail"><summary>Weekly night schedule</summary><ul class="short-notes"><li><strong>Mon:</strong> Retinal + sleeping mask</li><li><strong>Tue:</strong> Retinal + azelaic acid</li><li><strong>Wed:</strong> Glycolic acid (no retinal)</li><li><strong>Thu:</strong> Retinal + azelaic acid</li><li><strong>Fri:</strong> Retinal + sleeping mask</li><li><strong>Sat:</strong> Retinal + azelaic acid</li><li><strong>Sun:</strong> Retinal only</li></ul><p class="capture-note">Double cleanse, tone and snail mucin every night. Moisturise unless it is a sleeping mask night.</p></details>'+comfort()+links()}
+ else if(v==='appearance-morning'){const lazySteps='<ol class="flow-steps"><li data-n="1"><strong>Cleanse</strong><span class="flow-detail">Rinse with lukewarm water if cleanser stings.</span></li><li data-n="2"><strong>Moisturise</strong><span class="flow-detail">Use your Centella Hyalu-Cica moisturiser on intact skin.</span></li><li data-n="3"><strong>Sunscreen</strong><span class="flow-detail">'+spfStep()+'</span></li></ol>',fullSteps='<ol class="flow-steps"><li data-n="1"><strong>Cleanse</strong><span class="flow-detail">Use your Simple foaming cleanser on damp skin. Rinse and pat dry.</span></li><li data-n="2"><strong>Vitamin C</strong><span class="flow-detail">On dry skin, pH-dependent. Wait about a minute before next step.</span></li><li data-n="3"><strong>Niacinamide</strong><span class="flow-detail">The Ordinary Niacinamide, a few drops on slightly damp skin.</span></li><li data-n="4"><strong>Snail mucin</strong><span class="flow-detail">Cosrx snail mucin essence, pat in gently.</span></li><li data-n="5"><strong>Moisturise</strong><span class="flow-detail">Cica moisturiser, pressed gently into skin.</span></li><li data-n="6"><strong>Sunscreen</strong><span class="flow-detail">'+spfStep()+'</span></li></ol>';body=header('Your morning','Skin first, then a look.')+'<p class="micro">MORNING ROUTINE</p><div class="routine-flow"><label class="lazy-toggle"><input type="checkbox" data-lazy-toggle="morning" '+(lazyMode?'checked':'')+'>Gentle routine</label><p class="routine-intro">'+(lazyMode?'Gentle steps.':'Layer these on in order. Each one goes on while the last is still settling.')+'</p>'+(lazyMode?lazySteps:fullSteps)+'</div>'+conceptRow('Choose a look','','appearance-looks')+'<p class="routine-note">Allow about 3 to 4 minutes for skin, then follow the steps in your chosen look.</p>'+links()}
+ else if(v==='appearance-evening'){const d=new Date().getDay(),dayLabel=['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'][d],isGlycolic=d===3,isAzelaic=[2,4,6].includes(d),isMask=[1,5].includes(d);let tonight='';if(isGlycolic)tonight='Glycolic acid night. No retinal.';else if(isAzelaic&&isMask)tonight='Retinal + azelaic + sleeping mask.';else if(isAzelaic)tonight='Retinal + azelaic acid tonight.';else if(isMask)tonight='Retinal + sleeping mask tonight.';else tonight='Retinal night. Simple.';const lazySteps='<ol class="flow-steps"><li data-n="1"><strong>Cleanse</strong><span class="flow-detail">Use your Simple foaming cleanser if it feels comfortable. Rinse and pat dry.</span></li><li data-n="2"><strong>Moisturise</strong><span class="flow-detail">Use your Centella Hyalu-Cica moisturiser on intact skin if it feels comfortable.</span></li></ol>';let n=0;const fullSteps='<ol class="flow-steps">'+(routine.confirmed.oilcleanser?'<li data-n="'+(++n)+'"><strong>Oil cleanse</strong><span class="flow-detail">Use your oil cleanser if needed to remove makeup or SPF. Rinse.</span></li>':'')+'<li data-n="'+(++n)+'"><strong>Foam cleanse</strong><span class="flow-detail">Use your Simple foaming cleanser on damp skin. Rinse and pat dry.</span></li><li data-n="'+(++n)+'"><strong>Tone</strong><span class="flow-detail">Pat toner onto clean skin.</span></li>'+(isGlycolic?'<li data-n="'+(++n)+'"><strong>Glycolic acid</strong><span class="flow-detail">Wednesday only. No retinal tonight.</span></li>':'<li data-n="'+(++n)+'"><strong>Retinal</strong><span class="flow-detail">Celimax retinal, even layer.</span></li>')+(isAzelaic?'<li data-n="'+(++n)+'"><strong>Azelaic acid</strong><span class="flow-detail">Green azelaic acid serum on top.</span></li>':'')+'<li data-n="'+(++n)+'"><strong>Snail mucin</strong><span class="flow-detail">Cosrx snail mucin essence, pat in.</span></li>'+(isMask?'<li data-n="'+(++n)+'"><strong>Sleeping mask</strong><span class="flow-detail">Instead of moisturiser tonight. Mon and Fri.</span></li>':'<li data-n="'+(++n)+'"><strong>Moisturise</strong><span class="flow-detail">Cica moisturiser, seal everything in.</span></li>')+'</ol>';body=header('Your evening','A short wind-down for your skin.')+'<p class="micro">TONIGHT · '+dayLabel+'</p><div class="routine-flow"><label class="lazy-toggle"><input type="checkbox" data-lazy-toggle="evening" '+(lazyMode?'checked':'')+'>Gentle routine</label><p class="routine-intro">'+(lazyMode?'Keep tonight’s routine short.':tonight)+'</p>'+(lazyMode?lazySteps:fullSteps)+'</div><details class="detail"><summary>Weekly night schedule</summary><ul class="short-notes"><li><strong>Mon:</strong> Retinal + sleeping mask</li><li><strong>Tue:</strong> Retinal + azelaic acid</li><li><strong>Wed:</strong> Glycolic acid (no retinal)</li><li><strong>Thu:</strong> Retinal + azelaic acid</li><li><strong>Fri:</strong> Retinal + sleeping mask</li><li><strong>Sat:</strong> Retinal + azelaic acid</li><li><strong>Sun:</strong> Retinal only</li></ul><p class="capture-note">Use the cleanser you have. If you own an oil cleanser, use it when you need help removing makeup or SPF.</p></details>'+comfort()+links()}
  else if(v==='appearance-care')body=header('Care & reference','Appointment questions and your reference notes.')+'<p class="micro">WHEN USEFUL · OUTSIDE YOUR DAILY STEPS</p>'+clinicians()+'<details class="detail"><summary>Baseline & styling notes</summary>'+open('Numbered baseline references','face-reference')+open('Your styling notes','outfit-notes')+'</details>'+links();
  else if(v==='appearance-hair')body=header('Hair care','Low porosity, wavy, colour treated.')+'<p class="micro">WASH DAY · EVERY 3 TO 4 DAYS</p><div class="routine-flow"><p class="routine-intro">Do these in order on wash day. Keep it outside your morning window.</p><ol class="flow-steps"><li data-n="1"><strong>Scalp prep (once a week)</strong><span class="flow-detail">The Ordinary Glycolic 7% on your dry scalp along the partings, about 10 minutes before washing. Scalp only, keep it off your coloured lengths.</span></li><li data-n="2"><strong>Wash</strong><span class="flow-detail">Shampoo on the scalp only, with warm water. Warmth helps low porosity hair take in moisture. The lather cleans the lengths as it rinses.</span></li><li data-n="3"><strong>Condition</strong><span class="flow-detail">Squeeze out the water first, then mid-lengths to ends. Leave 2 to 3 minutes and rinse cool to smooth frizz.</span></li><li data-n="4"><strong>Dry</strong><span class="flow-detail">Scrunch with a microfibre towel or cotton tee, no rubbing. A pea size of Bed Head smoothing cream on damp ends, then air-dry and scrunch out the crunch.</span></li><li data-n="5"><strong>Scalp serum</strong><span class="flow-detail">Seapuri scalp serum along your part once your hair is towel dry.</span></li></ol></div><details class="detail"><summary>Between washes</summary><ul class="short-notes"><li>Batiste dry shampoo at the roots on day 3 if they look flat.</li><li>Refresh waves with damp hands and scrunch. Skip brushing dry hair, it makes frizz.</li><li>OGX Argan Oil treatment on the dry ends only, a small amount, once a week.</li><li>If you ever use heat, OGX heat protect spray first and keep it on low.</li></ul></details><details class="detail"><summary>Low porosity tips</summary><ul class="short-notes"><li>Use lighter, water-based products. Heavy oils and butters sit on top.</li><li>Apply conditioner to damp (not soaking) hair for better absorption.</li><li>Clarifying shampoo once a month to remove build-up.</li><li>Air-dry is your default. Your hair is heat-sensitive.</li></ul></details>'+links();
  else return beforeAppearance(v);
@@ -2393,6 +2417,15 @@ if(window.WeddingQuestUI){
   const yesterday=lastNight();
   return trainingEntries().some(log=>log.date===yesterday&&(log.kind==='session'||log.kind==='set'));
  }
+ function everydayIdeas(){
+  return BloomRecipeDrafts.everyday.filter(recipe=>!draftSaved(recipe)).map(recipe=>({...recipe,id:'idea-'+recipe.key}));
+ }
+ function pantryMealChoices(){
+  return window.LevelUpFood.pantryMeals([...state.userRecipes,...everydayIdeas()],state.stockItems,foodPreferencesForSuggestions(),C);
+ }
+ function pantryRecipeView(recipe){
+  return recipe.key?'everyday-meal-'+recipe.key:'wedding-cook-'+recipe.id;
+ }
  function weddingNext(day,done,order){
   const tasks=assignmentsForToday(day);
   const key=order.find(item=>!done[item]);
@@ -2417,10 +2450,10 @@ if(window.WeddingQuestUI){
    :{title:'One wedding task',copy:tasks.prep,report:{key:'prep',label:'I finished this task'}};
   if(key==='meals'){
    const plan=window.LevelUpPlan?.dinnerFor(day);
-   const rows=window.LevelUpFood.pantryMeals(state.userRecipes,state.stockItems,foodPreferencesForSuggestions(),C);
+   const rows=pantryMealChoices();
    const planned=plan&&rows.find(row=>row.recipe.id===plan.id);
    const daytime=new Set(BloomRecipeDrafts.everyday.filter(item=>/breakfast|lunch/.test(item.occasion)).map(item=>item.key));
-   const dinnerRows=rows.filter(row=>!daytime.has(row.recipe.draftKey));
+   const dinnerRows=rows.filter(row=>!daytime.has(row.recipe.draftKey||row.recipe.key));
    const closest=dinnerRows[0];
    const recent=new Set(state.cookedMeals.slice(-3).map(meal=>meal.recipeId));
    const varied=closest&&dinnerRows.find(row=>row.missing.length===closest.missing.length&&
@@ -2431,18 +2464,19 @@ if(window.WeddingQuestUI){
     const swap=swaps.find(item=>item.quantityKnown);
     const first=recipe.steps[0]||'';
     return {title:recipe.title,artwork:recipePicture(recipe),label:'Start cooking',
-     view:'wedding-cook-'+recipe.id,copy:recipe.servings||'',
+     view:pantryRecipeView(recipe),copy:recipe.servings||'',
      cooking:{ingredients:recipe.ingredients.slice(0,3).join(' · '),firstStep:first.length>160?first.slice(0,157).replace(/\s+\S*$/,'')+'…':first,
       swap:swap?`${swap.amount} g ${swap.substitute} for ${swap.name}`:''}};
    }
    return {label:'Find a pantry meal',view:'pantry-meals',copy:'Open a recipe and see what you need to cook it.'};
   }
-  if(wx3Pause())return {label:'Open recovery options',view:'wedding-home',copy:'Take an easier day and keep your progress.'};
+  const home=nextHome(day);
+  if(wx3Pause())return {label:'Open recovery options',view:home.view,copy:'Take an easier day and keep your progress.'};
   if(kneeActive())return {label:'Open rehab',view:'training-knee',copy:'Follow your prescribed plan or choose easy movement.'};
-  if(activeDraft())return {label:'Resume workout',view:'workout-active',copy:'Your recorded sets are waiting.'};
+  if(activeDraft()&&!homeFirst(day))return {label:'Resume workout',view:'workout-active',copy:'Your recorded sets are waiting.'};
   return (localPlan?.lowImpact||followStrengthWithEasyMovement())
-   ? {title:'Easy movement',label:'Start easy',view:'wedding-home',copy:'A five-minute walk if comfortable.'}
-   : {label:'Train at home',view:'wedding-home',copy:'Start with one comfortable set.'};
+   ? {title:'Easy movement',label:'Start easy',view:home.view,copy:'A five-minute walk if comfortable.'}
+   : {title:homeFirst(day)?home.title:'Train at home',label:'Start workout',view:home.view,copy:'Start with one comfortable set.'};
  }
  function weddingDayPlan(day){
   if(!sleepPlanAvailable(day))return [];
@@ -2546,30 +2580,38 @@ if(window.WeddingQuestUI){
   if(v==='dinner')return beforeWeddingDetail(v)+
    `<div class="action-row">${open('Cook from your pantry','pantry-meals')}${open('Everyday meals','everyday-meals')}</div>`;
   if(v==='everyday-meals'){
-   const ideas=BloomRecipeDrafts.everyday.map(recipe=>({...recipe,id:recipe.key}));
+   const ideas=BloomRecipeDrafts.everyday.map(draft=>({
+    ...draft,id:'idea-'+draft.key,...findSavedDraft(draft),key:draft.key
+   }));
    const rows=window.LevelUpFood.pantryMeals(ideas,state.stockItems,foodPreferencesForSuggestions(),C);
-   const ranked=new Map(rows.map(({recipe},index)=>[recipe.key,index]));
    if(!rows.length)return header('Everyday meals','None of these ideas match your saved food preferences.')+open('Your recipes','dinner');
-   return header('Everyday meals','Quick options for breakfast, lunch and dinner.')+
-    ideas.filter(recipe=>ranked.has(recipe.key)).sort((a,b)=>ranked.get(a.key)-ranked.get(b.key)).map(recipe=>
+   return header('Everyday meals','Recipes ranked against your current stock.')+
+    rows.map(({recipe,missing,check})=>
      `<article class="detail everyday-meal">
       <h2>${escape(recipe.title)}</h2><p class="small">${escape(recipe.occasion)}</p>
+      <p class="small">${missing.length?`Still needed · ${escape(missing.map(item=>item.suggested||item.name).slice(0,4).join(', '))}${missing.length>4?' and more':''}`:
+       check?'Check pantry quantities':'No known stock gaps'}</p>
       ${open('View recipe','everyday-meal-'+recipe.key)}
      </article>`).join('');
   }
   if(v.startsWith('everyday-meal-')){
-   const recipe=BloomRecipeDrafts.everyday.find(item=>item.key===v.slice('everyday-meal-'.length));
-   if(!recipe)return beforeWeddingDetail('dinner');
+   const draft=BloomRecipeDrafts.everyday.find(item=>item.key===v.slice('everyday-meal-'.length));
+   if(!draft)return beforeWeddingDetail('dinner');
+   const saved=findSavedDraft(draft);
+   const recipe=saved||{...draft,id:'idea-'+draft.key};
+   const match=window.LevelUpFood.pantryMeals([recipe],state.stockItems,foodPreferencesForSuggestions(),C)[0];
+   const swap=match?.swaps.find(item=>item.quantityKnown);
    const list=items=>items.map(item=>`<li>${escape(item)}</li>`).join('');
-   return header(recipe.title,recipe.occasion+' · '+recipe.servings)+
-    `<section class="detail wedding-cook"><h2>Ingredients</h2><ul>${list(recipe.ingredients)}</ul></section>
+   return header(recipe.title,draft.occasion+' · '+recipe.servings)+
+    `<section class="detail wedding-cook"><h2>Ingredients</h2><ul>${list(recipe.ingredients)}</ul>
+    ${swap?`<p><strong>Pantry swap</strong> · Use ${swap.amount} g ${escape(swap.substitute)} instead of ${escape(swap.name)}.</p>`:''}</section>
     <section class="detail wedding-cook"><h2>Method</h2><ol>${list(recipe.steps)}</ol><p>${escape(recipe.notes)}</p>
-    ${btn(draftSaved(recipe)?'Open saved recipe':'Save and cook','v1-save-everyday',`data-key="${recipe.key}"`)}
+    ${btn(saved?'Open saved recipe':'Save and cook','v1-save-everyday',`data-key="${draft.key}"`)}
     </section>`;
   }
   if(v==='pantry-meals'){
-   const rows=window.LevelUpFood.pantryMeals(state.userRecipes,state.stockItems,foodPreferencesForSuggestions(),C);
-   return header('Cook from your pantry','Start with saved meals that use more of what you have.')+
+   const rows=pantryMealChoices();
+   return header('Cook from your pantry','Start with meals that use more of what you have.')+
     (rows.length?rows.slice(0,3).map(({recipe,missing,check,pairing,swaps})=>{
      const gaps=missing.map(item=>escape(item.suggested||item.name)).join(', ');
      return `<section class="detail wedding-meal">${recipePicture(recipe)}<h2>${escape(recipe.title)}</h2>
@@ -2579,8 +2621,8 @@ if(window.WeddingQuestUI){
        `<li>Use ${swap.amount} g ${escape(swap.substitute)} in place of ${escape(swap.name)}.
         ${swap.quantityKnown?'':'Check you have enough. '}${swap.tip}</li>`).join('')}</ul>
        <p class="small">Skip the original ingredient in shopping review if you use the swap.</p></details>`:''}
-      ${btn('Open recipe','open',`data-view="user-recipe-${escape(recipe.id)}"`)}
-      ${gaps||check?btn('Review ingredients for shopping','recipe-shopping',`data-id="${escape(recipe.id)}"`):''}</section>`;
+      ${open('Open recipe',escape(recipe.key?pantryRecipeView(recipe):'user-recipe-'+recipe.id))}
+      ${!recipe.key&&(gaps||check)?btn('Review ingredients for shopping','recipe-shopping',`data-id="${escape(recipe.id)}"`):''}</section>`;
     }).join(''):'<p class="small">Add a recipe to see suggestions that use your stock.</p>')+
     open('Everyday meals','everyday-meals')+open('All meals','dinner')+open('View stock','stock');
   }
@@ -2633,7 +2675,9 @@ if(window.WeddingQuestUI){
     </form>`+
     open('Open evening skincare','appearance-evening');
   }
-  if(v!=='wedding-home')return beforeWeddingDetail(v);
+  if(v!==HOME_ROUTINES.a.view&&v!==HOME_ROUTINES.b.view)return beforeWeddingDetail(v);
+  const home=v===HOME_ROUTINES.a.view?HOME_ROUTINES.a:HOME_ROUTINES.b;
+  const alternative=home===HOME_ROUTINES.a?HOME_ROUTINES.b:HOME_ROUTINES.a;
   const day=C.date(),quest=state.weddingQuest;
   const canRecordRecovery=quest?.joined&&day>=Q.START;
   const recovered=!!quest?.days[day]?.recovery;
@@ -2651,22 +2695,24 @@ if(window.WeddingQuestUI){
     `<details${easierDay?' open':''}><summary>Five-minute easy walk</summary><p>Choose a flat route and a pace you can talk at. Turn back halfway. Stop if symptoms increase.</p>
     ${window.LevelUpMissions?.careToday()?.has('walk')?'<p class="small">Walk recorded today.</p>':
      btn('Log walk','care-tap','data-kind="walk" aria-pressed="false"')}</details>`;
-  return header('Move at home','A short session at your pace.')+`<section class="detail"><h2>Start here</h2>${warmup}</section>`+
+  return header(home.title,home.focus)+`<section class="detail"><h2>Start here</h2>${warmup}</section>`+
    (trainingFeedback?`<p class="small" role="status">${escape(trainingFeedback)}</p>`:'')+
-   [['Dead bug',4,6,' per side'],['Incline push-up',5,8,''],['Glute bridge',6,10,'']].map(([name,start,capped,side])=>{
+   home.moves.map(([name,start,capped,side])=>{
     const guide=trainingGuide(name);
-    const sets=logs.filter(log=>log.exercise===name&&log.load==null);
+    const sets=logs.filter(log=>log.exercise===name&&(log.load==null||log.homeRoutine));
     const last=sets.filter(log=>log.date<today).sort((a,b)=>(a.date+a.createdAt).localeCompare(b.date+b.createdAt)).at(-1);
     const logged=sets.some(log=>log.date===today);
     const reps=last?Math.max(start,Math.min(capped,last.reps)):start;
     return `<details class="detail"><summary>${name} · ${logged?'Logged today':reps+' reps'+side}</summary>
      ${name==='Dead bug'?'<img class="wedding-home-art" src="assets/training/dead-bug.webp" alt="Dead bug starting position">':softExerciseArt(name)}
+     ${name==='One-arm dumbbell row'?'<p>Use a light dumbbell or a small sealed water bottle. Support your free hand on a fixed counter.</p>':''}
      <ol>${guide.steps.map(step=>'<li>'+escape(step)+'</li>').join('')}</ol>
      <p>${escape(guide.cue)}</p>
      <p class="small">${last?'Last time: '+last.reps+' reps'+side+'. ':''}
      ${reps<capped?'If it felt easy and you recovered well, add one rep next time.':'Repeat at a comfortable pace before adding another set.'}</p>
      ${trainingSetForm(name)}</details>`;
-   }).join('')+'<p class="small">Follow any clinician restrictions and stop if a movement hurts.</p>'+recovery;
+   }).join('')+'<p class="small">Follow any clinician restrictions and stop if a movement hurts.</p>'+recovery+
+   `<details class="detail"><summary>Switch home session</summary>${open(alternative.title,alternative.view)}</details>`;
  };
  app.addEventListener('toggle',e=>{
   const key=e.target.dataset?.weddingDetail;

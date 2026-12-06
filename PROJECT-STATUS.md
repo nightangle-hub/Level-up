@@ -154,3 +154,13 @@ Rollback by reverting this preview commit and issuing a fresh service-worker cac
 Reproduced the unjoined evening screen in Sydney time. Today previews the first quest with one prominent Join Wedding Ready button. Joining reveals and focuses the activity action. The old weekly status and care tools remain behind one disclosure before joining, and returning players keep the existing guided screen.
 
 The floating companion uses the existing Moss portrait if its body layer fails. If both images cannot load, the companion button shows its compact symbol. Missing accessory layers are hidden individually. Tested a fresh evening, joined and returning states, and simulated image failures in Chromium. The cause of the reported device’s image failure remains unverified.
+
+## Pantry meals and the January home transition
+
+Added twelve Everyday meals for eighteen total. The library and pantry suggestions rank options against existing grocery quantities and preferences. New ideas can be previewed before saving. Saved recipes keep their edits, and the existing shopping review and cooking log handle selected meals.
+
+Home A and B use the existing illustrated home workout flow and log sets through existing XP rules. From 1 January, Train recommends a home session and places Foundation A and B under Gym workouts. Home sessions alternate after recorded activity. Gym history, in-progress workouts and progress views remain available.
+
+Reviewed the private product inventory separately from grocery stock. Gentle care uses the existing cleanser, moisturiser and saved sunscreen. Optional oil cleansing appears only when confirmed on-device. The source sheet, its stock rows and production data were not changed.
+
+Verified stock ranking, saved edits, recipe saving, January session rotation, gym access and care copy in Chromium. Preview rollback uses a revert and a fresh service-worker cache name. Older workout records continue to validate without a home-session marker.
