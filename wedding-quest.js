@@ -75,6 +75,19 @@
     return KEYS.filter(key => done[key]).length;
   }
 
+  function reportSleep(quest, day, reported, evidence) {
+    const archived = quest.archive;
+    const index = archived ? CHAPTERS.findIndex(chapter => day >= chapter.start && day <= chapter.end) : -1;
+    if (index < 0) return editDay(quest, day, 'sleep', reported);
+    const counted = actionCount(actions(quest, day, evidence)) >= 4;
+    editDay(quest, day, 'sleep', reported);
+    const nowCounts = actionCount(actions(quest, day, evidence)) >= 4;
+    const { start, end } = CHAPTERS[index];
+    const updated = archived[index] + Number(nowCounts) - Number(counted);
+    quest.archive = archived.map((count, i) =>
+      i === index ? Math.max(0, Math.min(ordinal(end) - ordinal(start) + 1, updated)) : count);
+  }
+
   function chapters(quest, today, evidence) {
     return CHAPTERS.map((chapter, i) => {
       let count = today > END ? quest.archive?.[i] : undefined;
@@ -102,9 +115,11 @@
   }
 
   function questOrder(minute, target, previousTarget, scheduled = true) {
-    const wake = previousTarget?.wake ?? 360;
-    // Before a normal morning wake-up, keep the previous night's quiet window.
-    if (wake <= 720 && minute < wake) return ['rest'];
+    // A daytime bedtime can also have its wake-up before midnight that same day.
+    const wake = previousTarget
+      ? (previousTarget.bed < 720 || previousTarget.wake < previousTarget.bed ? previousTarget.wake : 0)
+      : 360;
+    if (minute < wake) return ['rest'];
     const gaming = target?.gaming;
     // Cutoffs before noon belong to the next calendar morning.
     if (gaming >= 720 && minute >= gaming) return ['sleep'];
@@ -146,6 +161,6 @@
     return { focus: careerAssignment(day), prep: preparation[offset % preparation.length] };
   }
 
-  return { START, END, KEYS, FOCUS, CUTOFF, TASKS, isDate, seasonal, validate, fresh, editDay, actions, actionCount, chapters, sleepTarget, questOrder, assignments, careerAssignment,
+  return { START, END, KEYS, FOCUS, CUTOFF, TASKS, isDate, seasonal, validate, fresh, editDay, actions, actionCount, reportSleep, chapters, sleepTarget, questOrder, assignments, careerAssignment,
     daysLeft: day => Math.max(0, ordinal(END) - ordinal(day) + 1) };
 });

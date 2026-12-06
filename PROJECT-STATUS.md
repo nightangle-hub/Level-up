@@ -140,3 +140,11 @@ Late starts begin with the morning routine when there is time, then favour one a
 Verified with synthetic Chromium journeys for action credit, XP, chapter clearing, return after a gap, cooking and the bedtime cutoff. Captured iPhone-sized light mode and desktop dark mode. Revert this preview commit and issue a fresh service-worker cache version to roll back. Physical iPhone, live backend and personal activity data were outside verification.
 
 The next-morning quest can now offer the existing sleep report after morning care when both targets were available the night before. Skipping keeps it out of the way for the day and does not create a record. The chapter details still provide the manual report and undo. Today suppresses the separate XP overlay while an inline quest result is visible.
+
+## Daily sleep continuity and UX audit
+
+- **Product and behavioural design**. Daily habits carries the same bedtime plan, optional morning report and quiet window past 1 January. The report uses the existing record and Day ahead gives access to settings and undo. No extra chapter goal or XP applies to post-wedding reports.
+- **UX and visual design**. A completed guided routine returns to the top of Today and puts keyboard focus on its result. The sleep actions wrap at narrow widths. Rendered Chromium checks covered 320 and 390 px phone layouts and 1440 px desktop, including keyboard navigation and 44 px controls in light and dark views.
+- **Engineering, QA and privacy**. A sleep report for the final wedding night updates only that chapter’s archived count. Reports after the wedding leave the archive intact. Tested rollover, undo, late wake times, local schedule and skip privacy, and offline upgrade. Physical iPhone and live signed-in sync remain separate checks.
+
+Rollback by reverting this preview commit and issuing a fresh service-worker cache name. Existing sleep reports and chapter records remain readable.

@@ -67,7 +67,9 @@ body:has(.wedding-result) > :is(.lu-xpbar, .lu-xpfloat, .lu-spark) { display: no
 .app .wedding-next .recipe-picture { flex: 0 0 64px; margin: 0; float: none; }
 .app .wedding-next .recipe-picture img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; }
 .app .wedding-next .subtle-button { margin-top: 14px; background: #e4ebde; color: #213526; border-color: #e4ebde; font-weight: 650; }
-.wedding-sleep-skip { min-height: 44px; margin: 6px 0 0 10px; padding: 0 4px; border: 0; background: none; color: #e2ebdf; font: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.wedding-sleep-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; margin-top: 14px; }
+.app .wedding-next .wedding-sleep-actions .subtle-button { margin: 0; }
+.wedding-sleep-skip { min-height: 44px; padding: 0; border: 0; background: none; color: #e2ebdf; font: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .wedding-footer { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 12px; }
 .wedding-footer .wedding-chapters { flex: 1 1 190px; min-width: 0; }
 .wedding-footer .wedding-chapters[open] { flex-basis: 100%; }
@@ -83,6 +85,7 @@ body:has(.wedding-result) > :is(.lu-xpbar, .lu-xpfloat, .lu-spark) { display: no
 .wedding-day-plan dt { font-weight: 650; }
 .wedding-day-plan dd { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
 .wedding-settings-link { min-height: 44px; padding: 0; border: 0; background: none; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; font: inherit; font-size: 13px; cursor: pointer; }
+.wedding-day-links { display: flex; flex-wrap: wrap; gap: 0 16px; }
 .app .wedding-quest summary:focus-visible,
 .app .wedding-guide summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 .app .wedding-quest ~ .today-offline { margin-top: 0; border-top: 1px solid var(--border); }

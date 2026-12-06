@@ -343,6 +343,53 @@ async function questResult(browser, url) {
   } finally { await context.close(); }
 }
 
+async function dailySleep(browser, url) {
+  const weddingQuest={...Q.fresh(),joined:true,archive:[4,4,4,2],days:{[Q.END]:{meals:true,recovery:true,focus:true}}};
+  const {page,context,errors}=await setup(browser,url,{timezoneId:'Australia/Sydney',viewport:{width:320,height:650}},
+    {...initial,weddingQuest},undefined,'2027-01-02T08:00:00+11:00');
+  try {
+    await page.evaluate(()=>localStorage.setItem('raikiba-wedding-schedule-v1',JSON.stringify({
+      start:'2026-12-30',bedtime:1410,duration:480
+    })));
+    await page.reload();
+    const quest=page.locator('.wedding-next');
+    const finishMorning=async()=>{
+      await quest.getByRole('button',{name:'Start routine'}).click();
+      await page.getByRole('button',{name:'Finish routine'}).click();
+      await quest.getByText('Last night’s sleep targets',{exact:true}).waitFor();
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      assert.equal(await page.evaluate(()=>scrollY),0);
+    };
+    await page.getByRole('heading',{name:'Daily habits',exact:true}).waitFor();
+    await finishMorning();
+    await quest.getByRole('button',{name:'I met both targets'}).click();
+    assert.deepEqual((await record(page)).weddingQuest.archive,[4,4,4,3]);
+    await page.getByText('Consistency achievement earned',{exact:true}).first().waitFor();
+    await page.getByText('Day ahead',{exact:true}).click();
+    await page.getByRole('button',{name:'Bedtime plan and sleep report'}).click();
+    assert.match(await page.locator('#content').innerText(),/22:30.*23:30.*07:30/s);
+    await page.getByRole('button',{name:'Undo last night’s report'}).click();
+    assert.deepEqual((await record(page)).weddingQuest.archive,[4,4,4,2]);
+    await page.getByRole('button',{name:'I met both targets last night'}).click();
+    await today(page);
+    await page.clock.setSystemTime(new Date('2027-01-03T06:30:00+11:00'));
+    await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+    await quest.getByText('Rest tonight',{exact:true}).waitFor();
+    await page.clock.setSystemTime(new Date('2027-01-03T08:00:00+11:00'));
+    await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+    await finishMorning();
+    await quest.getByRole('button',{name:'I met both targets'}).click();
+    const after=(await record(page)).weddingQuest;
+    assert.equal(after.days['2027-01-02'].sleep,true);
+    assert.deepEqual(after.archive,[4,4,4,3]);
+    assert.doesNotMatch(await page.locator('.wedding-result').innerText(),/chapter|\+\d+ XP/i);
+    const sync=await page.evaluate(()=>JSON.stringify(RaiKibaSync.snapshot()));
+    assert(!sync.includes('raikiba-wedding-schedule')&&!sync.includes('raikiba-sleep-report-skip'));
+    assert.deepEqual(errors,[]);
+    console.log('PASS daily sleep after the wedding, quiet hours, final chapter preservation, undo and device-only schedule');
+  }finally{await context.close()}
+}
+
 async function everydayMeals(browser, url) {
   const {page,context,errors}=await setup(browser,url);
   try {
@@ -474,7 +521,7 @@ async function pwa(browser, url, oldCache, useLegacy) {
     await waitFor(page, () => window.workerChanged === true);
     await page.waitForFunction(async oldCache => {
       const keys = await caches.keys();
-      return keys.includes('bloom-zen-v1-wedding-quest-20261206m') && !keys.includes(oldCache);
+      return keys.includes('bloom-zen-v1-wedding-quest-20261206n') && !keys.includes(oldCache);
     }, oldCache, { timeout: 10000 }).catch(async error => {
       throw Error(`Worker cache state: ${await page.evaluate(() => caches.keys())}`, { cause: error });
     });
@@ -501,6 +548,8 @@ async function run() {
   assert.deepEqual(Q.questOrder(1020),['meals']);
   assert.deepEqual(Q.questOrder(1080,{gaming:1080}),['sleep']);
   assert.deepEqual(Q.questOrder(1140,{gaming:30}),['evening']);
+  assert.deepEqual(Q.questOrder(720, null, {bed:300,gaming:240,wake:780}),['rest']);
+  assert.deepEqual(Q.questOrder(120, null, {bed:960,gaming:900,wake:1380}),['morning','move','focus','prep']);
   const schedule={start:Q.START,bedtime:120,duration:480};
   assert.deepEqual(Q.sleepTarget(Q.START,schedule),{bed:120,gaming:60,wake:600});
   assert.equal(Q.sleepTarget('2026-12-08',schedule).bed,120);
@@ -555,6 +604,7 @@ async function run() {
     await todayAndArchive(browser, url);
     await focusedCooking(browser, url);
     await questResult(browser, url);
+    await dailySleep(browser, url);
     await everydayMeals(browser, url);
     await privatePlan(browser, url);
     await sync(browser, url);
