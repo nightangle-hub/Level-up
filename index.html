@@ -956,7 +956,7 @@ else if(a==='v1-manual-remove'){rememberGroceryForm();const i=Number(b.dataset.i
 else if(a==='export'){const raw=storageBlocked&&recoveryExportRaw?recoveryExportRaw:JSON.stringify((()=>{const r=LevelUpPrizeBackup.encode(state,localStorage);try{r.levelUpMissionsBackup={version:1,raw:localStorage.getItem('levelup-missions-v1')}}catch(e){}return r})(),null,2);const url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='levelup-backup.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return}
 else if(a==='recipe-shopping'){const r=state.userRecipes.find(x=>x.id===rid);if(!r)return;const ids=new Set([rid]);let changed=true;while(changed){changed=false;for(const l of state.shoppingLinks){if(state.shoppingChecked[l.index]||l.manualEdited)continue;if(l.contributions.some(c=>ids.has(c.recipeId)))for(const c of l.contributions)if(!ids.has(c.recipeId)){ids.add(c.recipeId);changed=true}}}selectedRecipes=ids;shoppingDraft=C.plan(state.userRecipes.filter(r=>ids.has(r.id)),state.stockItems);view='shopping-review'}
 else if(a==='shopping-edit'){const i=+b.dataset.i,text=prompt('Edit this shopping line. It will be protected from recipe refreshes.',state.shoppingItems[i]);if(text?.trim())commit(s=>{s.shoppingItems[i]=text.trim().slice(0,1000);const l=s.shoppingLinks.find(l=>l.index===i);if(l)l.manualEdited=true})}
-else if(a==='recipe-cooked'){if(view!=='user-recipe-'+rid)return;const r=state.userRecipes.find(x=>x.id===rid);if(!r)return;const note=String(document.getElementById('cookedFeedback')?.value||'');const needs=C.plan([r],state.stockItems).filter(g=>g.essential);const PANTRY=/^(oil|olive oil|vegetable oil|salt|sea salt|pepper|black pepper|water|sugar|soy sauce)$/i;const missing=needs.filter(g=>!PANTRY.test(g.name)&&!state.stockItems.some(s=>C.norm(s.name)===C.norm(g.name)&&s.amount!==0));const fromStock=needs.length>0&&!missing.length;const meal={id:C.id(),recipeId:r.id,recipeVersionId:r.versionId||'legacy',recipeTitle:r.title,date:C.date(),note:note.slice(0,400),portions:r.servings||'',source:'user-confirmed',fromStock};if(commit(s=>s.cookedMeals.push(meal))){prepareCooking(r,meal);view='cook-review'}else{personalSaveStatus(content,'Meal not saved. Your feedback is still here.');return}}
+else if(a==='recipe-cooked'){if(view!=='user-recipe-'+rid&&view!=='wedding-cook-'+rid)return;const r=state.userRecipes.find(x=>x.id===rid);if(!r)return;const note=String(document.getElementById('cookedFeedback')?.value||'');const needs=C.plan([r],state.stockItems).filter(g=>g.essential);const PANTRY=/^(oil|olive oil|vegetable oil|salt|sea salt|pepper|black pepper|water|sugar|soy sauce)$/i;const missing=needs.filter(g=>!PANTRY.test(g.name)&&!state.stockItems.some(s=>C.norm(s.name)===C.norm(g.name)&&s.amount!==0));const fromStock=needs.length>0&&!missing.length;const meal={id:C.id(),recipeId:r.id,recipeVersionId:r.versionId||'legacy',recipeTitle:r.title,date:C.date(),note:note.slice(0,400),portions:r.servings||'',source:'user-confirmed',fromStock};if(commit(s=>s.cookedMeals.push(meal))){prepareCooking(r,meal);view='cook-review'}else{personalSaveStatus(content,'Meal not saved. Your feedback is still here.');return}}
 else if(a==='cook-skip'){cookDraft=null;view='cooked'}
 else if(a==='weekly-open'){view='weekly'}
 else if(a==='weekly-dismiss'||a==='weekly-complete'){commit(s=>{const key=C.week();s.weeklyReview[key]={...(s.weeklyReview[key]||{}),[a==='weekly-dismiss'?'dismissed':'completed']:true}});if(a==='weekly-complete')view=''}
@@ -2186,42 +2186,39 @@ if(window.WeddingQuestUI){
   'Let moisturiser and sunscreen settle before applying base. Use a thin layer on intact skin and tap it in with a clean sponge.',
   'Keep coverage light around dry texture. Powder only where you get shiny and leave any open or irritated spot bare.'
  ];
- const morningCareSteps=[
-  'Rinse gently. If your usual cleanser stings, use lukewarm water and pat dry.',
-  'Press your usual moisturiser onto intact skin, then apply your usual SPF to exposed, intact skin.'
- ];
- const eveningCareSteps=[
-  'Remove makeup gently from intact skin, then rinse and pat dry.',
-  'Apply your usual moisturiser to intact skin. Leave retinal, acids and makeup off healing spots.'
- ];
- function weddingMeal({recipe,missing,check,swaps,pairing},planned){
-  const knownSwap=swaps.find(swap=>swap.quantityKnown);
-  const selectedIngredients=recipe.ingredients.filter(line=>!/^optional\s*:/i.test(line));
-  const pantryNote=knownSwap?`Use ${knownSwap.amount} g ${knownSwap.substitute} for ${knownSwap.name}. ${knownSwap.tip}`:'';
-  const gaps=missing.filter(item=>item.name!==knownSwap?.name).map(item=>item.suggested||item.name).join(', ');
-  return {label:'Open full recipe',view:'user-recipe-'+recipe.id,title:recipe.title,artwork:recipePicture(recipe),
-   copy:planned?'Your planned dinner':'',
-   ingredients:selectedIngredients.slice(0,3),firstStep:recipe.steps[0],
-   steps:[pairing.length?'Round out this plate with '+pairing.join(' and ')+'.':'Serve yourself a satisfying portion with protein, a carbohydrate and vegetables.',
-    'Have a piece of fruit today and a snack if you’re hungry.'],
-   pantryNote,shortage:gaps?'Check before cooking · '+gaps:check?'Check pantry quantities before cooking.':''};
+ function weddingCook(recipe){
+  const avoided=state.confirmedPreferences.filter(item=>item.kind==='avoid').map(item=>C.norm(item.value)).filter(Boolean);
+  const stock=state.stockItems.filter(item=>!avoided.some(value=>C.norm(item.name).includes(value)));
+  const {missing,check,swaps,pairing}=window.LevelUpFood.pantryMeals([recipe],stock,[],C)[0];
+  const swap=swaps.find(item=>item.quantityKnown);
+  const gaps=missing.filter(item=>item.name!==swap?.name).map(item=>item.suggested||item.name);
+  const list=items=>items.map(item=>`<li>${escape(item)}</li>`).join('');
+  return header(recipe.title,recipe.servings||'')+
+   `<section class="detail wedding-cook">
+    <h2>Ingredients</h2><ul>${list(recipe.ingredients)}</ul>
+    ${swap?`<p><strong>Pantry swap</strong> · Replace ${escape(swap.name)} with ${swap.amount} g ${escape(swap.substitute)}. ${escape(swap.tip)}</p>`:''}
+    ${gaps.length||check?`<details><summary>${gaps.length?escape('Still needed · '+gaps.join(', ')):'Check pantry quantities'}</summary>
+     ${btn('Review shopping','recipe-shopping',`data-id="${escape(recipe.id)}"`)}</details>`:''}
+   </section>
+   <section class="detail wedding-cook"><h2>Cook</h2><ol>${list(recipe.steps)}</ol>
+    ${pairing.length?`<p class="small">Round out the meal with ${escape(pairing.join(' and '))}.</p>`:''}
+    <p class="small">Have a piece of fruit today and a snack if you’re hungry.</p>
+    ${btn('Log meal as cooked','recipe-cooked',`data-id="${escape(recipe.id)}"`)}</section>`;
  }
  function weddingNext(day,done){
   const period=weddingPeriod(),tasks=Q.assignments(day);
   if(period<2&&lighterDay===day&&!done.move)return {title:'Take a recovery day',recovery:true,
-   steps:['Rest if you’re worn out. If easy movement feels good, take a short comfortable walk and keep it gentle.']};
+   copy:'Rest, or take a short, comfortable walk.'};
 
-  if(period===0&&!done.morning)return {label:'Open morning skincare',view:'appearance-morning',title:'Prep your skin',
-   steps:tasks?[...morningCareSteps,'Before gaming, finish this routine and do any eye lubrication due under your prescribed plan. Set a 20-minute reminder for screen breaks.']:morningCareSteps,extra:{label:'Applying makeup?',steps:lightBaseSteps}};
-  if(period>=2&&!done.evening)return {label:'Open evening skincare',view:'appearance-evening',title:'Take off the day',steps:[...eveningCareSteps,'Leave any spots alone. Skip squeezing, picking or trying to extract them.']};
+  if(period===0&&!done.morning)return {label:'Open morning skincare',view:'appearance-morning',title:'Morning skincare',copy:'Cleanse, moisturise and apply SPF.'};
+  if(period>=2&&!done.evening)return {label:'Open evening skincare',view:'appearance-evening',title:'Evening skincare',copy:'Gentle cleanse and moisturiser.'};
   if(period===3&&!done.sleep){
    const target=Q.sleepTarget(day,sleepPlan);
-   return {label:tasks?'Open bedtime plan':'Adjust wind-down times',view:'wedding-wind-down',title:'Wind down tonight',
-    copy:tasks&&!target?'Choose your usual bedtime once to get tonight’s target and one-hour gaming cutoff.':windDownSchedule(day),
-    steps:['Put your device on charge at the cutoff, then switch to something quiet.']};
+   return {label:'Open bedtime plan',view:'wedding-wind-down',title:'Wind down tonight',
+    copy:tasks&&!target?'Set tonight’s bedtime and gaming cutoff.':windDownSchedule(day)};
   }
   if(tasks&&(period===0||period===1&&new Date().getHours()>=16)){
-   if(!done.focus)return {label:'Start a 30-minute block',view:'wedding-focus',title:'Career focus',copy:tasks.focus};
+   if(!done.focus)return {label:'Start a 30-minute block',view:'wedding-focus',title:'Career focus',copy:'30 minutes'};
    if(!done.prep)return {title:'One wedding task',copy:tasks.prep,report:{key:'prep',label:'I finished this task'}};
   }
   if(activeDraft()&&!wx3Pause()&&!done.move)return {label:'Resume workout',view:'workout-active',copy:'Your recorded sets are waiting.'};
@@ -2230,13 +2227,14 @@ if(window.WeddingQuestUI){
    const rows=window.LevelUpFood.pantryMeals(state.userRecipes,state.stockItems,state.confirmedPreferences,C);
    const planned=plan&&rows.find(row=>row.recipe.id===plan.id);
    const featured=planned||rows[0];
-   if(featured)return weddingMeal(featured,!!planned);
+   if(featured)return {title:featured.recipe.title,artwork:recipePicture(featured.recipe),label:'Start cooking',
+    view:'wedding-cook-'+featured.recipe.id,copy:featured.recipe.servings||''};
    return {label:'Find a pantry meal',view:'pantry-meals',copy:'Open a recipe and see what you need to cook it.'};
   }
   if(!done.move&&wx3Pause())return {label:'Open recovery options',view:'wedding-home',copy:'Take an easier day and keep your progress.'};
-  if(!done.move&&kneeActive())return {label:'Open rehab',view:'training-knee',copy:'Complete the exercises in your prescribed plan, or choose comfortable low-impact movement. Stop if it aggravates symptoms.'};
+  if(!done.move&&kneeActive())return {label:'Open rehab',view:'training-knee',copy:'Follow your prescribed plan or choose easy movement.'};
   if(!done.move)return {label:'Train at home',view:'wedding-home',copy:'Try a short bodyweight session or scale back to one movement.'};
-  if(tasks&&!done.focus)return {label:'Start a 30-minute block',view:'wedding-focus',title:'Career focus',copy:tasks.focus};
+  if(tasks&&!done.focus)return {label:'Start a 30-minute block',view:'wedding-focus',title:'Career focus',copy:'30 minutes'};
   if(tasks&&!done.prep)return {title:'One wedding task',copy:tasks.prep,report:{key:'prep',label:'I finished this task'}};
   return null;
  }
@@ -2263,12 +2261,26 @@ if(window.WeddingQuestUI){
   }
   const done=Q.actions(quest||Q.fresh(),day,records);
   const guided=quest?.joined&&(Q.seasonal(day)||day>Q.END&&quest.habits);
+  const next=weddingNext(day,done);
   const todayContent=guided?html.replace(/<p class="today-sub today-sub-standalone">Kind to self<\/p>(<section class="today-care">[\s\S]*?<\/section>)/,
    (_,care)=>`<details class="today-offline" data-wedding-detail="care"${details.has('care')?' open':''}><summary>Optional care tools</summary>${care}</details>`):html;
-  return U.render({quest,day,records,details,next:weddingNext(day,done),lighter:lighterDay===day,canGoLighter:guided&&!done.move&&weddingPeriod()<2})+todayContent;
+  return U.render({quest,day,records,details,next,level:C.trainingXP(state).level,lighter:lighterDay===day,canGoLighter:guided&&!done.move&&weddingPeriod()<2})+todayContent;
  };
  const beforeWeddingDetail=detailView;
  detailView=function(v){
+  if(v.startsWith('wedding-cook-')){
+   const recipe=state.userRecipes.find(item=>item.id===v.slice('wedding-cook-'.length));
+   return recipe?weddingCook(recipe):beforeWeddingDetail('dinner');
+  }
+  if(v==='appearance-morning'&&Q.seasonal(C.date())){
+   const note='<p class="capture-note">Before gaming, finish this routine and follow any prescribed eye care that is due. Take a screen break every 20 minutes.</p>';
+   const makeup=`<details class="detail"><summary>Applying makeup?</summary>${lightBaseSteps.map(step=>'<p>'+escape(step)+'</p>').join('')}</details>`;
+   return beforeWeddingDetail(v).replace('<div class="routine-flow">',note+'<div class="routine-flow">')+makeup;
+  }
+  if(v==='appearance-evening'&&Q.seasonal(C.date())){
+   const note='<p class="capture-note">Let any irritated areas settle. Skip squeezing, picking or trying to extract spots.</p>';
+   return beforeWeddingDetail(v).replace('<div class="routine-flow">',note+'<div class="routine-flow">');
+  }
   if(v==='stock'||v==='dinner')return beforeWeddingDetail(v)+open('Cook from your pantry','pantry-meals');
   if(v==='pantry-meals'){
    const rows=window.LevelUpFood.pantryMeals(state.userRecipes,state.stockItems,state.confirmedPreferences,C);

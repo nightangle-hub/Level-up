@@ -53,15 +53,15 @@ async function todayAndArchive(browser, url) {
     assert.equal(await page.locator('[data-wedding-detail="check-ins"],[data-wedding-choice]').count(), 0);
     assert.equal(await page.locator('.wedding-next button[data-view]').count(), 1);
     const before = await stats(page);
-    await page.getByRole('button', {name:'Show a lighter quest'}).click();
-    assert.match(await page.locator('.wedding-next').innerText(), /short comfortable walk/);
+    await page.getByRole('button', {name:'Lighter quest'}).click();
+    assert.match(await page.locator('.wedding-next').innerText(), /short, comfortable walk/);
     await click(page, 'recovery');
     assert.equal((await record(page)).weddingQuest.days[Q.START].recovery,true);
     await home(page);
     await click(page, 'recovery');
     assert.equal((await record(page)).weddingQuest.days[Q.START],undefined);
     await today(page);
-    await page.getByRole('button', {name:'Show my usual quest'}).click();
+    await page.getByRole('button', {name:'Usual quest'}).click();
     await home(page);
     await click(page, 'recovery');
     await click(page, 'recovery');
@@ -182,7 +182,7 @@ async function todayAndArchive(browser, url) {
     assert.equal(await page.locator('.flow-steps li').count(), 2);
     await page.getByRole('button', {name:'Finish routine'}).click();
     await today(page);
-    assert.match(await page.locator('.wedding-next').innerText(), /one-hour gaming cutoff/);
+    assert.match(await page.locator('.wedding-next').innerText(), /bedtime and gaming cutoff/);
     await page.locator('.wedding-next [data-view="wedding-wind-down"]').click();
     await page.getByLabel('Usual bedtime').fill('02:00');
     await page.getByLabel('Time for sleep').selectOption('480');
@@ -209,6 +209,34 @@ async function todayAndArchive(browser, url) {
 
     assert.deepEqual(errors, []);
     console.log('PASS join, no checklist, undo, recovery, reload, navigation, XP and rollover');
+  } finally { await context.close(); }
+}
+
+async function focusedCooking(browser, url) {
+  const recipe = {
+    id: 'preview-tofu', title: 'Garlic tofu bowl', servings: '2 servings',
+    ingredients: ['200 g firm tofu', '100 g broccoli', '150 g cooked rice'],
+    steps: ['Cook the rice. Pan-fry the tofu until golden.'],
+    notes: '', createdAt: '2026-12-05T00:00:00Z', artworkId: 'garlic-tofu-bowl'
+  };
+  const { page, context, errors } = await setup(browser, url, {}, {
+    ...initial,
+    stockItems: [{id:'preview-veg', name:'cauliflower', amount:150, unit:'g', precision:'exact'}],
+    userRecipes: [recipe],
+    weddingQuest: {...Q.fresh(), joined:true}
+  });
+  try {
+    const quest = page.locator('.wedding-next');
+    assert.doesNotMatch(await quest.innerText(), /200 g firm tofu|Pan-fry/);
+    await quest.getByRole('button', {name:'Start cooking'}).click();
+    assert.match(await page.locator('#content').innerText(), /200 g firm tofu.*100 g cauliflower.*Pan-fry/s);
+    await page.getByRole('button', {name:'Log meal as cooked'}).click();
+    const meals = (await record(page)).cookedMeals.filter(meal => meal.recipeId === recipe.id);
+    assert.equal(meals.length, 1);
+    await today(page);
+    await quest.locator('[data-view="wedding-home"]').waitFor();
+    assert.deepEqual(errors, []);
+    console.log('PASS compact Today, focused cooking, canonical meal log and next quest');
   } finally { await context.close(); }
 }
 
@@ -286,7 +314,7 @@ async function pwa(browser, url, oldCache, useLegacy) {
     await waitFor(page, () => window.workerChanged === true);
     await page.waitForFunction(async oldCache => {
       const keys = await caches.keys();
-      return keys.includes('bloom-zen-v1-wedding-quest-20261206c') && !keys.includes(oldCache);
+      return keys.includes('bloom-zen-v1-wedding-quest-20261206d') && !keys.includes(oldCache);
     }, oldCache, { timeout: 10000 }).catch(async error => {
       throw Error(`Worker cache state: ${await page.evaluate(() => caches.keys())}`, { cause: error });
     });
@@ -360,6 +388,7 @@ async function run() {
     browser = await chromium.launch({ executablePath: process.env.RAIKIBA_CHROMIUM });
     const url = `http://localhost:${server.address().port}/`;
     await todayAndArchive(browser, url);
+    await focusedCooking(browser, url);
     await sync(browser, url);
     await pwa(browser, url, oldCache, enabled => { legacy = enabled; });
   } finally {

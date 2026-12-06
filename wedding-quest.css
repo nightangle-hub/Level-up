@@ -1,4 +1,3 @@
-.wedding-quest { margin: 14px 0; padding: 16px; }
 .wedding-quest h2 { margin: 0; font: 500 23px/1.2 var(--serif, Georgia, serif); }
 .wedding-quest p { margin: 5px 0 9px; }
 .wedding-quest ul, .wedding-quest ol { padding: 0; margin: 0; list-style: none; }
@@ -7,8 +6,6 @@
 .wedding-quest .small { line-height: 1.4; }
 .wedding-quest .wedding-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .wedding-quest .subtle-button { min-height: 44px; }
-.wedding-quest .wedding-done { color: var(--xp, var(--accent)); font-size: 12px; }
-.wedding-quest .wedding-progress { display: grid; gap: 6px; font-size: 13px; margin: 12px 0; }
 .wedding-quest progress { width: 100%; height: 8px; accent-color: var(--xp, var(--accent)); }
 .wedding-quest details { margin-top: 8px; }
 .wedding-quest summary { cursor: pointer; padding: 10px 0; }
@@ -23,8 +20,6 @@
 .wedding-meal .recipe-picture img { width: 72px; height: 72px; object-fit: cover; border-radius: 10px; }
 .wedding-meal h2 { margin-top: 0; }
 .wedding-meal .subtle-button { min-height: 44px; }
-.wedding-next { padding: 8px 0 4px; }
-.wedding-next .subtle-button { font-weight: 650; }
 .wedding-wind-down { display: grid; gap: 12px; }
 .wedding-wind-down label { display: grid; gap: 4px; }
 .wedding-wind-down output { display: block; font-weight: 650; }
@@ -42,12 +37,32 @@
 .wedding-wind-down summary { cursor: pointer; padding: 8px 0; }
 .wedding-wind-down details label + label { margin-top: 6px; }
 .wedding-wind-down input, .wedding-wind-down select { margin-bottom: 0; }
-.wedding-next h3 { margin: 0 0 5px; font-size: 16px; }
-.wedding-chapter-progress { padding: 12px; margin: 10px 0; border: 1px solid var(--border); border-radius: 12px; }
-.wedding-chapter-progress > div { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
-.wedding-chapter-progress p { margin-bottom: 0; }
-.wedding-next h4 { margin: 8px 0 4px; font-size: 19px; }
-.wedding-next .recipe-picture { float: right; margin: 0 0 8px 12px; }
-.wedding-next .recipe-picture img { width: 60px; height: 60px; object-fit: cover; border-radius: 10px; }
-.wedding-next .wedding-ingredients { font-size: 14px; }
 .wedding-lighter { display: block; min-height: 44px; padding: 6px 0; background: none; border: 0; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.app .wedding-quest { padding: 0; margin: 18px 0; }
+.wedding-heading { display: flex; align-items: start; justify-content: space-between; gap: 10px; margin: 0 0 12px; }
+.wedding-level { border: 1px solid var(--border); border-radius: 20px; padding: 5px 10px; font-size: 13px; white-space: nowrap; }
+.app .wedding-next {
+  padding: 18px;
+  color: #f5f3ec;
+  background: linear-gradient(150deg,#314c39,#23362b);
+  border: 1px solid #526d57;
+  border-radius: 18px;
+}
+.app.dark .wedding-next { background: linear-gradient(150deg,#354e3b,#263a2d); }
+.wedding-brief { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.wedding-brief > div { min-width: 0; }
+.app .wedding-next h3 { margin: 2px 0 0; font: 500 24px/1.15 var(--serif,Georgia,serif); color: inherit; overflow-wrap: anywhere; }
+.app .wedding-quest-label { margin: 0 0 5px; font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: #d1e1ce; }
+.app .wedding-quest-copy { margin: 7px 0 0; font-size: 14px; line-height: 1.45; color: #e2ebdf; }
+.app .wedding-next .recipe-picture { flex: 0 0 64px; margin: 0; float: none; }
+.app .wedding-next .recipe-picture img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; }
+.app .wedding-next .subtle-button { margin-top: 14px; background: #e4ebde; color: #213526; border-color: #e4ebde; font-weight: 650; }
+.wedding-footer { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 12px; }
+.wedding-footer .wedding-chapters { flex: 1 1 190px; min-width: 0; }
+.wedding-footer .wedding-chapters[open] { flex-basis: 100%; }
+.wedding-footer .wedding-lighter { padding: 6px 0; margin-top: 8px; }
+.wedding-chapters > summary { display: flex; align-items: center; gap: 8px; }
+.wedding-chapters > summary .wedding-chapter-progress { display: grid; flex: 1; gap: 5px; padding: 0; margin: 0; border: 0; }
+.wedding-chapter-progress > span { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 13px; }
+.wedding-cook ul, .wedding-cook ol { padding-inline-start: 22px; }
+.wedding-cook li + li { margin-top: 7px; }

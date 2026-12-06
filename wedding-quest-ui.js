@@ -74,28 +74,27 @@
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
 
-  function render({ quest, day, records, details, next, lighter, canGoLighter }) {
+  function render({ quest, day, records, details, next, lighter, canGoLighter, level }) {
     const active = Q.seasonal(day);
     const ended = day > Q.END;
     const available = !ended || quest;
     if (!available) return '';
     const progress = quest || Q.fresh();
-    const header = (title, line) => `<h2 id="wedding-heading">${title}</h2><p class="small">${line}</p>`;
+    const header = (title, line) => `<header class="wedding-heading">
+      <div><h2 id="wedding-heading">${title}</h2><p class="small">${line}</p></div>
+      ${active && progress.joined ? `<span class="wedding-level">Level ${level}</span>` : ''}
+      </header>`;
     const section = inner => `<section class="lut-card wedding-quest" aria-labelledby="wedding-heading" data-day="${day}">${inner}</section>`;
-    const steps = items => items.map(text => `<p class="small">${escape(text)}</p>`).join('');
-    const recommendation = next ? `<div class="wedding-next">${active ? '<h3>Today’s quest</h3>' : ''}
-      ${next.artwork || ''}${next.title ? `<h4>${escape(next.title)}</h4>` : ''}
-      ${next.copy ? `<p class="small">${escape(next.copy)}</p>` : ''}
-      ${next.ingredients?.length ? `<p class="wedding-ingredients">${next.ingredients.map(escape).join(' · ')}</p>` : ''}
-      ${next.shortage ? `<p class="small">${escape(next.shortage)}</p>` : ''}
-      ${next.pantryNote ? `<p class="small">${escape(next.pantryNote)}</p>` : ''}
-      ${next.firstStep ? `<p class="small"><strong>Start here</strong> · ${escape(next.firstStep)}</p>` : ''}
-      ${next.steps ? steps(next.steps) : ''}
+    const recommendation = next ? `<section class="wedding-next" aria-label="Today’s quest">
+      <div class="wedding-brief">
+        <div><p class="wedding-quest-label">Today’s quest</p><h3>${escape(next.title || next.label)}</h3>
+        ${next.copy ? `<p class="wedding-quest-copy">${escape(next.copy)}</p>` : ''}</div>
+        ${next.artwork || ''}
+      </div>
       ${next.recovery ? control('recovery', 'Choose recovery', 'data-value="true"') :
         next.report ? control(escape(next.report.key), escape(next.report.label), 'data-value="true"') : link(escape(next.view), escape(next.label))}
-      ${next.extra ? `<details><summary>${escape(next.extra.label)}</summary>${steps(next.extra.steps)}</details>` : ''}
-      ${canGoLighter ? `<button type="button" class="wedding-lighter" data-wedding-lighter aria-pressed="${lighter}">${lighter?'Show my usual quest':'Show a lighter quest'}</button>` : ''}
-      </div>` : '<p class="small">You’re all set for now. Take the rest of the day at your own pace.</p>';
+      </section>` : '<p class="small">You’re all set for now.</p>';
+    const lighterControl = canGoLighter ? `<button type="button" class="wedding-lighter" data-wedding-lighter aria-pressed="${lighter}">${lighter?'Usual quest':'Lighter quest'}</button>` : '';
     if (!ended && (!active || !progress.joined)) {
       return section(header('Wedding Ready', active
         ? `${Q.daysLeft(day)} days left · Four chapters to the wedding`
@@ -105,15 +104,12 @@
     const summaries = Q.chapters(progress, day, records);
     const earned = summaries.every(c => c.count >= c.target);
     const chapter = summaries.find(c => day >= c.start && day <= c.end);
-    const chapterCount = summaries.filter(c => c.count >= c.target).length;
-    const chapterProgress = chapter ? `<div class="wedding-chapter-progress">
-      <div><strong>${chapter.name}</strong><span>${chapter.count}/${chapter.target} days</span></div>
+    const chapterSummary = chapter ? `<span class="wedding-chapter-progress">
+      <span><strong>${chapter.name}</strong><span>${chapter.count} of ${chapter.target} days</span></span>
       <progress max="${chapter.target}" value="${Math.min(chapter.count, chapter.target)}" aria-label="${chapter.name} chapter progress"></progress>
-      <p class="small">${earned ? 'Wedding Ready achievement earned.' :
-        chapterCount + '/4 chapters cleared · Clear all four to earn the Wedding Ready achievement.'}</p>
-    </div>` : '';
+    </span>` : 'Wedding Ready archive';
     const archive = `<details class="wedding-chapters" data-wedding-detail="chapters"${details.has('chapters') ? ' open' : ''}>
-      <summary>${ended ? 'Wedding Ready archive' : 'Chapters and achievement'}</summary>
+      <summary>${chapterSummary}</summary>
       <div class="wedding-achievement"><img src="assets/companion/happy.webp" alt="" width="52" height="52">
       <p><strong>${earned ? 'Consistency achievement earned' : 'Consistency achievement'}</strong><br>
       <span class="small">A day counts when four actions are recorded. This includes morning care, a cooked meal, movement or recovery, and evening care. Earlier progress is kept.</span></p></div>
@@ -125,7 +121,7 @@
     return section(header(active ? 'Wedding Ready' : 'Daily habits', active
       ? `Chapter ${summaries.indexOf(chapter) + 1} of ${summaries.length} · ${Q.daysLeft(day)} day${Q.daysLeft(day) === 1 ? '' : 's'} left`
       : 'Keep the routines that help you.') +
-      ((active || progress.habits) ? recommendation : '') + chapterProgress + archive);
+      ((active || progress.habits) ? recommendation : '') + `<div class="wedding-footer">${archive}${lighterControl}</div>`);
 
   }
 

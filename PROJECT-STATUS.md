@@ -96,3 +96,9 @@ Today now shows the chosen recipe’s quantities and first cooking step, a suppo
 Wedding Ready now assigns a dated career exercise and a concrete event task. The focus timer runs for 30 minutes with a screen-break cue at 20. The bedtime plan uses a device-local starting time and a seven-to-nine-hour sleep window. An after-midnight bedtime moves 30 minutes earlier every three days, stops at midnight, and shows a gaming cutoff one hour before bed. The previous night has a separate self-report. Today gives meal quantities and fruit guidance, connects morning and evening care to the existing routine, and keeps prescribed care and low-impact recovery in their existing flows. Recommendations and reminders provide guidance. They cannot verify activities outside the app.
 
 Targeted Chromium checks exercised rotating tasks, timer completion, three-day bedtime changes, prior-night recording, privacy, sync, archive, and offline upgrade. Existing chapter thresholds and XP are preserved. The bedtime setup stays outside sync and exports.
+
+## Compact quest screen
+
+Today now leads with one quest card. Level and chapter progress are visible at a glance. The chapter row opens the archive and supporting controls. Start cooking opens a focused view with full recipe quantities, method, pantry swap and shopping review. Logging uses the existing cooking record and advances Today. Skin and makeup details sit inside the routine.
+
+Verified the cooking journey and layout in light and dark at 320 and 390 px. The seasonal regression suite covers the existing chapter, timer, recovery, backup, mock sync and offline paths.
