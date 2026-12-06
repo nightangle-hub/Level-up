@@ -7,6 +7,7 @@
   'use strict';
   const START = '2026-12-06';
   const END = '2027-01-01';
+  const CHAPTER_XP = 25;
   const CHAPTERS = [
     { name: 'Foundation', start: START, end: '2026-12-12', label: '6–12 Dec', target: 4 },
     { name: 'Momentum', start: '2026-12-13', end: '2026-12-19', label: '13–19 Dec', target: 4 },
@@ -104,6 +105,15 @@
     });
   }
 
+  function validChapterAwards(awards) {
+    return Array.isArray(awards) && new Set(awards).size === awards.length &&
+      Array.from(awards).every(start => CHAPTERS.some(chapter => chapter.start === start));
+  }
+
+  function chapterXP(awards) {
+    return Array.isArray(awards) ? CHAPTERS.filter(chapter => awards.includes(chapter.start)).length * CHAPTER_XP : 0;
+  }
+
   function sleepTarget(day, plan) {
     if (!plan || !isDate(day) || !isDate(plan.start) || day < plan.start ||
         !Number.isInteger(plan.bedtime) || plan.bedtime < 0 || plan.bedtime >= 1440 ||
@@ -161,6 +171,6 @@
     return { focus: careerAssignment(day), prep: preparation[offset % preparation.length] };
   }
 
-  return { START, END, KEYS, FOCUS, CUTOFF, TASKS, isDate, seasonal, validate, fresh, editDay, actions, actionCount, reportSleep, chapters, sleepTarget, questOrder, assignments, careerAssignment,
+  return { START, END, CHAPTER_XP, KEYS, FOCUS, CUTOFF, TASKS, isDate, seasonal, validate, fresh, editDay, actions, actionCount, reportSleep, chapters, validChapterAwards, chapterXP, sleepTarget, questOrder, assignments, careerAssignment,
     daysLeft: day => Math.max(0, ordinal(END) - ordinal(day) + 1) };
 });

@@ -379,15 +379,28 @@ async function questResult(browser, url) {
   for (const key of ['meals','recovery','focus']) Q.editDay(quest,'2026-12-09',key,true);
   const {page,context,errors} = await setup(browser,url,{}, {...initial,weddingQuest:quest}, undefined,'2026-12-09T08:00:00Z');
   try {
+    const before=await stats(page);
     await page.locator('.wedding-next [data-view="appearance-morning"]').click();
     await page.getByRole('button',{name:'Finish routine'}).click();
     const result=page.locator('.wedding-result');
     await result.getByText('Foundation cleared',{exact:true}).waitFor();
     assert.equal(await result.locator('img').count(),1);
-    assert.doesNotMatch(await result.innerText(), /\+\d+ XP/);
+    assert.match(await result.innerText(), /\+25 XP/);
+    assert.equal((await stats(page)).total,before.total+25);
+    assert.deepEqual((await record(page)).weddingChapterAwards,[Q.START]);
     assert.match(await page.locator('.wedding-today-count').innerText(),/Today secured/);
+    await page.locator('nav.bottom [data-tab="appearance"]').click();
+    await page.locator('#content [data-view="appearance-morning"]').click();
+    await page.getByRole('button',{name:'Undo last change'}).click();
+    await today(page);
+    assert.match(await page.locator('.wedding-chapters > summary').innerText(),/3 of 4 days/);
+    assert.equal((await stats(page)).chapterXP,25);
+    await page.locator('.wedding-next [data-view="appearance-morning"]').click();
+    await page.getByRole('button',{name:'Finish routine'}).click();
+    assert.deepEqual((await record(page)).weddingChapterAwards,[Q.START]);
     await page.reload();
     assert.equal(await result.count(),0);
+    assert.equal((await stats(page)).total,before.total+25);
     await page.clock.setSystemTime(new Date('2026-12-12T12:00:00Z'));
     await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
     await page.getByText('Welcome back, Boss. Start here.',{exact:true}).waitFor();
@@ -425,7 +438,7 @@ async function questResult(browser, url) {
     await page.reload();
     assert.equal(await page.getByText('Last night’s sleep targets',{exact:true}).count(),0);
     assert.deepEqual(errors,[]);
-    console.log('PASS chapter clear, XP separation, quiet welcome back, bedtime cues and one-tap sleep reporting');
+    console.log('PASS chapter XP awarded once through undo and reload, quiet welcome back, bedtime cues and one-tap sleep reporting');
   } finally { await context.close(); }
 }
 
@@ -434,6 +447,7 @@ async function dailySleep(browser, url) {
   const {page,context,errors}=await setup(browser,url,{timezoneId:'Australia/Sydney',viewport:{width:320,height:650}},
     {...initial,weddingQuest},undefined,'2027-01-02T08:00:00+11:00');
   try {
+    assert.equal((await stats(page)).chapterXP,75);
     await page.evaluate(()=>localStorage.setItem('raikiba-wedding-schedule-v1',JSON.stringify({
       start:'2026-12-30',bedtime:1410,duration:480
     })));
@@ -450,7 +464,10 @@ async function dailySleep(browser, url) {
     await finishMorning();
     await quest.getByRole('button',{name:'I met both targets'}).click();
     assert.deepEqual((await record(page)).weddingQuest.archive,[4,4,4,3]);
-    await page.getByText('Consistency achievement earned',{exact:true}).first().waitFor();
+    assert.equal((await stats(page)).chapterXP,100);
+    const finalResult=page.locator('.wedding-result');
+    await finalResult.getByText('Final preparation cleared',{exact:true}).waitFor();
+    assert.match(await finalResult.innerText(),/\+25 XP · Consistency achievement earned/);
     await page.getByText('Day ahead',{exact:true}).click();
     await page.getByRole('button',{name:'Bedtime plan and sleep report'}).click();
     assert.match(await page.locator('#content').innerText(),/22:30.*23:30.*07:30/s);
@@ -458,6 +475,7 @@ async function dailySleep(browser, url) {
     assert.deepEqual((await record(page)).weddingQuest.archive,[4,4,4,2]);
     await page.getByRole('button',{name:'I met both targets last night'}).click();
     await today(page);
+    assert.equal((await stats(page)).chapterXP,100);
     await page.clock.setSystemTime(new Date('2027-01-03T06:30:00+11:00'));
     await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
     await quest.getByText('Rest tonight',{exact:true}).waitFor();
@@ -711,7 +729,7 @@ async function pwa(browser, url, oldCache, useLegacy) {
     await waitFor(page, () => window.workerChanged === true);
     await page.waitForFunction(async oldCache => {
       const keys = await caches.keys();
-      return keys.includes('bloom-zen-v1-wedding-quest-20261206s') && !keys.includes(oldCache);
+      return keys.includes('bloom-zen-v1-wedding-quest-20261206t') && !keys.includes(oldCache);
     }, oldCache, { timeout: 10000 }).catch(async error => {
       throw Error(`Worker cache state: ${await page.evaluate(() => caches.keys())}`, { cause: error });
     });
@@ -767,9 +785,14 @@ async function run() {
   assert.equal(Core.validate(initial), initial);
   const withQuest = { ...initial, weddingQuest: quest };
   assert.equal(Core.validate(withQuest), withQuest);
+  const withAwards = { ...withQuest, weddingChapterAwards: Q.chapters(quest, Q.END, {}).map(chapter => chapter.start) };
+  assert.equal(Core.trainingXP(Core.validate(withAwards)).total,100);
+  assert.throws(() => Core.validate({ ...withQuest, weddingChapterAwards: [Q.START, Q.START] }), /Invalid Wedding Ready chapter awards/);
+  assert.throws(() => Core.validate({ ...withQuest, weddingChapterAwards: ['2026-12-08'] }), /Invalid Wedding Ready chapter awards/);
   const backup = require('../prizes/backup.js');
   const storage = { getItem: () => null };
   assert.deepEqual(backup.prepare(JSON.parse(JSON.stringify(backup.encode({ ...initial, weddingQuest: quest }, storage))), storage).record.weddingQuest, quest);
+  assert.deepEqual(backup.prepare(JSON.parse(JSON.stringify(backup.encode(withAwards, storage))), storage).record.weddingChapterAwards, withAwards.weddingChapterAwards);
   process.env.TZ = 'Pacific/Honolulu';
   assert.equal(Core.date(new Date('2027-01-02T07:00:00Z')), Q.END);
   process.env.TZ = 'Pacific/Auckland';

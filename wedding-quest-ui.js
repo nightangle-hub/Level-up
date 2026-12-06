@@ -74,7 +74,7 @@
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
 
-  function render({ quest, day, summaries, details, next, lighter, canGoLighter, xp, dayPlan, arrival, feedback, bedtimeCue, actionTotal }) {
+  function render({ quest, day, summaries, chapterAwards, details, next, lighter, canGoLighter, xp, dayPlan, arrival, feedback, bedtimeCue, actionTotal }) {
     const active = Q.seasonal(day);
     const ended = day > Q.END;
     const available = !ended || quest;
@@ -127,9 +127,9 @@
       <div class="wedding-achievement"><img src="assets/companion/happy.webp" alt="" width="52" height="52">
       <p><strong>${earned ? 'Consistency achievement earned' : 'Consistency achievement'}</strong><br>
       <span class="small">Any four activities earn a chapter day. Morning care, a cooked meal, movement or recovery, evening care, sleep targets, career focus and wedding prep all count.</span></p></div>
-      <p class="small">Level XP comes from training and weekly missions. Chapter days earn the consistency achievement.</p>
+      <p class="small">Clear a chapter to earn ${Q.CHAPTER_XP} XP.</p>
       <ol>${summaries.map(c => `<li><span><strong>${c.name}</strong><br><small>${c.label}</small></span>
-        <span>${c.count} / ${c.target} days${c.count >= c.target ? ' ✓' : ''}</span></li>`).join('')}</ol>${active ? link('wedding-wind-down', 'Bedtime plan and sleep report') : ''}
+        <span>${c.count} / ${c.target} days${chapterAwards.includes(c.start) ? `<br><small>+${Q.CHAPTER_XP} XP earned</small>` : ''}</span></li>`).join('')}</ol>${active ? link('wedding-wind-down', 'Bedtime plan and sleep report') : ''}
       ${link('companion-rewards', 'View your rewards')}${noteForm(active ? day : '')}
       ${active ? control('leave', 'Leave Wedding Ready') : control('habits', progress.habits ? 'Hide guidance' : 'Show guidance',
         `data-value="${!progress.habits}"`)}</details>`;

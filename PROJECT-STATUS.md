@@ -199,3 +199,9 @@ Checked Today and the paths into a routine, recipe, home training and settings a
 After explicit owner approval, `main` advanced from `998775a` to the tested navigation commit `3d4a525`. GitHub Pages marked the build successful, and the public `/Level-up/` app root, HTML, stylesheet and service worker matched that revision. Both browser regression suites passed on the preview. The public build passed the same Chromium tab, Back, scroll and focus checks at all three widths with sample records and backend calls blocked. Physical iPhone behavior remains unverified.
 
 For a rollback, restore the prior app files from `998775a` in a new commit and set a fresh service-worker cache name. Preserve browser saves and branch history.
+
+## Wedding Ready chapter XP, 7 December 2026
+
+The owner approved +25 XP per chapter clear. Wedding Ready uses the existing qualifying days and level total. Each chapter has one saved award, preserved if a later correction changes the chapter count. Previously cleared chapters qualify when the updated app opens. Awards are included in the existing backup and sync snapshot. Four chapter clears add 100 XP.
+
+The update is on the preview branch. To roll back, revert the app change and issue a fresh service-worker cache name. Existing award records can stay in saved data so restoring the update preserves earned XP.

@@ -2733,7 +2733,7 @@ if(window.WeddingQuestUI){
    Q.seasonal(day)?html.replace(careTools,care=>`<details class="today-offline" data-wedding-detail="weekly"
     ${details.has('weekly')?' open':''}><summary>Weekly progress and care</summary>${care}</details>`):html;
   const greeting=firstArrival(day,order);
-  return greeting+U.render({quest,day,summaries,details,next,dayPlan:weddingDayPlan(day),
+  return greeting+U.render({quest,day,summaries,chapterAwards:state.weddingChapterAwards||[],details,next,dayPlan:weddingDayPlan(day),
    arrival:firstEntry?.day===day?windDownTime(firstEntry.minute):'',xp,actionTotal:Q.actionCount(done),
    feedback:questFeedback,bedtimeCue:lastWeddingCue,lighter:lighterDay===day,
    canGoLighter:guided&&!next?.canSkipSleep&&!done.move&&order.includes('move')})+todayContent;
@@ -3014,10 +3014,17 @@ if(window.WeddingQuestUI){
  },true);
  const beforeWeddingRender=render;
  render=function(){
+  const quest=state.weddingQuest,day=C.date(),awards=state.weddingChapterAwards||[];
+  // Appearance and walking have their own saves, so check eligibility before rendering any section.
+  if(quest?.joined&&day>=Q.START&&!storageBlocked){
+   const cleared=Q.chapters(quest,day,weddingEvidence())
+    .filter(chapter=>chapter.count>=chapter.target&&!awards.includes(chapter.start))
+    .map(chapter=>chapter.start);
+   if(cleared.length)commit(s=>{s.weddingChapterAwards=awards.concat(cleared)});
+  }
   let routineFinished=false;
   if(guidedRoutine&&view===guidedRoutine&&state.page==='today'){
    const key=guidedRoutine==='appearance-morning'?'morning':'evening';
-   const day=C.date();
    routineFinished=Q.actions(state.weddingQuest||Q.fresh(),day,weddingEvidence())[key];
    if(routineFinished)view='';
   }
