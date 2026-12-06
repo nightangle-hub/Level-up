@@ -55,9 +55,9 @@ function pantryMeals(recipes,stock,preferences,core){
  const avoids=preferences.filter(p=>p.kind==='avoid').map(p=>norm(p.value)).filter(Boolean);
  const likes=preferences.filter(p=>p.kind==='like').map(p=>norm(p.value)).filter(Boolean);
  const mealComponents=[
-  ['a protein',/\b(?:tofu|tempeh|eggs?|chicken|beef|pork|fish|tuna|salmon|prawns?|beans?|lentils?|chickpeas?)\b/i],
-  ['a carb side',/\b(?:rice|noodles?|pasta|bread|potato(?:es)?|quinoa|couscous|tortillas?)\b/i],
-  ['vegetables',/\b(?:broccoli|carrots?|spinach|cabbage|capsicums?|peppers?|cucumber|tomato(?:es)?|peas|zucchini|vegetables)\b/i]
+  ['a protein',/\b(?:tofu|tempeh|eggs?|chicken|beef|pork|fish|tuna|salmon|prawns?|beans?|lentils?|chickpeas?|edamame|yoghurt|yogurt)\b/i],
+  ['a carb side',/\b(?:rice|noodles?|pasta|bread|potato(?:es)?|quinoa|couscous|tortillas?|wraps?|oats)\b/i],
+  ['vegetables',/\b(?:broccoli|carrots?|spinach|cabbage|capsicums?|peppers?|cucumber|tomato(?:es)?|peas|zucchini|vegetables|bok choy|leafy greens)\b/i]
  ];
  const present=new Set(stock.filter(item=>item.amount!==0).map(item=>norm(item.name)));
  return recipes.filter(recipe=>!avoids.some(word=>recipe.ingredients.some(line=>norm(line).includes(word))))

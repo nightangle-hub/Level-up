@@ -10,6 +10,38 @@ const raw=[
 ['tuna-mayo-rice','Tuna-mayo rice',['150 g cooked rice','95 g canned tuna, drained','2 tsp mayonnaise','75 g cucumber','1 nori sheet','Optional: 1 tsp sesame seeds'],['Heat the cooked rice until steaming hot throughout.','Drain the tuna and mix with the mayonnaise. Slice or dice the cucumber and snip the nori into strips.','Spoon the tuna mixture and cucumber over the hot rice. Finish with nori and optional sesame seeds; serve straight away.'],'quick, comforting · about 10 minutes. A simple assembled bowl; no automatic pantry deduction.']
 ];
 const drafts=raw.map(([key,title,ingredients,steps,notes])=>({key,schemaVersion:1,title,servings:'1 person',ingredients,steps,notes:provenance+'\n'+notes,source:provenance}));
+const everyday=[
+ ['apple-yoghurt-oats','Apple and yoghurt oats','5 min · breakfast',
+  ['40 g rolled oats','150 g plain yoghurt','1 apple','1 tbsp pumpkin seeds'],
+  ['Stir the oats and yoghurt together. Add a splash of water or milk if you like it looser.',
+   'Dice the apple, fold it through and top with the seeds. Eat straight away or refrigerate until breakfast.'],
+  'Swap apple for pear or berries. Use plain calcium-fortified soy yoghurt if preferred.'],
+ ['chickpea-crunch-wrap','Chickpea crunch wrap','10 min · lunch',
+  ['120 g canned chickpeas','1 wholemeal wrap','1 carrot','75 g cucumber','40 g plain yoghurt','1 lemon wedge'],
+  ['Drain and rinse the chickpeas. Mash roughly with the yoghurt and a squeeze of lemon.',
+   'Grate the carrot and slice the cucumber. Pile the filling and vegetables into the wrap and roll up.'],
+  'Use drained white beans instead of chickpeas, or serve the filling with wholemeal toast.'],
+ ['ginger-salmon-tray','Ginger salmon and broccoli tray','25 min · dinner',
+  ['140 g salmon','150 g broccoli','1 carrot','150 g cooked brown rice','1 tsp grated ginger','1 tsp olive oil','1 lemon wedge'],
+  ['Heat the oven to 200°C. Slice the carrot thinly, cut the broccoli into florets and toss both with the oil.',
+   'Roast the vegetables for about 10 minutes. Add the salmon and ginger, then roast until the thickest part of the fish reaches 63°C.',
+   'Heat the cooked rice until steaming hot and serve with the fish, vegetables and lemon.'],
+  'Use cauliflower in place of broccoli. Roast times depend on the thickness of the fish.'],
+ ['lentil-spinach-pasta','Tomato and lentil pasta','20 min · dinner',
+  ['75 g wholemeal pasta','120 g canned lentils','150 g crushed tomatoes','50 g baby spinach','1 garlic clove','1 tsp olive oil'],
+  ['Cook the pasta according to the packet.',
+   'Soften the garlic in oil, then stir in tomatoes and rinsed, drained lentils. Simmer for about 8 minutes.',
+   'Stir in spinach to wilt, then toss with the pasta. Loosen with a splash of pasta water.'],
+  'Use canned chickpeas instead of lentils, or thawed frozen spinach in place of fresh.'],
+ ['white-bean-toast','White bean and tomato toast','5 min · pantry meal',
+  ['120 g canned white beans','2 slices wholemeal bread','100 g tomatoes','1 tsp olive oil','1 lemon wedge'],
+  ['Drain and rinse the beans. Roughly mash with the olive oil and a squeeze of lemon.',
+   'Toast the bread. Add the bean mixture and sliced tomato.'],
+  'Use cucumber instead of tomato, or spoon the filling into a wholemeal wrap.']
+].map(([key,title,occasion,ingredients,steps,notes])=>({
+ key,title,occasion,schemaVersion:1,servings:'1 person',ingredients,steps,notes,
+ source:'RaiKiba everyday meals',artworkId:''
+}));
 const artwork=[...drafts.map(r=>({id:r.key,title:r.title})),{id:'garlic-edamame',title:'Garlic-fried edamame'}];
-root.BloomRecipeDrafts={drafts,artwork,provenance};
+root.BloomRecipeDrafts={drafts,artwork,provenance,everyday};
 })(window);

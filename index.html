@@ -950,6 +950,19 @@ function copyPrompt(text){if(navigator.clipboard?.writeText)navigator.clipboard.
 app.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b)return;const a=b.dataset.action,rid=b.dataset.id;if(a==='new-recipe'||a==='edit-recipe'||a==='dinner-import'||a==='draft-review'){recipeImageDraft={context:null,image:null,modified:false,busy:false,token:recipeImageDraft.token+1};}const handled=['recipe-cooked','recipe-shopping','shopping-edit','export','shopping-confirm','purchase-delete','stock-use','stock-remove','stock-undo','recipe-prompt','shopping-remove','shopping-toggle'];if(!a.startsWith('v1-')&&!['weekly-open','weekly-dismiss','weekly-complete','grocery-prompt','grocery-cancel','cook-skip','shopping-undo','stock-correct','purchase-void','pref-edit','pref-remove','candidate-save','candidate-later','candidate-suppress','candidate-reset','draft-review','mood','mood-preset','recipe-tag','delete-recipe','delete-recipe-yes','delete-recipe-no','care-tap','stock-rename-save','dinner-new','dinner-copy','dinner-return','dinner-reset','dinner-apply','dinner-prompt','dinner-import','linked-prompt','recipe-restore'].includes(a)&&!handled.includes(a))return;e.preventDefault();e.stopImmediatePropagation();
 if(a==='v1-recipe-image-remove'){const d=ensureRecipeImageDraft();d.token++;d.image=null;d.modified=true;d.busy=false;const form=document.getElementById('recipeForm');if(form)form.querySelector('button[type=submit]').disabled=false;document.getElementById('recipeUploadPreview').innerHTML='';document.getElementById('recipePictureStatus').textContent='Uploaded picture removed from this draft. Save to apply.';return}
 if(a==='v1-recipe-paste-clipboard'){const field=document.getElementById('recipeJSON'),status=document.getElementById('recipePasteStatus');if(!field||!status)return;b.disabled=true;status.textContent='Reading copied text…';const finish=message=>{if(document.getElementById('recipeJSON')===field)status.textContent=message};try{if(!navigator.clipboard?.readText)throw Error('Clipboard not available');navigator.clipboard.readText().then(text=>{if(document.getElementById('recipeJSON')!==field)return;if(!text.trim()){finish('No copied text found. Copy the recipe in ChatGPT first, then return and tap Paste recipe.');return}const start=field.selectionStart,end=field.selectionEnd;if(field.value.length-(end-start)+text.length>100000){finish('That text is too long. Copy one recipe at a time.');return}field.setRangeText(text,start,end,'end');stagedPaste=field.value;field.dispatchEvent(new Event('input',{bubbles:true}));field.focus();finish('Recipe pasted. Tap Review recipe when ready.');}).catch(()=>finish('The browser blocked clipboard access. Click inside the box and press Ctrl+V on Windows, or touch and hold and choose Paste on a phone.')).finally(()=>{if(b.isConnected)b.disabled=false})}catch{finish('Clipboard access is unavailable here. Click inside the box and press Ctrl+V on Windows, or touch and hold and choose Paste on a phone.');b.disabled=false}return}
+if(a==='v1-save-everyday'){
+ const recipe=BloomRecipeDrafts.everyday.find(item=>item.key===b.dataset.key);
+ if(!recipe)return;
+ let saved=state.userRecipes.find(item=>item.draftKey===recipe.key||C.norm(item.title)===C.norm(recipe.title));
+ if(!saved){
+  const parsed=C.recipe(JSON.stringify(recipe));
+  saved={id:C.id(),...parsed,source:recipe.source,origin:recipe.source,draftKey:recipe.key,artworkId:'',history:[]};
+  if(!commit(s=>s.userRecipes.push(saved)))return;
+ }
+ view='wedding-cook-'+saved.id;
+ render();
+ return;
+}
 if(a==='v1-add-prepared-recipes'){if(addPreparedRecipes()){view='recipes';recipeQuery=''}render();return}
 if(a==='v1-manual-add'){rememberGroceryForm();if(manualGrocery.items.length>=200){alert('Review this shop before adding more than 200 items.');return}manualGrocery.items.push(blankGroceryLine());render();document.querySelector('[name="manual-name-'+(manualGrocery.items.length-1)+'"]').focus();return}
 else if(a==='v1-manual-remove'){rememberGroceryForm();const i=Number(b.dataset.i);if(Number.isInteger(i)&&i>=0&&i<manualGrocery.items.length){manualGrocery.items.splice(i,1);if(!manualGrocery.items.length)manualGrocery.items=[blankGroceryLine()]}render();return}
@@ -2220,8 +2233,13 @@ if(window.WeddingQuestUI){
    </section>
    <section class="detail wedding-cook"><h2>Cook</h2><ol>${list(recipe.steps)}</ol>
     ${pairing.length?`<p class="small">Round out the meal with ${escape(pairing.join(' and '))}.</p>`:''}
-    <p class="small">Have a piece of fruit today and a snack if you’re hungry.</p>
+    ${recipe.source==='RaiKiba everyday meals'&&recipe.notes?`<p class="small">${escape(recipe.notes)}</p>`:''}
+    <p class="small">Have water with your meal. If you’re hungry later, try fruit with plain yoghurt, or wholegrain toast with hummus.</p>
     ${btn('Log meal as cooked','recipe-cooked',`data-id="${escape(recipe.id)}"`)}</section>`;
+ }
+ function followStrengthWithEasyMovement(){
+  const yesterday=lastNight();
+  return trainingEntries().some(log=>log.date===yesterday&&(log.kind==='session'||log.kind==='set'));
  }
  function weddingNext(day,done,order){
   const tasks=Q.assignments(day);
@@ -2240,7 +2258,13 @@ if(window.WeddingQuestUI){
    const plan=window.LevelUpPlan?.dinnerFor(day);
    const rows=window.LevelUpFood.pantryMeals(state.userRecipes,state.stockItems,state.confirmedPreferences,C);
    const planned=plan&&rows.find(row=>row.recipe.id===plan.id);
-   const featured=planned||rows[0];
+   const daytime=new Set(BloomRecipeDrafts.everyday.filter(item=>/breakfast|lunch/.test(item.occasion)).map(item=>item.key));
+   const dinnerRows=rows.filter(row=>!daytime.has(row.recipe.draftKey));
+   const closest=dinnerRows[0];
+   const recent=new Set(state.cookedMeals.slice(-3).map(meal=>meal.recipeId));
+   const varied=closest&&dinnerRows.find(row=>row.missing.length===closest.missing.length&&
+    row.liked===closest.liked&&row.pairing.length<=closest.pairing.length&&!recent.has(row.recipe.id));
+   const featured=planned||varied||closest;
    if(featured)return {title:featured.recipe.title,artwork:recipePicture(featured.recipe),label:'Start cooking',
     view:'wedding-cook-'+featured.recipe.id,copy:featured.recipe.servings||''};
    return {label:'Find a pantry meal',view:'pantry-meals',copy:'Open a recipe and see what you need to cook it.'};
@@ -2248,7 +2272,9 @@ if(window.WeddingQuestUI){
   if(wx3Pause())return {label:'Open recovery options',view:'wedding-home',copy:'Take an easier day and keep your progress.'};
   if(kneeActive())return {label:'Open rehab',view:'training-knee',copy:'Follow your prescribed plan or choose easy movement.'};
   if(activeDraft())return {label:'Resume workout',view:'workout-active',copy:'Your recorded sets are waiting.'};
-  return {label:'Train at home',view:'wedding-home',copy:'Try a short bodyweight session or scale back to one movement.'};
+  return followStrengthWithEasyMovement()
+   ? {title:'Easy movement',label:'Start easy',view:'wedding-home',copy:'A five-minute walk if comfortable.'}
+   : {label:'Train at home',view:'wedding-home',copy:'Start with one comfortable set.'};
  }
  function weddingDayPlan(day){
   if(!Q.seasonal(day))return [];
@@ -2311,7 +2337,31 @@ if(window.WeddingQuestUI){
    const note='<p class="capture-note">Let any irritated areas settle. Skip squeezing, picking or trying to extract spots.</p>';
    return beforeWeddingDetail(v).replace('<div class="routine-flow">',note+'<div class="routine-flow">');
   }
-  if(v==='stock'||v==='dinner')return beforeWeddingDetail(v)+open('Cook from your pantry','pantry-meals');
+  if(v==='stock')return beforeWeddingDetail(v)+open('Cook from your pantry','pantry-meals');
+  if(v==='dinner')return beforeWeddingDetail(v)+
+   `<div class="action-row">${open('Cook from your pantry','pantry-meals')}${open('Everyday meals','everyday-meals')}</div>`;
+  if(v==='everyday-meals'){
+   const ideas=BloomRecipeDrafts.everyday.map(recipe=>({...recipe,id:recipe.key}));
+   const rows=window.LevelUpFood.pantryMeals(ideas,state.stockItems,state.confirmedPreferences,C);
+   const ranked=new Map(rows.map(({recipe},index)=>[recipe.key,index]));
+   if(!rows.length)return header('Everyday meals','None of these ideas match your saved food preferences.')+open('Your recipes','dinner');
+   return header('Everyday meals','Quick options for breakfast, lunch and dinner.')+
+    ideas.filter(recipe=>ranked.has(recipe.key)).sort((a,b)=>ranked.get(a.key)-ranked.get(b.key)).map(recipe=>
+     `<article class="detail everyday-meal">
+      <h2>${escape(recipe.title)}</h2><p class="small">${escape(recipe.occasion)}</p>
+      ${open('View recipe','everyday-meal-'+recipe.key)}
+     </article>`).join('');
+  }
+  if(v.startsWith('everyday-meal-')){
+   const recipe=BloomRecipeDrafts.everyday.find(item=>item.key===v.slice('everyday-meal-'.length));
+   if(!recipe)return beforeWeddingDetail('dinner');
+   const list=items=>items.map(item=>`<li>${escape(item)}</li>`).join('');
+   return header(recipe.title,recipe.occasion+' · '+recipe.servings)+
+    `<section class="detail wedding-cook"><h2>Ingredients</h2><ul>${list(recipe.ingredients)}</ul></section>
+    <section class="detail wedding-cook"><h2>Method</h2><ol>${list(recipe.steps)}</ol><p>${escape(recipe.notes)}</p>
+    ${btn(draftSaved(recipe)?'Open saved recipe':'Save and cook','v1-save-everyday',`data-key="${recipe.key}"`)}
+    </section>`;
+  }
   if(v==='pantry-meals'){
    const rows=window.LevelUpFood.pantryMeals(state.userRecipes,state.stockItems,state.confirmedPreferences,C);
    return header('Cook from your pantry','Start with saved meals that use more of what you have.')+
@@ -2327,7 +2377,7 @@ if(window.WeddingQuestUI){
       ${btn('Open recipe','open',`data-view="user-recipe-${escape(recipe.id)}"`)}
       ${gaps||check?btn('Review ingredients for shopping','recipe-shopping',`data-id="${escape(recipe.id)}"`):''}</section>`;
     }).join(''):'<p class="small">Add a recipe to see suggestions that use your stock.</p>')+
-    open('All meals','dinner')+open('View stock','stock');
+    open('Everyday meals','everyday-meals')+open('All meals','dinner')+open('View stock','stock');
   }
   if(v==='beauty'&&Q.seasonal(C.date()))return beforeWeddingDetail(v)+
    `<details class="detail wedding-prep"><summary>Rehearse your event look</summary>
@@ -2354,7 +2404,7 @@ if(window.WeddingQuestUI){
    const duration=sleepPlan?.duration??480;
    return header('Your bedtime plan','Advance by 30 minutes every three days until midnight, with seven to nine hours for sleep.')+
     (target?`<section class="detail"><p><strong>${escape(windDownSchedule(day))}</strong></p>
-    <p>Finish your morning routine before gaming if you plan to play tomorrow.</p></section>`:'')+
+     <p>Put your device on charge at the cutoff. Dim the lights and switch to a quiet activity until bed.</p></section>`:'')+
     (lastTarget&&state.weddingQuest?.joined?`<section class="detail" data-day="${previous}">
     <p>Last night’s targets were gaming off at ${windDownTime(lastTarget.gaming)} and bed at ${windDownTime(lastTarget.bed)}.</p>
     <button type="button" class="subtle-button" data-wedding="sleep" data-value="${!reported}">${reported?'Undo last night’s report':'I met both targets last night'}</button></section>`:'')+
@@ -2389,7 +2439,15 @@ if(window.WeddingQuestUI){
    open('Open rehab','training-knee')+recovery;
   const today=C.date();
   const logs=trainingEntries().filter(log=>log.kind==='set'&&log.date<=today);
-  return header('Move at home','Start with one comfortable set. On a low-energy day, pick just one movement.')+
+  const easierDay=!kneeActive()&&followStrengthWithEasyMovement();
+  const warmup=kneeActive()
+   ?'<p>Follow your prescribed rehab first. Keep other movement within the limits you’ve been given.</p>'+
+     open('Open rehab','training-knee')
+   :'<p>Start with two easy minutes of comfortable movement. Try one set of each exercise, resting between sets.</p>'+
+    `<details${easierDay?' open':''}><summary>Five-minute easy walk</summary><p>Choose a flat route and a pace you can talk at. Turn back halfway. Stop if symptoms increase.</p>
+    ${window.LevelUpMissions?.careToday()?.has('walk')?'<p class="small">Walk recorded today.</p>':
+     btn('Log walk','care-tap','data-kind="walk" aria-pressed="false"')}</details>`;
+  return header('Move at home','A short session at your pace.')+`<section class="detail"><h2>Start here</h2>${warmup}</section>`+
    (trainingFeedback?`<p class="small" role="status">${escape(trainingFeedback)}</p>`:'')+
    [['Dead bug',4,6,' per side'],['Incline push-up',5,8,''],['Glute bridge',6,10,'']].map(([name,start,capped,side])=>{
     const guide=trainingGuide(name);
@@ -2404,7 +2462,7 @@ if(window.WeddingQuestUI){
      <p class="small">${last?'Last time: '+last.reps+' reps'+side+'. ':''}
      ${reps<capped?'If it felt easy and you recovered well, add one rep next time.':'Repeat at a comfortable pace before adding another set.'}</p>
      ${trainingSetForm(name)}</details>`;
-   }).join('')+'<p class="small">Follow any clinician restrictions and stop if a movement hurts.</p>'+open('Open rehab','training-knee')+recovery;
+   }).join('')+'<p class="small">Follow any clinician restrictions and stop if a movement hurts.</p>'+recovery;
  };
  app.addEventListener('toggle',e=>{
   const key=e.target.dataset?.weddingDetail;

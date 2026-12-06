@@ -281,6 +281,28 @@ async function focusedCooking(browser, url) {
   } finally { await context.close(); }
 }
 
+async function everydayMeals(browser, url) {
+  const {page,context,errors}=await setup(browser,url);
+  try {
+    await page.locator('nav.bottom [data-view="dinner"]').click();
+    await page.getByRole('button',{name:'Everyday meals',exact:true}).click();
+    assert.equal(await page.locator('.everyday-meal').count(),5);
+    const openOats=()=>page.locator('.everyday-meal').filter({hasText:'Apple and yoghurt oats'}).getByRole('button',{name:'View recipe'}).click();
+    await openOats();
+    assert.match(await page.locator('#content').innerText(),/40 g rolled oats/);
+    await page.getByRole('button',{name:'Save and cook'}).click();
+    await page.getByRole('button',{name:'Log meal as cooked'}).waitFor();
+    await page.locator('nav.bottom [data-view="dinner"]').click();
+    await page.getByRole('button',{name:'Everyday meals',exact:true}).click();
+    await openOats();
+    await page.getByRole('button',{name:'Open saved recipe'}).click();
+    const recipes=(await record(page)).userRecipes.filter(recipe=>recipe.draftKey==='apple-yoghurt-oats');
+    assert.equal(recipes.length,1);
+    assert.deepEqual(errors,[]);
+    console.log('PASS five everyday recipes, quantities and one saved copy');
+  } finally {await context.close()}
+}
+
 async function sync(browser, url) {
   let row = null, archived = null;
   let privateRequests = 0;
@@ -355,7 +377,7 @@ async function pwa(browser, url, oldCache, useLegacy) {
     await waitFor(page, () => window.workerChanged === true);
     await page.waitForFunction(async oldCache => {
       const keys = await caches.keys();
-      return keys.includes('bloom-zen-v1-wedding-quest-20261206h') && !keys.includes(oldCache);
+      return keys.includes('bloom-zen-v1-wedding-quest-20261206i') && !keys.includes(oldCache);
     }, oldCache, { timeout: 10000 }).catch(async error => {
       throw Error(`Worker cache state: ${await page.evaluate(() => caches.keys())}`, { cause: error });
     });
@@ -435,6 +457,7 @@ async function run() {
     const url = `http://localhost:${server.address().port}/`;
     await todayAndArchive(browser, url);
     await focusedCooking(browser, url);
+    await everydayMeals(browser, url);
     await sync(browser, url);
     await pwa(browser, url, oldCache, enabled => { legacy = enabled; });
   } finally {

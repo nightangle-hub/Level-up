@@ -112,3 +112,9 @@ The Chromium walkthrough advances the same save through morning skincare, midday
 Today greets the player with “Good morning, Boss.” in the local morning window, following the owner’s JARVIS tone reference. The greeting sits above the quest and leaves the overnight rest view clear.
 
 The morning greeting now appears once per local date on each browser, then fades. Reduced-motion settings keep it static. Day ahead is a read-only disclosure with five dayparts, rotating assignments and any set gaming cutoff. Brushing is the first instruction in the existing morning guide. The guide still has one routine completion and no individual checkboxes.
+
+## Everyday health content
+
+Added five optional breakfast, lunch, dinner and pantry recipes under Food. The ideas respect saved avoid preferences, use the existing pantry ranking, and save a single editable copy only when selected. Dinner suggestions vary among similarly suitable meals and retain explicit meal plans. The movement quest favours an easy walk after strength work, keeps prescribed rehab first, and uses the existing walk record. Wind-down includes a simple screen-free transition after the gaming cutoff.
+
+Chronic conditions and prescriptions are outside the scope of these reusable habit guides. References are the [Australian Guide to Healthy Eating](https://www.eatforhealth.gov.au/guidelines/australian-guide-healthy-eating), the [Australian adult movement guidelines](https://www.health.gov.au/topics/physical-activity/24-hour-movement-guidelines-for-all-australians/recommendations-for-adults-18-to-64-years), and [healthdirect sleep guidance](https://www.healthdirect.gov.au/healthy-living/physical-wellbeing/sleep). Chromium checks verified the new recipe paths, one saved recipe per choice, walk logging and seasonal regressions.
