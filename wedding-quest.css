@@ -42,3 +42,7 @@
 .wedding-wind-down summary { cursor: pointer; padding: 8px 0; }
 .wedding-wind-down details label + label { margin-top: 6px; }
 .wedding-wind-down input, .wedding-wind-down select { margin-bottom: 0; }
+.wedding-next h3 { margin: 0 0 5px; font-size: 16px; }
+.wedding-chapter-progress { padding: 12px; margin: 10px 0; border: 1px solid var(--border); border-radius: 12px; }
+.wedding-chapter-progress > div { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
+.wedding-chapter-progress p { margin-bottom: 0; }

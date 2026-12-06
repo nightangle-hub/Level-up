@@ -82,30 +82,37 @@
     const progress = quest || Q.fresh();
     const header = (title, line) => `<h2 id="wedding-heading">${title}</h2><p class="small">${line}</p>`;
     const section = inner => `<section class="lut-card wedding-quest" aria-labelledby="wedding-heading" data-day="${day}">${inner}</section>`;
-    const recommendation = next ? `<div class="wedding-next"><p class="small">${escape(next.copy)}</p>
+    const recommendation = next ? `<div class="wedding-next">${active ? '<h3>Today’s quest</h3>' : ''}<p class="small">${escape(next.copy)}</p>
       ${link(escape(next.view), escape(next.label))}</div>` : '<p class="small">You’re all set for now. Take the rest of the day at your own pace.</p>';
     if (!ended && (!active || !progress.joined)) {
       return section(header('Wedding Ready', active
-        ? `${Q.daysLeft(day)} days left · An optional daily quest`
-        : '6 December–1 January · An optional daily quest') +
+        ? `${Q.daysLeft(day)} days left · Four chapters to the wedding`
+        : '6 December–1 January · Four chapters to the wedding') +
         (active ? recommendation : '') + (progress.joined ? '<p class="small">You’re in. Check back on 6 December.</p>' : control('join', 'Join quest')));
     }
     const summaries = Q.chapters(progress, day, records);
     const earned = summaries.every(c => c.count >= c.target);
     const chapter = summaries.find(c => day >= c.start && day <= c.end);
+    const chapterCount = summaries.filter(c => c.count >= c.target).length;
+    const chapterProgress = chapter ? `<div class="wedding-chapter-progress">
+      <div><strong>${chapter.name}</strong><span>${chapter.count}/${chapter.target} days</span></div>
+      <progress max="${chapter.target}" value="${Math.min(chapter.count, chapter.target)}" aria-label="${chapter.name} chapter progress"></progress>
+      <p class="small">${earned ? 'Wedding Ready achievement earned.' :
+        chapterCount + '/4 chapters cleared · Clear all four to earn the Wedding Ready achievement.'}</p>
+    </div>` : '';
     const archive = `<details class="wedding-chapters" data-wedding-detail="chapters"${details.has('chapters') ? ' open' : ''}>
       <summary>${ended ? 'Wedding Ready archive' : 'Chapters and achievement'}</summary>
       <div class="wedding-achievement"><img src="assets/companion/happy.webp" alt="" width="52" height="52">
       <p><strong>${earned ? 'Consistency achievement earned' : 'Consistency achievement'}</strong><br>
       <span class="small">A day counts when four actions are recorded. This includes morning care, a cooked meal, movement or recovery, and evening care. Earlier progress is kept.</span></p></div>
       <ol>${summaries.map(c => `<li><span><strong>${c.name}</strong><br><small>${c.label}</small></span>
-        <span>${c.count} / ${c.target} days${c.count >= c.target ? ' ✓' : ''}</span></li>`).join('')}</ol>${noteForm(active ? day : '')}
+        <span>${c.count} / ${c.target} days${c.count >= c.target ? ' ✓' : ''}</span></li>`).join('')}</ol>${link('companion-rewards', 'View your rewards')}${noteForm(active ? day : '')}
       ${active ? control('leave', 'Leave Wedding Ready') : control('habits', progress.habits ? 'Hide guidance' : 'Show guidance',
         `data-value="${!progress.habits}"`)}</details>`;
     return section(header(active ? 'Wedding Ready' : 'Daily habits', active
-      ? `${chapter.name} · ${chapter.count} of ${chapter.target} days toward this chapter · ${Q.daysLeft(day)} day${Q.daysLeft(day) === 1 ? '' : 's'} left`
+      ? `Chapter ${summaries.indexOf(chapter) + 1} of ${summaries.length} · ${Q.daysLeft(day)} day${Q.daysLeft(day) === 1 ? '' : 's'} left`
       : 'Keep the routines that help you.') +
-      ((active || progress.habits) ? recommendation : '') + archive);
+      ((active || progress.habits) ? recommendation : '') + chapterProgress + archive);
 
   }
 
