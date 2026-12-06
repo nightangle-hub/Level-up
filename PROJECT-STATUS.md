@@ -204,4 +204,6 @@ For a rollback, restore the prior app files from `998775a` in a new commit and s
 
 The owner approved +25 XP per chapter clear. Wedding Ready uses the existing qualifying days and level total. Each chapter has one saved award, preserved if a later correction changes the chapter count. Previously cleared chapters qualify when the updated app opens. Awards are included in the existing backup and sync snapshot. Four chapter clears add 100 XP.
 
-The update is on the preview branch. To roll back, revert the app change and issue a fresh service-worker cache name. Existing award records can stay in saved data so restoring the update preserves earned XP.
+After explicit owner approval, `main` advanced from `3d4a525` to `61c0b79`. GitHub Pages built that commit and the public app root, chapter XP scripts and service worker matched it. Both preview regression suites passed. A phone-width Chromium check on the public site used sample records, confirmed +25 XP on chapter clear, and verified that undo, re-clearing and reloading left one award. No signed-in activity was used for verification.
+
+To roll back, restore the app files from `3d4a525` in a new commit and issue a fresh service-worker cache name. Keep the saved award records so restoring the update preserves earned XP.
