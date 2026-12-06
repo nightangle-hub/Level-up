@@ -138,3 +138,5 @@ Today now distinguishes Level XP from chapter progress and briefly shows what a 
 Late starts begin with the morning routine when there is time, then favour one afternoon commitment and the planned bedtime. Today shows the gaming cutoff as it approaches. The dinner card gives the first three ingredients, the first cooking step and a verified-quantity pantry swap when available. Existing XP, chapter thresholds and completion records drive the experience.
 
 Verified with synthetic Chromium journeys for action credit, XP, chapter clearing, return after a gap, cooking and the bedtime cutoff. Captured iPhone-sized light mode and desktop dark mode. Revert this preview commit and issue a fresh service-worker cache version to roll back. Physical iPhone, live backend and personal activity data were outside verification.
+
+The next-morning quest can now offer the existing sleep report after morning care when both targets were available the night before. Skipping keeps it out of the way for the day and does not create a record. The chapter details still provide the manual report and undo. Today suppresses the separate XP overlay while an inline quest result is visible.

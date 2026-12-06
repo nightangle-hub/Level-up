@@ -85,7 +85,7 @@
       ${active && progress.joined ? `<span class="wedding-level">Level ${xp.level}<small>${xp.towards}/100 XP</small></span>` : ''}
       </header>`;
     const section = inner => `<section class="lut-card wedding-quest" aria-labelledby="wedding-heading" data-day="${day}">${inner}</section>`;
-    const recommendation = next ? `<section class="wedding-next" aria-label="Today’s quest">
+    const recommendation = next ? `<section class="wedding-next" aria-label="Today’s quest"${next.report?.day ? ` data-day="${escape(next.report.day)}"` : ''}>
       <div class="wedding-brief">
         <div><p class="wedding-quest-label">Today’s quest</p><h3>${escape(next.title || next.label)}</h3>
         ${next.copy ? `<p class="wedding-quest-copy">${escape(next.copy)}</p>` : ''}</div>
@@ -96,6 +96,7 @@
       ${next.cooking.swap ? `<p><strong>Swap</strong> · ${escape(next.cooking.swap)}</p>` : ''}</div>` : ''}
       ${next.recovery ? control('recovery', 'Choose recovery', 'data-value="true"') :
         next.report ? control(escape(next.report.key), escape(next.report.label), 'data-value="true"') : next.view ? link(escape(next.view), escape(next.label)) : ''}
+      ${next.canSkipSleep ? '<button class="wedding-sleep-skip" type="button" data-wedding-sleep-skip>Continue with today</button>' : ''}
       </section>` : '<p class="small">You’re all set for now.</p>';
     const lighterControl = canGoLighter ? `<button type="button" class="wedding-lighter" data-wedding-lighter aria-pressed="${lighter}">${lighter?'Usual quest':'Lighter quest'}</button>` : '';
     const overview = dayPlan.length ? `<details class="wedding-day-plan" data-wedding-detail="day-plan"${details.has('day-plan') ? ' open' : ''}>

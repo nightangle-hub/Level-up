@@ -322,8 +322,24 @@ async function questResult(browser, url) {
     await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
     await page.locator('.wedding-next').getByText('Wind down tonight',{exact:true}).waitFor();
     assert.equal(await page.locator('.wedding-bedtime-cue').count(),0);
+    const nextMorning = async date => {
+      await page.clock.setSystemTime(new Date(date+'T08:00:00Z'));
+      await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+      await page.locator('.wedding-next [data-view="appearance-morning"]').click();
+      await page.getByRole('button',{name:'Finish routine'}).click();
+      await page.locator('.wedding-next').getByText('Last night’s sleep targets',{exact:true}).waitFor();
+    };
+    await nextMorning('2026-12-13');
+    await page.getByRole('button',{name:'I met both targets',exact:true}).click();
+    assert.equal((await record(page)).weddingQuest.days['2026-12-12'].sleep,true);
+    await result.getByText('Sleep targets recorded',{exact:true}).waitFor();
+    await nextMorning('2026-12-14');
+    await page.getByRole('button',{name:'Continue with today',exact:true}).click();
+    assert.equal((await record(page)).weddingQuest.days['2026-12-13']?.sleep,undefined);
+    await page.reload();
+    assert.equal(await page.getByText('Last night’s sleep targets',{exact:true}).count(),0);
     assert.deepEqual(errors,[]);
-    console.log('PASS chapter clear, XP separation, guided routine handoff, quiet welcome back and bedtime cues');
+    console.log('PASS chapter clear, XP separation, quiet welcome back, bedtime cues and one-tap sleep reporting');
   } finally { await context.close(); }
 }
 
@@ -458,7 +474,7 @@ async function pwa(browser, url, oldCache, useLegacy) {
     await waitFor(page, () => window.workerChanged === true);
     await page.waitForFunction(async oldCache => {
       const keys = await caches.keys();
-      return keys.includes('bloom-zen-v1-wedding-quest-20261206l') && !keys.includes(oldCache);
+      return keys.includes('bloom-zen-v1-wedding-quest-20261206m') && !keys.includes(oldCache);
     }, oldCache, { timeout: 10000 }).catch(async error => {
       throw Error(`Worker cache state: ${await page.evaluate(() => caches.keys())}`, { cause: error });
     });

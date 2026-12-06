@@ -2184,8 +2184,11 @@ if(window.WeddingQuestUI){
  }
  let wakeTime='07:00',sleepHours='8',lighterDay='',focusBlock=null;
  const sleepPlanKey='raikiba-wedding-schedule-v1';
+ const sleepSkipKey='raikiba-sleep-report-skip';
  let sleepPlan=null;
+ let skippedSleepDay='';
  try{sleepPlan=JSON.parse(localStorage.getItem(sleepPlanKey))}catch{}
+ try{skippedSleepDay=localStorage.getItem(sleepSkipKey)||''}catch{}
  function lastNight(){
   const previous=new Date();
   previous.setDate(previous.getDate()-1);
@@ -2371,6 +2374,13 @@ if(window.WeddingQuestUI){
  function weddingNext(day,done,order){
   const tasks=assignmentsForToday(day);
   const key=order.find(item=>!done[item]);
+  const prior=lastNight();
+  const lastTarget=Q.seasonal(prior)&&Q.sleepTarget(prior,sleepPlan);
+  if(Q.seasonal(day)&&state.weddingQuest?.joined&&done.morning&&order.includes('move')&&
+   new Date().getHours()<15&&lastTarget&&skippedSleepDay!==day&&!state.weddingQuest.days[prior]?.sleep){
+   return {title:'Last night’s sleep targets',copy:`Gaming off by ${windDownTime(lastTarget.gaming)} · In bed by ${windDownTime(lastTarget.bed)}`,
+    report:{key:'sleep',day:prior,label:'I met both targets'},canSkipSleep:true};
+  }
   if(lighterDay===day&&order.includes('move')&&!done.move)return {title:'Take a recovery day',recovery:true,
    copy:'Rest, or take a short, comfortable walk.'};
   if(!key)return null;
@@ -2464,7 +2474,7 @@ if(window.WeddingQuestUI){
   return greeting+U.render({quest,day,summaries,details,next,dayPlan:weddingDayPlan(day),
    arrival:firstEntry?.day===day?windDownTime(firstEntry.minute):'',xp,actionTotal:Q.actionCount(done),
    feedback:questFeedback,bedtimeCue:lastWeddingCue,lighter:lighterDay===day,
-   canGoLighter:guided&&!done.move&&order.includes('move')})+todayContent;
+   canGoLighter:guided&&!next?.canSkipSleep&&!done.move&&order.includes('move')})+todayContent;
  };
  const beforeWeddingDetail=detailView;
  detailView=function(v){
@@ -2656,9 +2666,17 @@ if(window.WeddingQuestUI){
   if(!commit(s=>edit(s.weddingQuest??=Q.fresh())))return;
   if(view==='wedding-ready-guide'||el.dataset.wedding==='focus'&&view==='wedding-focus')view='';
   render();
-  (content.querySelector(`[data-wedding="${el.dataset.wedding}"]`)||content.querySelector('#wedding-heading'))?.focus({preventScroll:true});
+  (content.querySelector(`[data-wedding="${el.dataset.wedding}"]`)||content.querySelector('.wedding-result')||
+   content.querySelector('#wedding-heading'))?.focus({preventScroll:true});
  }
  app.addEventListener('click',e=>{
+  if(e.target.closest('[data-wedding-sleep-skip]')){
+   skippedSleepDay=C.date();
+   try{localStorage.setItem(sleepSkipKey,skippedSleepDay)}catch{}
+   render();
+   content.querySelector('.wedding-next button')?.focus({preventScroll:true});
+   return;
+  }
   if(e.target.closest('[data-clear-local-plan]')){
    try{localStorage.removeItem(localPlanKey);localPlan=null;render()}catch{}
    return;
