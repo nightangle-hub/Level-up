@@ -80,24 +80,26 @@
     const available = !ended || quest;
     if (!available) return '';
     const progress = quest || Q.fresh();
+    const joining = active && !progress.joined;
     const header = (title, line) => `<header class="wedding-heading">
       <div><h2 id="wedding-heading" tabindex="-1">${title}</h2><p class="small">${line}</p></div>
       ${progress.joined && (active || ended && progress.habits) ? `<span class="wedding-level">Level ${xp.level}<small>${xp.towards}/100 XP</small></span>` : ''}
       </header>`;
     const section = inner => `<section class="lut-card wedding-quest" aria-labelledby="wedding-heading" data-day="${day}">${inner}</section>`;
-    const action = next ? (next.recovery ? control('recovery', 'Choose recovery', 'data-value="true"') :
+    const action = joining ? control('join', 'Join Wedding Ready') : next ? (next.recovery ? control('recovery', 'Choose recovery', 'data-value="true"') :
       next.report ? control(escape(next.report.key), escape(next.report.label), 'data-value="true"') :
       next.view ? link(escape(next.view), escape(next.label)) : '') : '';
-    const recommendation = next ? `<section class="wedding-next" aria-label="Today’s quest"${next.report?.day ? ` data-day="${escape(next.report.day)}"` : ''}>
+    const recommendation = next || joining ? `<section class="wedding-next" aria-labelledby="wedding-next-heading"${next?.report?.day ? ` data-day="${escape(next.report.day)}"` : ''}>
       <div class="wedding-brief">
-        <div><p class="wedding-quest-label">Today’s quest</p><h3>${escape(next.title || next.label)}</h3>
-        ${next.copy ? `<p class="wedding-quest-copy">${escape(next.copy)}</p>` : ''}</div>
-        ${next.artwork || ''}
+        <div><p class="wedding-quest-label">${joining ? 'Your first quest' : 'Today’s quest'}</p>
+        <h3 id="wedding-next-heading" tabindex="-1">${escape(next?.title || next?.label || 'Ready when you are')}</h3>
+        ${next?.copy ? `<p class="wedding-quest-copy">${escape(next.copy)}</p>` : ''}</div>
+        ${next?.artwork || ''}
       </div>
-      ${next.cooking ? `<div class="wedding-first-step">
+      ${next?.cooking && !joining ? `<div class="wedding-first-step">
       <p>${escape(next.cooking.ingredients)}</p><p><strong>Start</strong> · ${escape(next.cooking.firstStep)}</p>
       ${next.cooking.swap ? `<p><strong>Swap</strong> · ${escape(next.cooking.swap)}</p>` : ''}</div>` : ''}
-      ${next.canSkipSleep ? `<div class="wedding-sleep-actions">${action}<button class="wedding-sleep-skip" type="button"
+      ${next?.canSkipSleep ? `<div class="wedding-sleep-actions">${action}<button class="wedding-sleep-skip" type="button"
         data-wedding-sleep-skip>Continue with today</button></div>` : action}
       </section>` : '<p class="small">You’re all set for now.</p>';
     const lighterControl = canGoLighter ? `<button type="button" class="wedding-lighter" data-wedding-lighter aria-pressed="${lighter}">${lighter?'Usual quest':'Lighter quest'}</button>` : '';
@@ -111,7 +113,8 @@
       return section(header('Wedding Ready', active
         ? `${Q.daysLeft(day)} days left · Four chapters to the wedding`
         : '6 December–1 January · Four chapters to the wedding') +
-        (active ? recommendation + overview : '') + (progress.joined ? '<p class="small">You’re in. Check back on 6 December.</p>' : control('join', 'Join quest')));
+        (active ? recommendation + overview : progress.joined
+          ? '<p class="small">You’re in. Check back on 6 December.</p>' : control('join', 'Join Wedding Ready')));
     }
     const earned = summaries.every(c => c.count >= c.target);
     const chapter = summaries.find(c => day >= c.start && day <= c.end);

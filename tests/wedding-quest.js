@@ -46,6 +46,48 @@ async function waitFor(page, predicate) {
   await page.waitForFunction(predicate, null, { timeout: 10000 });
 }
 
+async function firstOpen(browser, url) {
+  const {page,context,errors}=await setup(browser,url,{timezoneId:'Australia/Sydney',viewport:{width:390,height:844}},initial,
+    undefined,'2026-12-06T19:15:00+11:00');
+  const assets='**/assets/companion/**';
+  const body='**/assets/companion/layers/body.webp';
+  const fail=route=>route.fulfill({status:404,body:'Fixture image missing'});
+  try {
+    const quest=page.locator('.wedding-next');
+    const weekly=page.locator('[data-wedding-detail="weekly"]');
+    await quest.getByText('Your first quest',{exact:true}).waitFor();
+    assert.equal(await quest.getByRole('button').count(),1);
+    assert(await quest.getByRole('button',{name:'Join Wedding Ready',exact:true}).isVisible());
+    assert(await page.locator('#luToday .lut-level').isHidden());
+    await weekly.getByText('Weekly progress and care',{exact:true}).click();
+    await weekly.getByText('This week',{exact:true}).waitFor();
+    await weekly.locator('.today-care').waitFor();
+    await context.route(body,fail);
+    await page.reload();
+    await waitFor(page,()=>document.querySelector('#bloomCompanion .buddy-fallback')?.naturalWidth>0);
+    await context.unroute(body,fail);
+    await context.route(assets,fail);
+    await page.reload();
+    const mark=page.locator('#bloomCompanion .buddy-mini-mark');
+    await mark.waitFor();
+    assert(await page.locator('#bloomCompanion .buddy-art').isHidden());
+    await context.unroute(assets,fail);
+    await page.reload();
+    await waitFor(page,()=>document.querySelector('#bloomCompanion .moss-body img')?.naturalWidth>0);
+    await quest.getByRole('button',{name:'Join Wedding Ready',exact:true}).click();
+    const start=quest.getByRole('button',{name:'Open evening skincare',exact:true});
+    await start.waitFor();
+    assert(await start.evaluate(button=>document.activeElement===button));
+    await start.click();
+    await page.getByRole('button',{name:'Finish routine',exact:true}).click();
+    await page.getByText('Evening routine recorded',{exact:true}).waitFor();
+    await page.reload();
+    assert.equal(await page.getByRole('button',{name:'Join Wedding Ready',exact:true}).count(),0);
+    assert.deepEqual(errors,[]);
+    console.log('PASS fresh evening, optional weekly tools, companion fallback, join, log and return');
+  }finally{await context.close()}
+}
+
 async function todayAndArchive(browser, url) {
   const { page, context, errors } = await setup(browser, url);
   try {
@@ -521,7 +563,7 @@ async function pwa(browser, url, oldCache, useLegacy) {
     await waitFor(page, () => window.workerChanged === true);
     await page.waitForFunction(async oldCache => {
       const keys = await caches.keys();
-      return keys.includes('bloom-zen-v1-wedding-quest-20261206n') && !keys.includes(oldCache);
+      return keys.includes('bloom-zen-v1-wedding-quest-20261206o') && !keys.includes(oldCache);
     }, oldCache, { timeout: 10000 }).catch(async error => {
       throw Error(`Worker cache state: ${await page.evaluate(() => caches.keys())}`, { cause: error });
     });
@@ -601,6 +643,7 @@ async function run() {
   try {
     browser = await chromium.launch({ executablePath: process.env.RAIKIBA_CHROMIUM });
     const url = `http://localhost:${server.address().port}/`;
+    await firstOpen(browser, url);
     await todayAndArchive(browser, url);
     await focusedCooking(browser, url);
     await questResult(browser, url);

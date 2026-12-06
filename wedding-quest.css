@@ -39,6 +39,8 @@
 .wedding-wind-down input, .wedding-wind-down select { margin-bottom: 0; }
 .wedding-lighter { display: block; min-height: 44px; padding: 6px 0; background: none; border: 0; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
 .app .wedding-quest { padding: 0; margin: 18px 0; }
+#bloomCompanion .buddy-handle:has(.buddy-fallback[hidden]) .buddy-art { display: none; }
+#bloomCompanion .buddy-handle:has(.buddy-fallback[hidden]) .buddy-mini-mark { display: grid; place-items: center; }
 .wedding-heading { display: flex; align-items: start; justify-content: space-between; gap: 10px; margin: 0 0 12px; }
 .wedding-level { border: 1px solid var(--border); border-radius: 20px; padding: 5px 10px; font-size: 13px; white-space: nowrap; }
 .wedding-level small { display: block; color: var(--muted); text-align: center; font-size: 11px; }

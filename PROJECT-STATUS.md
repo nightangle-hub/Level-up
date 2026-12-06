@@ -148,3 +148,9 @@ The next-morning quest can now offer the existing sleep report after morning car
 - **Engineering, QA and privacy**. A sleep report for the final wedding night updates only that chapter’s archived count. Reports after the wedding leave the archive intact. Tested rollover, undo, late wake times, local schedule and skip privacy, and offline upgrade. Physical iPhone and live signed-in sync remain separate checks.
 
 Rollback by reverting this preview commit and issuing a fresh service-worker cache name. Existing sleep reports and chapter records remain readable.
+
+## Wedding Ready first-open correction
+
+Reproduced the unjoined evening screen in Sydney time. Today previews the first quest with one prominent Join Wedding Ready button. Joining reveals and focuses the activity action. The old weekly status and care tools remain behind one disclosure before joining, and returning players keep the existing guided screen.
+
+The floating companion uses the existing Moss portrait if its body layer fails. If both images cannot load, the companion button shows its compact symbol. Missing accessory layers are hidden individually. Tested a fresh evening, joined and returning states, and simulated image failures in Chromium. The cause of the reported device’s image failure remains unverified.

@@ -1235,6 +1235,16 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-action="trainin
  let prefs={...defaults};try{const p=JSON.parse(localStorage.getItem(prefKey)||'null');if(p&&typeof p==='object')prefs={...defaults,side:p.side==='left'?'left':'right',top:Number.isFinite(p.top)?p.top:null,left:Number.isFinite(p.left)?p.left:null,hidden:p.hidden===true,mini:p.mini===true,motion:p.motion!==false}}catch{}
  window.mossEquipped=()=>{try{return MossLayers.clean(MossLayers.load(localStorage).equipped,C.trainingXP(state).total)}catch{return[]}};{const st=document.createElement('style');st.textContent=MossLayers.css+`#bloomCompanion .buddy-art{display:block;width:100%;height:100%;transform-origin:50% 80%;animation:buddy-lively 5s ease-in-out infinite;filter:drop-shadow(0 3px 2px #173d3220)}#bloomCompanion .buddy-handle .moss-l img{width:100%!important;height:100%!important;display:block}#bloomCompanion.buddy-celebrate .buddy-art{animation:buddy-joy .65s ease-in-out 2}#bloomCompanion.buddy-greet .buddy-art{animation:buddy-greeting .8s ease-in-out}#bloomCompanion.buddy-asleep .buddy-art{animation:buddy-breathe 5s ease-in-out infinite}#bloomCompanion.buddy-paused .buddy-art,#bloomCompanion.buddy-still .buddy-art{animation:none!important}#bloomCompanion.buddy-mini .buddy-art{display:none}.app .companion-profile .profile-moss{display:block;width:170px;margin:0 auto}.app .companion-profile .profile-moss .moss-l img{width:100%;height:100%}.ms-next{border-radius:16px;background:var(--soft);padding:14px 16px;margin:8px 0}.ms-micro{font-size:11px;letter-spacing:.14em;color:var(--muted)}.ms-title{font:22px Georgia,serif;margin:4px 0 8px}.ms-bar{height:8px;border-radius:4px;background:var(--bg);overflow:hidden}.ms-bar i{display:block;height:100%;border-radius:4px;background:var(--accent)}.ms-all{margin:6px 0 14px}.ms-all summary{cursor:pointer;padding:10px 0;color:var(--muted);font-size:14px}.ms-row{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--border)}.ms-xp{width:78px;flex:none;font-size:12px;color:var(--muted)}.ms-row b{font-weight:500;font-size:15px}.ms-row small{display:block;font-size:12px;color:var(--muted)}.ms-row>div{flex:1}.ms-tick{color:var(--accent);font-size:16px}.ms-done b{opacity:.75}.wardrobe{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 18px}.app .wd{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;min-height:104px;padding:8px 6px;border-radius:14px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-size:12px;text-align:center}.app .wd img{width:100%;height:52px;object-fit:contain}.app .wd[aria-pressed=true]{border-color:var(--accent);background:var(--soft);box-shadow:0 0 0 1px var(--accent) inset}.app .wd[disabled]{opacity:.55}.app .wd[disabled] img{filter:grayscale(1) opacity(.5)}.app .wd small{color:var(--muted);font-size:11px}`;document.head.append(st)}
  const root=document.createElement('aside');root.id='bloomCompanion';root.setAttribute('aria-label','Your optional companion');root.innerHTML=`<div class="buddy-bubble" role="status" hidden></div><span class="buddy-sleep-mark" aria-hidden="true" hidden>z z</span><button type="button" class="buddy-handle" aria-label="Pet companion; hold for controls. Drag to play, release to keep its position."><span class="buddy-art">${MossLayers.html({mood:'awake',equipped:window.mossEquipped()})}</span><span class="buddy-mini-mark" aria-hidden="true">✦</span></button><section id="buddyPanel" class="buddy-panel" aria-label="Companion controls" hidden><h2>Companion settings</h2><p>Tap for a reaction; hold for controls.</p><button type="button" data-buddy="profile">Companion & rewards</button><button type="button" data-buddy="react">Pet companion</button><div class="buddy-moves"><button type="button" data-buddy="left">Move left</button><button type="button" data-buddy="right">Move right</button></div><button type="button" data-buddy="mini">Minimise</button><label><input type="checkbox" id="buddyMotion"> Animate companion</label><div class="buddy-moves"><button type="button" data-buddy="hide">Hide</button><button type="button" data-buddy="close">Close</button></div></section>`;
+ root.addEventListener('error',({target})=>{
+  if(target.matches?.('.buddy-art .moss-body img')){
+   const still=new Image();
+   still.className='buddy-fallback';
+   still.alt='';
+   still.draggable=false;
+   target.closest('.buddy-art').replaceChildren(still);
+   still.src='assets/companion/awake.webp';
+  }else if(target.matches?.('.buddy-art img'))target.hidden=true;
+ },true);
  document.body.append(root);
  const handle=root.querySelector('.buddy-handle'),panel=root.querySelector('.buddy-panel'),bubble=root.querySelector('.buddy-bubble'),face=root.querySelector('img'),sleepMark=root.querySelector('.buddy-sleep-mark'),motion=root.querySelector('#buddyMotion'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
  let timer,drag=null,suppressClick=false,happyUntil=0,wakeUntil=0,blinking=false,reaction=0,lastView=view,lastGreeting=0;
@@ -2481,9 +2491,12 @@ if(window.WeddingQuestUI){
   const guided=quest?.joined&&(Q.seasonal(day)||day>Q.END&&quest.habits);
   updateQuestFeedback({day,done,priorNightDone:Q.actions(progress,lastNight(),records),summaries,xp,joined:guided});
   const next=weddingNext(day,done,order);
-  const todayContent=guided?html.replace(/<p class="today-sub today-sub-standalone">Kind to self<\/p>(<section class="today-care">[\s\S]*?<\/section>)/,
+  const careTools=/<p class="today-sub today-sub-standalone">Kind to self<\/p>(<section class="today-care">[\s\S]*?<\/section>)/;
+  const todayContent=guided?html.replace(careTools,
    (_,care)=>`<details class="today-offline" data-wedding-detail="care"${details.has('care')?' open':''}><summary>Optional care tools</summary>${care}</details>`)
-   .replace(/<p class="today-sub today-sub-standalone">Training<\/p><section class="today-training">[\s\S]*?<\/section>/,''):html;
+   .replace(/<p class="today-sub today-sub-standalone">Training<\/p><section class="today-training">[\s\S]*?<\/section>/,''):
+   Q.seasonal(day)?html.replace(careTools,care=>`<details class="today-offline" data-wedding-detail="weekly"
+    ${details.has('weekly')?' open':''}><summary>Weekly progress and care</summary>${care}</details>`):html;
   const greeting=firstArrival(day,order);
   return greeting+U.render({quest,day,summaries,details,next,dayPlan:weddingDayPlan(day),
    arrival:firstEntry?.day===day?windDownTime(firstEntry.minute):'',xp,actionTotal:Q.actionCount(done),
@@ -2682,7 +2695,9 @@ if(window.WeddingQuestUI){
   if(returning)view='';
   render();
   if(returning)scrollTo({top:0,behavior:'instant'});
-  (content.querySelector(`[data-wedding="${el.dataset.wedding}"]`)||content.querySelector('.wedding-result')||
+  const next=el.dataset.wedding==='join'?
+   (content.querySelector('.wedding-next button')||content.querySelector('#wedding-next-heading')):null;
+  (next||content.querySelector(`[data-wedding="${el.dataset.wedding}"]`)||content.querySelector('.wedding-result')||
    content.querySelector('#wedding-heading'))?.focus({preventScroll:true});
  }
  app.addEventListener('click',e=>{
