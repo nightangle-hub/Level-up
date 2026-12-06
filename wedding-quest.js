@@ -132,12 +132,16 @@
     'Pick one person to contact in case a practical issue comes up on the day.',
     'Lay out the products for your chosen look and check that you have enough.'
   ];
+  function careerAssignment(day) {
+    if (!isDate(day) || day < START) return null;
+    return career[(ordinal(day) - ordinal(START)) % career.length];
+  }
   function assignments(day) {
     if (!seasonal(day) || !isDate(day)) return null;
     const offset = ordinal(day) - ordinal(START);
-    return { focus: career[offset % career.length], prep: preparation[offset % preparation.length] };
+    return { focus: careerAssignment(day), prep: preparation[offset % preparation.length] };
   }
 
-  return { START, END, KEYS, FOCUS, CUTOFF, TASKS, isDate, seasonal, validate, fresh, editDay, actions, chapters, sleepTarget, questOrder, assignments,
+  return { START, END, KEYS, FOCUS, CUTOFF, TASKS, isDate, seasonal, validate, fresh, editDay, actions, chapters, sleepTarget, questOrder, assignments, careerAssignment,
     daysLeft: day => Math.max(0, ordinal(END) - ordinal(day) + 1) };
 });

@@ -74,7 +74,7 @@
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
 
-  function render({ quest, day, records, details, next, lighter, canGoLighter, level, dayPlan }) {
+  function render({ quest, day, records, details, next, lighter, canGoLighter, level, dayPlan, arrival }) {
     const active = Q.seasonal(day);
     const ended = day > Q.END;
     const available = !ended || quest;
@@ -97,8 +97,9 @@
     const lighterControl = canGoLighter ? `<button type="button" class="wedding-lighter" data-wedding-lighter aria-pressed="${lighter}">${lighter?'Usual quest':'Lighter quest'}</button>` : '';
     const overview = dayPlan.length ? `<details class="wedding-day-plan" data-wedding-detail="day-plan"${details.has('day-plan') ? ' open' : ''}>
       <summary>Day ahead</summary>
+      ${arrival ? `<p class="small">First opened ${escape(arrival)}</p>` : ''}
       <dl>${dayPlan.map(([title, description])=>`<dt>${escape(title)}</dt><dd>${escape(description)}</dd>`).join('')}</dl>
-      </details>` : '';
+      ${link('local-plan', 'Device plan')}</details>` : '';
     if (!ended && (!active || !progress.joined)) {
       return section(header('Wedding Ready', active
         ? `${Q.daysLeft(day)} days left · Four chapters to the wedding`

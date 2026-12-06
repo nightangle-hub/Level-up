@@ -20,7 +20,7 @@ const home = async page => {
 const stats = page => page.evaluate(() => window.BloomCore.trainingXP(JSON.parse(localStorage.getItem('bloom-zen-v1'))));
 const mockConfig = { url: 'https://wedding-sync.test', key: 'synthetic', debounceMs: 60000 };
 
-async function setup(browser, url, options = {}, seed = initial, cloud) {
+async function setup(browser, url, options = {}, seed = initial, cloud, launchTime = iso) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'UTC', ...options });
   const page = await context.newPage();
   const errors = [];
@@ -29,7 +29,7 @@ async function setup(browser, url, options = {}, seed = initial, cloud) {
     await context.route('**/*', route => route.request().url().startsWith(url) ? route.continue()
       : route.request().url().startsWith(mockConfig.url + '/') && cloud ? cloud(route) : route.abort());
   }
-  await page.clock.install({ time: new Date(iso) });
+  await page.clock.install({ time: new Date(launchTime) });
   await page.addInitScript(({ seed, mockConfig }) => {
     window.RAIKIBA_SYNC_CONFIG = mockConfig;
     if (!sessionStorage.getItem('test-seeded')) {
@@ -154,7 +154,7 @@ async function todayAndArchive(browser, url) {
     await page.getByRole('button',{name:'Start 30 minutes'}).click();
     assert(await page.getByRole('button',{name:'Save completed block'}).isDisabled());
     await page.clock.fastForward(20*60000);
-    assert.match(await page.locator('#weddingFocusTime').innerText(),/short screen break/);
+    assert.match(await page.locator('#weddingFocusTime').innerText(),/20 seconds.*blink/);
     await page.clock.fastForward(10*60000);
     await page.getByRole('button',{name:'Save completed block'}).click();
     assert.equal((await record(page)).weddingQuest.days[Q.START].focus,true);
@@ -164,8 +164,9 @@ async function todayAndArchive(browser, url) {
     assert.equal((await record(page)).weddingQuest.days[Q.START].prep,true);
     console.log('PASS morning routine completion and undo drive Today without a second check-in');
     await page.locator('nav.bottom [data-view="beauty"]').click();
-    await page.getByText('Rehearse your event look', { exact: true }).click();
-    await page.getByRole('button', { name: 'Choose a look to practise' }).click();
+    await page.getByText('Get ready', { exact: true }).click();
+    await page.getByRole('button', { name: 'Light base' }).click();
+    await page.getByRole('button', { name: 'Choose a look',exact:true }).click();
     await page.locator('#luApp').waitFor();
     await waitFor(page, () => !!document.querySelector('#luApp img.rk-locked'));
     assert(await page.locator('#luApp #hero').isHidden());
@@ -226,7 +227,7 @@ async function focusedCooking(browser, url) {
     stockItems: [{id:'preview-veg', name:'cauliflower', amount:150, unit:'g', precision:'exact'}],
     userRecipes: [recipe],
     weddingQuest: {...Q.fresh(), joined:true}
-  });
+  }, undefined, '2026-12-06T02:00:00Z');
   try {
     const quest = page.locator('.wedding-next');
     async function at(time) {
@@ -245,7 +246,7 @@ async function focusedCooking(browser, url) {
     const overview=page.locator('.wedding-day-plan');
     await overview.getByText('Day ahead',{exact:true}).click();
     assert.equal(await overview.locator('dt').count(),5);
-    assert.equal(await overview.locator('button,input').count(),0);
+    assert.equal(await overview.locator('input').count(),0);
     assert.match(await overview.innerText(),/30 min career focus.*17:00.*19:00/s);
     await overview.getByText('Day ahead',{exact:true}).click();
     await at('12:00');
@@ -286,7 +287,7 @@ async function everydayMeals(browser, url) {
   try {
     await page.locator('nav.bottom [data-view="dinner"]').click();
     await page.getByRole('button',{name:'Everyday meals',exact:true}).click();
-    assert.equal(await page.locator('.everyday-meal').count(),5);
+    assert.equal(await page.locator('.everyday-meal').count(),6);
     const openOats=()=>page.locator('.everyday-meal').filter({hasText:'Apple and yoghurt oats'}).getByRole('button',{name:'View recipe'}).click();
     await openOats();
     assert.match(await page.locator('#content').innerText(),/40 g rolled oats/);
@@ -299,7 +300,42 @@ async function everydayMeals(browser, url) {
     const recipes=(await record(page)).userRecipes.filter(recipe=>recipe.draftKey==='apple-yoghurt-oats');
     assert.equal(recipes.length,1);
     assert.deepEqual(errors,[]);
-    console.log('PASS five everyday recipes, quantities and one saved copy');
+    console.log('PASS six everyday recipes, quantities and one saved copy');
+  } finally {await context.close()}
+}
+
+async function privatePlan(browser,url) {
+  const makeRecipe=(id,title,ingredient)=>({id,title,servings:'1 person',ingredients:[ingredient,'100 g brown rice','100 g spinach'],
+    steps:['Cook and serve.'],notes:'',createdAt:'2026-12-05T00:00:00Z'});
+  const {page,context,errors}=await setup(browser,url,{}, {...initial,
+    userRecipes:[makeRecipe('fixture-fish','Fish rice','100 g pollock'),makeRecipe('fixture-chicken','Chicken rice','100 g chicken')],
+    weddingQuest:{...Q.fresh(),joined:true}});
+  try {
+    await page.getByText('Welcome, Boss.',{exact:true}).waitFor();
+    await page.getByText('Day ahead',{exact:true}).click();
+    assert.match(await page.locator('.wedding-day-plan').innerText(),/First opened 12:00/);
+    await page.getByRole('button',{name:'Device plan'}).click();
+    await page.getByLabel('Load a RaiKiba plan').setInputFiles({name:'fixture.json',mimeType:'application/json',
+      buffer:Buffer.from(JSON.stringify({version:1,avoid:['pollock'],middayDrink:true,lowImpact:true,career:true,gettingReady:true}))});
+    await page.getByRole('button',{name:'Load on this device'}).click();
+    await page.getByText('Plan active. Avoids: pollock.',{exact:true}).waitFor();
+    await today(page);
+    await page.locator('.wedding-next [data-view="appearance-morning"]').click();
+    assert.match(await page.locator('#content').innerText(),/small coffee or matcha around noon/);
+    await page.getByRole('button',{name:'Finish routine'}).click();
+    await today(page);
+    assert.match(await page.locator('.wedding-next').innerText(),/Easy movement/);
+    await page.clock.setSystemTime(new Date('2026-12-06T18:00:00Z'));
+    await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+    await page.getByText('Chicken rice',{exact:true}).waitFor();
+    assert.equal(await page.locator('.wedding-next').getByText('Fish rice',{exact:true}).count(),0);
+    await page.clock.setSystemTime(new Date('2027-01-05T15:00:00Z'));
+    await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+    await page.locator('.wedding-next [data-view="wedding-focus"]').waitFor();
+    const sync=await page.evaluate(()=>JSON.stringify(RaiKibaSync.snapshot()));
+    assert(!sync.includes('raikiba-local-plan')&&!sync.includes('raikiba-day-entry'));
+    assert.deepEqual(errors,[]);
+    console.log('PASS first-entry time, private imports, late routine, movement, dinner filtering and January career');
   } finally {await context.close()}
 }
 
@@ -377,7 +413,7 @@ async function pwa(browser, url, oldCache, useLegacy) {
     await waitFor(page, () => window.workerChanged === true);
     await page.waitForFunction(async oldCache => {
       const keys = await caches.keys();
-      return keys.includes('bloom-zen-v1-wedding-quest-20261206i') && !keys.includes(oldCache);
+      return keys.includes('bloom-zen-v1-wedding-quest-20261206j') && !keys.includes(oldCache);
     }, oldCache, { timeout: 10000 }).catch(async error => {
       throw Error(`Worker cache state: ${await page.evaluate(() => caches.keys())}`, { cause: error });
     });
@@ -458,6 +494,7 @@ async function run() {
     await todayAndArchive(browser, url);
     await focusedCooking(browser, url);
     await everydayMeals(browser, url);
+    await privatePlan(browser, url);
     await sync(browser, url);
     await pwa(browser, url, oldCache, enabled => { legacy = enabled; });
   } finally {

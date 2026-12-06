@@ -922,7 +922,7 @@ if(v==='grocery-review')return groceryReview();
 if(v==='cook-review')return cookingReview();
 if(v==='weekly')return header('Your food reflection','A short look back at your recent meals. Optional, and skipping changes nothing.')+(weeklyContent()||'<p class="hint">Nothing to review.</p>')+btn('Finish reflection','weekly-complete');
 if(v==='preferences')return header('Your preferences','Only preferences you save are lasting. Suggestions need your confirmation.')+`<form id="v1Preference" class="detail"><label>Preference type<select name="kind"><option value="note">Context / note</option><option value="like">Like</option><option value="avoid">Avoid this ingredient text</option></select></label><label>Preference<input name="value" maxlength="300" required placeholder="e.g. quick tofu dinners"></label><button class="subtle-button" type="submit">Save preference</button></form>${state.confirmedPreferences.map(p=>`<div class="detail"><strong>${escape(p.value)}</strong><div class="action-row">${btn('Edit','pref-edit',`data-id="${escape(p.id)}"`)}${btn('Remove','pref-remove',`data-id="${escape(p.id)}"`)}</div></div>`).join('')}<label>Usual grocery transport<select id="defaultTransport">${['drive','walk','public','other'].map(x=>`<option value="${x}" ${state.defaultTransport===x?'selected':''}>${escape(x==='public'?'Public transport':x.charAt(0).toUpperCase()+x.slice(1))}</option>`).join('')}</select></label><p class="small">Epping NSW always asks for the trip’s transport.</p><h2>Suggestions</h2>${preferenceCards()||'<p class="small">No new suggestions. Three separate days of explicit positive feedback are needed.</p>'}<details class="detail"><summary>Saved suggestion decisions</summary>${state.candidatePreferences.map(c=>`<p class="small">${escape(c.value||c.id)} · ${escape(c.status)}</p>`).join('')}${btn('Reset suggestion dismissals','candidate-reset')}</details>`;
-if(v==='dinner'){const excluded=[...moods].filter(m=>new RegExp('(?:not|no|avoid|without)\\s+'+m,'i').test(craving));const avoids=state.confirmedPreferences.filter(p=>p.kind==='avoid').map(p=>C.norm(p.value));const rows=state.userRecipes.filter(r=>!avoids.some(word=>r.ingredients.some(line=>C.norm(line).includes(word)))).map(r=>{const needs=C.plan([r],state.stockItems).filter(g=>g.essential);const missing=needs.filter(g=>!state.stockItems.some(s=>C.norm(s.name)===C.norm(g.name)&&s.amount!==0));const uncertain=needs.some(g=>g.confidence!=='exact'||!g.stockEnough);const status=missing.length?`Need ${missing.length} ingredient${missing.length===1?'':'s'}`:uncertain?'Check quantity':'Have everything';return {r,missing,status}}).filter(x=>(!stockOnly||!x.missing.length)&&[...moods].filter(m=>!excluded.includes(m)).every(m=>BloomRecipeMoods.get(x.r).includes(m))&&!excluded.some(m=>BloomRecipeMoods.get(x.r).includes(m)));const total=state.userRecipes.length;const stockEmpty=!state.stockItems||!state.stockItems.filter(s=>s&&s.amount!==0).length;const canMake=rows.filter(x=>!x.missing.length),almost=rows.filter(x=>x.missing.length>0&&x.missing.length<=2),other=rows.filter(x=>x.missing.length>2);const tagText=r=>BloomRecipeMoods.get(r).slice(0,3).map(m=>m==='high-protein'?'high protein':m).join(', ');const aiIn=(()=>{try{return !!(JSON.parse(localStorage.getItem('raikiba-sync-meta-v1')||'null')||{}).session}catch(e){return false}})();
+if(v==='dinner'){const excluded=[...moods].filter(m=>new RegExp('(?:not|no|avoid|without)\\s+'+m,'i').test(craving));const avoids=foodPreferencesForSuggestions().filter(p=>p.kind==='avoid').map(p=>C.norm(p.value)).filter(Boolean);const rows=state.userRecipes.filter(r=>!avoids.some(word=>r.ingredients.some(line=>C.norm(line).includes(word)))).map(r=>{const needs=C.plan([r],state.stockItems).filter(g=>g.essential);const missing=needs.filter(g=>!state.stockItems.some(s=>C.norm(s.name)===C.norm(g.name)&&s.amount!==0));const uncertain=needs.some(g=>g.confidence!=='exact'||!g.stockEnough);const status=missing.length?`Need ${missing.length} ingredient${missing.length===1?'':'s'}`:uncertain?'Check quantity':'Have everything';return {r,missing,status}}).filter(x=>(!stockOnly||!x.missing.length)&&[...moods].filter(m=>!excluded.includes(m)).every(m=>BloomRecipeMoods.get(x.r).includes(m))&&!excluded.some(m=>BloomRecipeMoods.get(x.r).includes(m)));const total=state.userRecipes.length;const stockEmpty=!state.stockItems||!state.stockItems.filter(s=>s&&s.amount!==0).length;const canMake=rows.filter(x=>!x.missing.length),almost=rows.filter(x=>x.missing.length>0&&x.missing.length<=2),other=rows.filter(x=>x.missing.length>2);const tagText=r=>BloomRecipeMoods.get(r).slice(0,3).map(m=>m==='high-protein'?'high protein':m).join(', ');const aiIn=(()=>{try{return !!(JSON.parse(localStorage.getItem('raikiba-sync-meta-v1')||'null')||{}).session}catch(e){return false}})();
 const card=({r,missing,status})=>{const line=[stockEmpty?'':status,tagText(r)].filter(Boolean).join(' · ');return `<article class="detail dinner-result">${recipePicture(r)}<h3>${escape(r.title)}</h3>${line?`<p class="small">${escape(line)}</p>`:''}<div class="action-row">${open('Open recipe','user-recipe-'+r.id)}${missing.length&&!stockEmpty?btn('Add to list','recipe-shopping',`data-id="${escape(r.id)}"`):''}</div></article>`};
 const pill=(label,m)=>btn(label,'mood',`data-mood="${m}" aria-pressed="${moods.has(m)}" class="dinner-preset${moods.has(m)?' on':''}"`);
 return `<div class="dinner-page">${header('What do you feel like?','Pick a mood, then a dish.')}<nav class="meal-chips" aria-label="Meal tools"><button type="button" class="meal-chip" data-action="open" data-view="dinner-request" data-reset-chips="1">New recipe</button><button type="button" class="meal-chip" data-action="open" data-view="receipt-scan">Receipt</button><button type="button" class="meal-chip" data-action="open" data-view="groceries">Shopping</button><button type="button" class="meal-chip" data-action="open" data-view="stock">Stock</button></nav><section class="dinner-saved"><div class="dinner-hotcold">${pill('Quick','quick')}${pill('Light','light')}${pill('Spicy','spicy')}${pill('Soupy','soupy')}${pill('Comforting','comforting')}${pill('Protein','high-protein')}</div>${excluded.length?`<p class="notice">Your text overrides these chips: ${escape(excluded.join(", "))}.</p>`:''}${moods.size?`<p class="dinner-clear">${btn('Clear filters','dinner-reset')}</p>`:''}${!total?`<div class="detail dinner-empty"><h3>No recipes saved yet</h3><p class="small">Add your first one with New recipe. Paste it, type it, or let AI fill it in.</p></div>`:''}${total&&!rows.length?`<div class="detail dinner-empty"><h3>No saved recipes match.</h3><p class="small">You have ${total} saved recipe${total===1?'':'s'}. Try another mood or clear the filters.</p></div>`:''}${stockEmpty&&rows.length?`<h2>Your recipes <span class="dinner-count">${rows.length}</span></h2>${rows.map(card).join('')}<div class="detail dinner-empty"><p class="small">Add a receipt or your stock and the dishes you can make now will move to the top.</p><div class="action-row">${btn('Add receipt','open','data-action="open" data-view="receipt-scan"')}${btn('Add stock','open','data-action="open" data-view="stock"')}</div></div>`:''}${!stockEmpty&&rows.length?`${canMake.length?`<h2>You can make now <span class="dinner-count">${canMake.length}</span></h2>${canMake.map(card).join('')}`:''}${almost.length?`<h2>Almost there <span class="dinner-count">${almost.length}</span></h2>${almost.map(card).join('')}`:''}${!canMake.length&&!almost.length?'<p class="capture-note">Nothing is within 2 items of ready. Your recipes are below.</p>':''}${other.length?`<details class="detail dinner-more-recipes"${!canMake.length&&!almost.length?' open':''}><summary>${canMake.length||almost.length?'More recipes':'Your recipes'} (${other.length})</summary>${other.map(card).join('')}</details>`:''}`:''}${avoids.length?'<p class="capture-note">Your saved ingredient-avoidance preferences also apply.</p>':''}</section>${aiIn?'':`<details class="detail dinner-new" ${dinnerNewOpen?'open':''}><summary>Ask ChatGPT instead</summary><p class="small">Get 3–5 short options in ChatGPT, choose one, then bring back its full recipe.</p><ol class="dinner-steps"><li>Describe what you feel like eating.</li><li>Copy the request into ChatGPT and choose an option.</li><li>Ask for its full recipe, then bring it back to save.</li></ol><label>What would you like? <span class="capture-optional">optional</span><textarea id="craving" rows="3" placeholder="e.g. a comforting dinner with tofu">${escape(craving)}</textarea></label><div class="action-row">${btn('Prepare request to copy','dinner-prompt')}${btn('Bring back chosen recipe','dinner-import')}</div><details class="dinner-text-filter"><summary>Use mood words from this text to filter saved recipes</summary><p class="capture-note">Only the six mood words above are recognised. For example, “not spicy” excludes spicy recipes. Detailed requests belong in ChatGPT.</p>${btn('Apply text to saved recipes','dinner-apply')}</details></details>`}</div>`}
@@ -2139,20 +2139,40 @@ function wx3Progress(){const t=wx3ProgressTab,ss=trainingEntries().filter(e=>e.k
  return header('Your progress','')+conceptXP()+wx3Tabs('progress',t)+`<section class="wx3-hc plain">${body}</section>${moveWeekCard()}<div class="wx3-links">${open('All records','wx3-records')}${open('Rewards','companion-rewards')}</div>`}
 const wx3PrevDV=detailView;
 detailView=function(v){try{if(v==='wx3-routine')return wx3Routine();if(v==='training-progress')return wx3Progress();if(v==='wx3-records')return wx3PrevDV('training-progress')}catch(err){console.error(err)}return wx3PrevDV(v)};
+const localPlanKey='raikiba-local-plan-v1';
+let localPlan=null;
+try{localPlan=readLocalPlan(JSON.parse(localStorage.getItem(localPlanKey)))}catch{}
+function readLocalPlan(input){
+ if(!input||input.version!==1||!Array.isArray(input.avoid)||input.avoid.length>30||
+    input.avoid.some(value=>typeof value!=='string'||!value.trim()||value.length>40))return null;
+ return {version:1,start:/^\d{4}-\d{2}-\d{2}$/.test(input.start)?input.start:null,avoid:[...new Set(input.avoid.map(value=>value.trim()))],
+  middayDrink:input.middayDrink===true,lowImpact:input.lowImpact===true,
+  career:input.career===true,gettingReady:input.gettingReady===true};
+}
+function foodPreferencesForSuggestions(){
+ return [...state.confirmedPreferences,...(localPlan?.avoid||[]).map(value=>({kind:'avoid',value}))];
+}
 // Wedding Ready uses the same Today render, validated record, sync and backup path as existing habits.
 if(window.WeddingQuestUI){
  const Q=window.WeddingQuest,U=window.WeddingQuestUI,details=new Set();
  let archiveQueued=false,lastWeddingDay='',lastWeddingWindow='',greetedDay='';
- const greetingKey='raikiba-morning-greeted';
- function morningGreeting(day){
+ const greetingKey='raikiba-morning-greeted',entryKey='raikiba-day-entry-v1';
+ let firstEntry=null;
+ try{firstEntry=JSON.parse(localStorage.getItem(entryKey))}catch{}
+ function firstArrival(day,order){
+  if(order.includes('rest')||firstEntry?.day===day)return '';
+  const now=new Date();
+  firstEntry={day,minute:now.getHours()*60+now.getMinutes()};
+  try{localStorage.setItem(entryKey,JSON.stringify(firstEntry))}catch{}
   if(greetedDay===day)return '';
   greetedDay=day;
   try{
    if(localStorage.getItem(greetingKey)===day)return '';
    localStorage.setItem(greetingKey,day);
   }catch{}
+  const greeting=now.getHours()<12?'Good morning, Boss.':'Welcome, Boss.';
   setTimeout(()=>content.querySelector('.wedding-morning')?.remove(),5000);
-  return '<p class="wedding-morning" role="status">Good morning, Boss.</p>';
+  return `<p class="wedding-morning" role="status">${greeting}</p>`;
  }
  let wakeTime='07:00',sleepHours='8',lighterDay='',focusBlock=null;
  const sleepPlanKey='raikiba-wedding-schedule-v1';
@@ -2163,10 +2183,28 @@ if(window.WeddingQuestUI){
   previous.setDate(previous.getDate()-1);
   return C.date(previous);
  }
+ function assignmentsForToday(day){
+  const tasks=Q.assignments(day);
+  if(!tasks)return day>Q.END&&localPlan?.career&&state.weddingQuest?.habits?{focus:Q.careerAssignment(day)}:null;
+  if(!localPlan?.gettingReady)return tasks;
+  const index=Math.max(0,Math.round((Date.parse(day)-Date.parse(localPlan.start||Q.START))/86400000))%3;
+  return {...tasks,prep:['Test your light-base makeup in daylight.','Try your hair with the neckline you’ll wear.','Try on the outfit with the shoes and underlayers you plan to wear.'][index],
+   prepView:['appearance-base','wedding-hair','wedding-dress'][index]};
+ }
  function weddingWindow(day){
-  const now=new Date();
-  return Q.questOrder(now.getHours()*60+now.getMinutes(),
-   Q.seasonal(day)?Q.sleepTarget(day,sleepPlan):null,Q.sleepTarget(lastNight(),sleepPlan),Q.seasonal(day));
+  const now=new Date(),tasks=assignmentsForToday(day);
+  const minute=now.getHours()*60+now.getMinutes();
+  const order=Q.questOrder(minute,Q.seasonal(day)?Q.sleepTarget(day,sleepPlan):null,
+   Q.sleepTarget(lastNight(),sleepPlan),!!tasks).filter(key=>key!=='prep'||tasks?.prep);
+  if(localPlan?.middayDrink&&minute>=660&&minute<900&&order.includes('move')&&
+   (firstEntry?.day!==day||firstEntry.minute>=660))return ['morning',...order];
+  return order;
+ }
+ function middayDrinkNote(day){
+  if(!localPlan?.middayDrink)return '';
+  const target=Q.sleepTarget(day,sleepPlan);
+  if(target&&target.bed>=720&&target.bed-360<720)return 'At noon, try decaf or a caffeine-free drink. Your planned bedtime is less than six hours away.';
+  return 'If you want caffeine, keep it to one small coffee or matcha around noon. Choose decaf or a caffeine-free drink later.';
  }
  function timeMinutes(value){
   const match=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(value);
@@ -2196,6 +2234,20 @@ if(window.WeddingQuestUI){
  });
  app.addEventListener('submit',event=>{
   const form=event.target;
+  if(form.id==='weddingLocalPlan'){
+   event.preventDefault();
+   const file=form.elements.plan.files[0],status=form.querySelector('[role="status"]');
+   if(!file||file.size>4096){status.textContent='Choose a RaiKiba plan file under 4 KB.';return}
+   file.text().then(raw=>{
+    const plan=readLocalPlan(JSON.parse(raw));
+    if(!plan)throw Error('Unrecognised plan.');
+    plan.start=localPlan?.start||C.date();
+    localStorage.setItem(localPlanKey,JSON.stringify(plan));
+    localPlan=plan;
+    render();
+   }).catch(()=>{status.textContent='Could not load this plan.'});
+   return;
+  }
   if(form.id==='weddingWindDown'){event.preventDefault();return}
   if(form.id!=='weddingSleepPlan')return;
   event.preventDefault();
@@ -2218,7 +2270,7 @@ if(window.WeddingQuestUI){
   'Keep coverage light around dry texture. Powder only where you get shiny and leave any open or irritated spot bare.'
  ];
  function weddingCook(recipe){
-  const avoided=state.confirmedPreferences.filter(item=>item.kind==='avoid').map(item=>C.norm(item.value)).filter(Boolean);
+  const avoided=foodPreferencesForSuggestions().filter(item=>item.kind==='avoid').map(item=>C.norm(item.value)).filter(Boolean);
   const stock=state.stockItems.filter(item=>!avoided.some(value=>C.norm(item.name).includes(value)));
   const {missing,check,swaps,pairing}=window.LevelUpFood.pantryMeals([recipe],stock,[],C)[0];
   const swap=swaps.find(item=>item.quantityKnown);
@@ -2235,6 +2287,7 @@ if(window.WeddingQuestUI){
     ${pairing.length?`<p class="small">Round out the meal with ${escape(pairing.join(' and '))}.</p>`:''}
     ${recipe.source==='RaiKiba everyday meals'&&recipe.notes?`<p class="small">${escape(recipe.notes)}</p>`:''}
     <p class="small">Have water with your meal. If you’re hungry later, try fruit with plain yoghurt, or wholegrain toast with hummus.</p>
+    ${localPlan?'<p class="small">Once you’ve finished, put leftovers away and wash up.</p>':''}
     ${btn('Log meal as cooked','recipe-cooked',`data-id="${escape(recipe.id)}"`)}</section>`;
  }
  function followStrengthWithEasyMovement(){
@@ -2242,7 +2295,7 @@ if(window.WeddingQuestUI){
   return trainingEntries().some(log=>log.date===yesterday&&(log.kind==='session'||log.kind==='set'));
  }
  function weddingNext(day,done,order){
-  const tasks=Q.assignments(day);
+  const tasks=assignmentsForToday(day);
   const key=order.find(item=>!done[item]);
   if(lighterDay===day&&order.includes('move')&&!done.move)return {title:'Take a recovery day',recovery:true,
    copy:'Rest, or take a short, comfortable walk.'};
@@ -2253,10 +2306,12 @@ if(window.WeddingQuestUI){
   if(key==='sleep')return {label:'Open bedtime plan',view:'wedding-wind-down',title:'Wind down tonight',
    copy:tasks&&!Q.sleepTarget(day,sleepPlan)?'Set tonight’s bedtime and gaming cutoff.':windDownSchedule(day)};
   if(key==='focus')return {label:'Start a 30-minute block',view:'wedding-focus',title:'Career focus',copy:'30 minutes'};
-  if(key==='prep')return {title:'One wedding task',copy:tasks.prep,report:{key:'prep',label:'I finished this task'}};
+  if(key==='prep')return tasks.prepView
+   ?{title:'Get ready',copy:tasks.prep,view:'wedding-ready-guide',label:'Open guide'}
+   :{title:'One wedding task',copy:tasks.prep,report:{key:'prep',label:'I finished this task'}};
   if(key==='meals'){
    const plan=window.LevelUpPlan?.dinnerFor(day);
-   const rows=window.LevelUpFood.pantryMeals(state.userRecipes,state.stockItems,state.confirmedPreferences,C);
+   const rows=window.LevelUpFood.pantryMeals(state.userRecipes,state.stockItems,foodPreferencesForSuggestions(),C);
    const planned=plan&&rows.find(row=>row.recipe.id===plan.id);
    const daytime=new Set(BloomRecipeDrafts.everyday.filter(item=>/breakfast|lunch/.test(item.occasion)).map(item=>item.key));
    const dinnerRows=rows.filter(row=>!daytime.has(row.recipe.draftKey));
@@ -2272,7 +2327,7 @@ if(window.WeddingQuestUI){
   if(wx3Pause())return {label:'Open recovery options',view:'wedding-home',copy:'Take an easier day and keep your progress.'};
   if(kneeActive())return {label:'Open rehab',view:'training-knee',copy:'Follow your prescribed plan or choose easy movement.'};
   if(activeDraft())return {label:'Resume workout',view:'workout-active',copy:'Your recorded sets are waiting.'};
-  return followStrengthWithEasyMovement()
+  return (localPlan?.lowImpact||followStrengthWithEasyMovement())
    ? {title:'Easy movement',label:'Start easy',view:'wedding-home',copy:'A five-minute walk if comfortable.'}
    : {label:'Train at home',view:'wedding-home',copy:'Start with one comfortable set.'};
  }
@@ -2285,7 +2340,7 @@ if(window.WeddingQuestUI){
   const dinnerEnds=sleep&&sleep.gaming>=720?Math.min(1140,sleep.gaming):1140;
   return [
    ['Morning','Get ready before gaming'],
-   ['Midday',movement],
+   ['Midday',localPlan?.middayDrink?'Easy movement · Noon coffee or matcha':movement],
    ['Afternoon','30 min career focus · One wedding task'],
    ['Dinner',dinnerEnds<=1020?'Eat before wind-down':`17:00–${windDownTime(dinnerEnds)} · ${dinner?.title||'Pantry meal'}`],
    ['Evening',sleep?`Gaming off ${windDownTime(sleep.gaming)} · Bed ${windDownTime(sleep.bed)}`:'Skincare · Wind-down']
@@ -2319,19 +2374,47 @@ if(window.WeddingQuestUI){
   const todayContent=guided?html.replace(/<p class="today-sub today-sub-standalone">Kind to self<\/p>(<section class="today-care">[\s\S]*?<\/section>)/,
    (_,care)=>`<details class="today-offline" data-wedding-detail="care"${details.has('care')?' open':''}><summary>Optional care tools</summary>${care}</details>`)
    .replace(/<p class="today-sub today-sub-standalone">Training<\/p><section class="today-training">[\s\S]*?<\/section>/,''):html;
-  const greeting=order.includes('morning')?morningGreeting(day):'';
-  return greeting+U.render({quest,day,records,details,next,dayPlan:weddingDayPlan(day),level:C.trainingXP(state).level,lighter:lighterDay===day,canGoLighter:guided&&!done.move&&order.includes('move')})+todayContent;
+  const greeting=firstArrival(day,order);
+  return greeting+U.render({quest,day,records,details,next,dayPlan:weddingDayPlan(day),arrival:firstEntry?.day===day?windDownTime(firstEntry.minute):'',level:C.trainingXP(state).level,lighter:lighterDay===day,canGoLighter:guided&&!done.move&&order.includes('move')})+todayContent;
  };
  const beforeWeddingDetail=detailView;
  detailView=function(v){
+  if(v==='preferences')return beforeWeddingDetail(v)+open('Device plan','local-plan');
+  if(v==='local-plan')return header('Device plan','Stored in this browser.')+`<section class="detail">
+   <h2>On-device plan</h2>
+   ${localPlan?`<p>Plan active. Avoids: ${escape(localPlan.avoid.join(', ')||'none')}.</p>`:''}
+   <form id="weddingLocalPlan"><label>Load a RaiKiba plan <input type="file" name="plan" accept="application/json,.json" required></label>
+   <button class="subtle-button" type="submit">Load on this device</button><p role="status"></p></form>
+   ${localPlan?'<button class="subtle-button" type="button" data-clear-local-plan>Remove device plan</button>':''}
+   </section>`;
+  if(v==='appearance-base')return header('Light base','Try it in daylight.')+
+   `<section class="detail appearance-brief"><ol>
+    <li>Moisturise intact dry areas. Let moisturiser and SPF settle before applying makeup.</li>
+    <li>Tap on a thin layer of base with a clean sponge. Add concealer only where you want extra coverage.</li>
+    <li>Leave flaky areas unpowdered. If you need powder, press a little onto shiny areas only.</li>
+    </ol><details><summary>Irritated spot</summary><p>Keep makeup and actives off the area until it has healed. Don’t pick or try to extract bumps.</p></details></section>`+
+   open('Choose a look','appearance-looks');
+  if(v==='wedding-hair')return header('Hair rehearsal','Try a low twist with the dress neckline.')+
+   '<section class="detail"><p>Start with dry hair. Smooth the lengths, secure a low twist with your usual clip, then check the shape from the front and side.</p><p>Wear it for ten minutes to check for pulling or slipping.</p></section>'+
+   open('Full hair routine','appearance-hair');
+  if(v==='wedding-dress')return header('Dress rehearsal','Try the whole outfit before the day.')+
+   '<section class="detail"><p>Put on the shoes and underlayers you plan to wear. Walk, sit and take a photo in daylight. Note one adjustment that would make the outfit more comfortable.</p></section>';
+  if(v==='wedding-ready-guide'){
+   const day=C.date(),task=assignmentsForToday(day);
+   if(!task?.prepView)return beforeWeddingDetail('beauty');
+   return detailView(task.prepView)+`<div class="action-row" data-day="${day}">
+    <button type="button" class="subtle-button" data-wedding="prep" data-value="true">Finish today’s task</button></div>`;
+  }
   if(v.startsWith('wedding-cook-')){
    const recipe=state.userRecipes.find(item=>item.id===v.slice('wedding-cook-'.length));
    return recipe?weddingCook(recipe):beforeWeddingDetail('dinner');
   }
-  if(v==='appearance-morning'&&Q.seasonal(C.date())){
+  if(v==='appearance-morning'&&(Q.seasonal(C.date())||localPlan)){
    const note='<p class="capture-note">Before gaming: finish this routine and any prescribed eye care that’s due. Screen break every 20 min.</p>';
    const makeup=`<details class="detail"><summary>Applying makeup?</summary>${lightBaseSteps.map(step=>'<p>'+escape(step)+'</p>').join('')}</details>`;
-   return beforeWeddingDetail(v).replace('<div class="routine-flow">',note+'<div class="routine-flow">')+makeup;
+   const drink=new Date().getHours()>=11&&new Date().getHours()<15?middayDrinkNote(C.date()):'';
+   return beforeWeddingDetail(v).replace('<div class="routine-flow">',note+'<div class="routine-flow">')+
+    (drink?`<p class="small">${escape(drink)}</p>`:'')+makeup;
   }
   if(v==='appearance-evening'&&Q.seasonal(C.date())){
    const note='<p class="capture-note">Let any irritated areas settle. Skip squeezing, picking or trying to extract spots.</p>';
@@ -2342,7 +2425,7 @@ if(window.WeddingQuestUI){
    `<div class="action-row">${open('Cook from your pantry','pantry-meals')}${open('Everyday meals','everyday-meals')}</div>`;
   if(v==='everyday-meals'){
    const ideas=BloomRecipeDrafts.everyday.map(recipe=>({...recipe,id:recipe.key}));
-   const rows=window.LevelUpFood.pantryMeals(ideas,state.stockItems,state.confirmedPreferences,C);
+   const rows=window.LevelUpFood.pantryMeals(ideas,state.stockItems,foodPreferencesForSuggestions(),C);
    const ranked=new Map(rows.map(({recipe},index)=>[recipe.key,index]));
    if(!rows.length)return header('Everyday meals','None of these ideas match your saved food preferences.')+open('Your recipes','dinner');
    return header('Everyday meals','Quick options for breakfast, lunch and dinner.')+
@@ -2363,7 +2446,7 @@ if(window.WeddingQuestUI){
     </section>`;
   }
   if(v==='pantry-meals'){
-   const rows=window.LevelUpFood.pantryMeals(state.userRecipes,state.stockItems,state.confirmedPreferences,C);
+   const rows=window.LevelUpFood.pantryMeals(state.userRecipes,state.stockItems,foodPreferencesForSuggestions(),C);
    return header('Cook from your pantry','Start with saved meals that use more of what you have.')+
     (rows.length?rows.slice(0,3).map(({recipe,missing,check,pairing,swaps})=>{
      const gaps=missing.map(item=>escape(item.suggested||item.name)).join(', ');
@@ -2379,14 +2462,12 @@ if(window.WeddingQuestUI){
     }).join(''):'<p class="small">Add a recipe to see suggestions that use your stock.</p>')+
     open('Everyday meals','everyday-meals')+open('All meals','dinner')+open('View stock','stock');
   }
-  if(v==='beauty'&&Q.seasonal(C.date()))return beforeWeddingDetail(v)+
-   `<details class="detail wedding-prep"><summary>Rehearse your event look</summary>
-    <ol><li>Choose a look using products you already own.</li>${lightBaseSteps.map(step=>'<li>'+escape(step)+'</li>').join('')}
-    <li>Check the result in daylight.</li>
-    <li>Set aside the products and tools that worked so they’re ready on the day.</li></ol>
-    ${open('Choose a look to practise','appearance-looks')}</details>`;
+  if(v==='beauty')return beforeWeddingDetail(v)+
+   `<details class="detail wedding-prep"><summary>Get ready</summary>
+    <div class="action-row">${open('Light base','appearance-base')}${open('Hair rehearsal','wedding-hair')}${open('Dress rehearsal','wedding-dress')}</div>
+   </details>`;
   if(v==='wedding-focus'){
-   const day=C.date(),assignment=Q.assignments(day);
+   const day=C.date(),assignment=assignmentsForToday(day);
    if(!assignment)return header('Career focus','The seasonal focus block has ended.');
    if(state.weddingQuest?.days[day]?.focus)return header('Career focus complete',assignment.focus);
    const started=focusBlock?.day===day?focusBlock.started:null;
@@ -2439,7 +2520,7 @@ if(window.WeddingQuestUI){
    open('Open rehab','training-knee')+recovery;
   const today=C.date();
   const logs=trainingEntries().filter(log=>log.kind==='set'&&log.date<=today);
-  const easierDay=!kneeActive()&&followStrengthWithEasyMovement();
+  const easierDay=!kneeActive()&&(!!localPlan?.lowImpact||followStrengthWithEasyMovement());
   const warmup=kneeActive()
    ?'<p>Follow your prescribed rehab first. Keep other movement within the limits you’ve been given.</p>'+
      open('Open rehab','training-knee')
@@ -2472,7 +2553,7 @@ if(window.WeddingQuestUI){
   const elapsed=Math.max(0,Date.now()-started);
   if(elapsed>=1800000)return '30-minute block complete.';
   const remaining=Math.ceil((1800000-elapsed)/60000);
-  return elapsed>=1200000?`${remaining} minutes left · Take a short screen break if you haven’t yet.`:`${remaining} minutes left.`;
+  return elapsed>=1200000?`${remaining} minutes left · Look into the distance for 20 seconds and blink gently.`:`${remaining} minutes left.`;
  }
  function updateFocusTimer(){
   const status=content.querySelector('#weddingFocusTime');
@@ -2487,10 +2568,15 @@ if(window.WeddingQuestUI){
   const expected=el.dataset.wedding==='sleep'?lastNight():C.date();
   if(el.closest('[data-day]')?.dataset.day!==expected){render();return}
   if(!commit(s=>edit(s.weddingQuest??=Q.fresh())))return;
+  if(view==='wedding-ready-guide')view='';
   render();
   (content.querySelector(`[data-wedding="${el.dataset.wedding}"]`)||content.querySelector('#wedding-heading'))?.focus({preventScroll:true});
  }
  app.addEventListener('click',e=>{
+  if(e.target.closest('[data-clear-local-plan]')){
+   try{localStorage.removeItem(localPlanKey);localPlan=null;render()}catch{}
+   return;
+  }
   if(e.target.closest('[data-wedding-focus]')){
    focusBlock={day:C.date(),started:Date.now()};
    render();
@@ -2508,7 +2594,8 @@ if(window.WeddingQuestUI){
   if(!el)return;
   const key=el.dataset.wedding,value=el.dataset.value==='true';
   if(key==='focus'&&(focusBlock?.day!==C.date()||Date.now()-focusBlock.started<1800000))return;
-  if(['focus','prep','sleep'].includes(key)&&(!Q.seasonal(C.date())||!state.weddingQuest?.joined))return;
+  if(['prep','sleep'].includes(key)&&(!Q.seasonal(C.date())||!state.weddingQuest?.joined))return;
+  if(key==='focus'&&(!assignmentsForToday(C.date())||!state.weddingQuest?.joined))return;
   weddingEdit(el,quest=>{
    if(key==='join'||key==='leave')quest.joined=quest.habits=key==='join';
    else if(key==='habits')quest.habits=value;
