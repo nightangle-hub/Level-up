@@ -213,3 +213,9 @@ To roll back, restore the app files from `3d4a525` in a new commit and issue a f
 Audited the five live tabs with sample records, then checked the changes in phone-width Chromium. Day ahead shows the day’s guidance. The optional plan-file import is under More → Settings & backups → Advanced. Food has one set of receipt, stock and shopping shortcuts and houses the optional reflection with food history. Train identifies its Foundation workout plans, and the training-break labels explain the effect on training and streaks. Removed an expired fixed appointment from the Knee plan display.
 
 Preview only. Roll back with a revert and a new service-worker cache name. Existing notes, logs and XP continue to use their current records.
+
+## Simpler Today and Train
+
+Kept Go offline and spaced the Today cards. Removed the read-only Foundation overview and meal shortcut from Train. The guided workouts, Home A/B and training history remain available. Removed the plan-file importer and new wedding-note forms. Already imported preferences continue to personalise guidance. Settings shows their controls only when applicable, and existing encrypted wedding notes can still be unlocked on their original device.
+
+Verified card separation at 320, 390 and 1440 px. Preview rollback uses a revert and a fresh service-worker cache name. The existing local preference and note records remain compatible.

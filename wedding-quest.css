@@ -4,7 +4,6 @@
 .wedding-quest li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
 .wedding-quest li > div:first-child { flex: 1 1 130px; min-width: 0; }
 .wedding-quest .small { line-height: 1.4; }
-.wedding-quest .wedding-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .wedding-quest .subtle-button { min-height: 44px; }
 .wedding-quest progress { width: 100%; height: 8px; accent-color: var(--xp, var(--accent)); }
 .wedding-quest details { margin-top: 8px; }
@@ -45,7 +44,7 @@
 .wedding-level { border: 1px solid var(--border); border-radius: 20px; padding: 5px 10px; font-size: 13px; white-space: nowrap; }
 .wedding-level small { display: block; color: var(--muted); text-align: center; font-size: 11px; }
 .wedding-current { min-width: 0; }
-.app .wedding-result { display: flex; align-items: center; gap: 9px; margin-bottom: 8px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 13px; background: var(--soft); font-size: 13px; }
+.app .wedding-result { display: flex; align-items: center; gap: 9px; margin-bottom: 14px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 13px; background: var(--soft); font-size: 13px; }
 .wedding-result span { display: block; color: var(--muted); font-size: 12px; }
 .wedding-result img { flex: none; object-fit: contain; }
 body:has(.wedding-result) > :is(.lu-xpbar, .lu-xpfloat, .lu-spark) { display: none; }
@@ -97,7 +96,15 @@ body:has(.wedding-result) > :is(.lu-xpbar, .lu-xpfloat, .lu-spark) { display: no
 .wedding-day-links { display: flex; flex-wrap: wrap; gap: 0 16px; }
 .app .wedding-quest summary:focus-visible,
 .app .wedding-guide summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
-.app .wedding-quest ~ .today-offline { margin-top: 0; border-top: 1px solid var(--border); }
+.app #content:has(> .wedding-quest) > .today-offline {
+  margin-top: 16px;
+  padding-inline: 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+}
+.app #content > .wedding-quest ~ .today-offline-card { margin-top: 16px; }
+.app #content > .wedding-quest ~ #luToday { margin-top: 16px; }
 .app .wedding-guide { padding: 18px; }
 .app .wedding-guide p:first-child { margin-top: 0; }
 .app .wedding-guide p:last-child { margin-bottom: 0; }
@@ -107,10 +114,6 @@ body:has(.wedding-result) > :is(.lu-xpbar, .lu-xpfloat, .lu-spark) { display: no
 .app .wedding-instructions dd { margin: 0; }
 .app .wedding-instructions + details { margin-top: 12px; border-top: 1px solid var(--border); }
 .app .wedding-instructions + details p { color: var(--muted); }
-.app .wedding-device-actions { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; }
-.app .wedding-device-actions .wedding-settings-link { text-align: left; }
-.app #weddingLocalPlan input { margin-bottom: 8px; }
-.app #weddingLocalPlan [role="status"]:empty { margin: 0; }
 .app .everyday-filter { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
 .app .everyday-filter select { width: auto; max-width: 100%; min-height: 44px; margin: 0; }
 .app .home-set-actions { display: flex; align-items: end; flex-wrap: wrap; gap: 8px 12px; }
@@ -123,6 +126,7 @@ body:has(.wedding-result) > :is(.lu-xpbar, .lu-xpfloat, .lu-spark) { display: no
 }
 @media (max-width: 999px) {
   html:has(.app:not(.intro)) { scroll-padding-block-end: calc(86px + env(safe-area-inset-bottom, 0px)); }
+  .wedding-current + .wedding-support { margin-top: 16px; }
 }
 @media (min-width: 1000px) {
   .app .wedding-quest, .app .wedding-quest ~ .today-offline, .app .wedding-quest ~ .today-offline-card { width: 100%; max-width: 960px; }

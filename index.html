@@ -1312,16 +1312,11 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-action^="workou
 
 // Explicit owner request: connect meals to strength/recomposition without prescribing targets.
 // This request preference is ephemeral; no recipe, pantry, budget or nutrition record is rewritten.
-let supportTrainingMeals=true;
-const foodBeforeTraining=detailView;
-detailView=function(v){let html=foodBeforeTraining(v);if(v==='training')html+=`<details class="detail training-meal-bridge"><summary>Meals alongside training</summary><p class="capture-note">Find a protein-centred dinner using your saved recipes, then review any shopping there.</p>${btn('Find dinner','training-meals')}</details>`;if(v==='dinner')html=html.replace('<summary>Ask ChatGPT instead</summary>',`<summary>Ask ChatGPT instead</summary><details class="detail training-food-support"><summary>Meals to support training</summary><label class="dinner-stock"><input id="supportTrainingMeals" type="checkbox" ${supportTrainingMeals?'checked':''}>Include strength and recomposition support in my ChatGPT request</label><p class="capture-note">Ask for a satisfying meal with a substantial protein source, vegetables and suitable carbohydrate foods. This adds guidance to the editable request; it does not certify saved recipes or set calorie/protein targets.</p></details>`);return (v==='training'||v==='split-plan')?'<div class="training-overview-ui">'+html+'</div>':html};
 const requestBeforeTraining=dinnerRequestView;
 const trainingMealGuidance='\n\nMEALS ALONGSIDE TRAINING\nI want meals that support strength, regular eating and gradual body recomposition. Suggest satisfying full meals with a substantial protein ingredient, vegetables and suitable carbohydrate foods, using my recorded stock and confirmed food preferences. Do not turn a garnish into a protein-centred meal. Do not infer my weight, energy needs, calorie deficit, protein-gram target, training completion or a target body shape. Do not promise targeted waist-fat loss, visible abs or a result by a deadline. No extreme restriction or automatic portion cutting. Existing stock-only, mood, budget, essential-extra and selection-before-recipe rules still apply. Do not claim a recipe has verified nutrition without a reliable calculation. These are meal ideas, not an individual medical diet.';
-dinnerRequestView=function(){if(supportTrainingMeals&&!dinnerRequest.includes('MEALS ALONGSIDE TRAINING'))dinnerRequest+=trainingMealGuidance;return requestBeforeTraining()};
-app.addEventListener('change',e=>{if(e.target.id==='supportTrainingMeals')supportTrainingMeals=e.target.checked});
+dinnerRequestView=function(){if(!dinnerRequest.includes('MEALS ALONGSIDE TRAINING'))dinnerRequest+=trainingMealGuidance;return requestBeforeTraining()};
 
 // One contextual link; recipe filters and shopping stay in Dinner.
-app.addEventListener('click',e=>{const b=e.target.closest('[data-action="training-meals"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();moods.clear();moods.add('high-protein');craving='';stockOnly=false;view='dinner';render()},true);
 
 // Floating companion presentation. Real XP stays in the existing training records.
 (()=>{
@@ -1604,7 +1599,6 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-action^="missio
 @media(max-width:380px){.bottom button{font-size:10.5px!important}}
 .app .header .offline-pill{display:inline-flex;margin:8px 0 0!important;padding:6px 12px!important;min-height:36px!important;font-size:11px!important}
 .app .header{margin-bottom:26px}
-.app .wx3-duo{display:flex;gap:10px}.app .wx3-duo .concept-row{flex:1;margin:0 0 4px;min-width:0}
 @media(prefers-reduced-motion:reduce){.wx3-ring .fg{transition:none}}
 `;document.head.append(st)}
 const wx2Target=t=>{const s=String(t);let m=s.match(/×\s*(\d+)\s*[–-]\s*(\d+)/);if(m)return m[1]+' to '+m[2]+' reps';m=s.match(/×\s*(\d+)\s+each side/);if(m)return m[1]+' each side';m=s.match(/×\s*(\d+)/);return m?m[1]+' reps':''};
@@ -1632,7 +1626,7 @@ document.addEventListener('raikiba-offline-changed',ev=>{try{const on=!!(ev.deta
 const wx3Pop=(els,cls='wx3-pop')=>{try{for(const e of els){if(!e)continue;e.classList.remove(cls);void e.offsetWidth;e.classList.add(cls);setTimeout(()=>e.classList.remove(cls),900)}}catch(e){}};
 const wx3Pause=()=>{try{const M=window.LevelUpMissions,t=C.date();return (M&&M.load&&(M.load().pauses||[]).find(p=>p.from<=t&&(!p.to||p.to>=t)))||null}catch(e){return null}};
 const wx3RestOff=()=>{try{return localStorage.getItem('raikiba-rest-off')==='1'}catch(e){return false}};
-let wx3RestState=null,wx3RoutineTab=0,wx3ProgressTab=0;
+let wx3RestState=null,wx3ProgressTab=0;
 function wx3RestHide(){if(!wx3RestState)return;clearInterval(wx3RestState.timer);wx3RestState.el.remove();wx3RestState=null}
 function wx3RestTick(){const s=wx3RestState;if(!s)return;const left=s.end-Date.now();if(left<=0){wx3RestHide();return}s.el.querySelector('.wx3-rest-num').textContent=Math.ceil(left/1000);s.el.querySelector('.fg').setAttribute('stroke-dashoffset',String(Math.round(628.3*(1-left/s.total)*10)/10))}
 function wx3RestShow(seconds,nextText){wx3RestHide();if(wx3RestOff())return;const el=document.createElement('div');el.className='wx3-rest'+(app.classList.contains('dark')?' dark':'');el.setAttribute('role','dialog');el.setAttribute('aria-label','Rest');el.innerHTML=`<p class="wx3-rest-eyebrow">REST</p><div class="wx3-ring"><svg viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="100" class="bg"></circle><circle cx="110" cy="110" r="100" class="fg" stroke-dasharray="628.3" stroke-dashoffset="0" transform="rotate(-90 110 110)"></circle></svg><div class="wx3-rest-num">${seconds}</div></div><p class="wx3-rest-next">${escape(nextText)}</p><div class="wx3-rest-actions"><button type="button" data-r="add">+15 s</button><button type="button" data-r="skip">Skip rest</button></div>`;document.body.append(el);const st={el,end:Date.now()+seconds*1000,total:seconds*1000};st.timer=setInterval(wx3RestTick,250);wx3RestState=st;el.addEventListener('click',ev=>{const b=ev.target.closest('button[data-r]');if(!b)return;if(b.dataset.r==='skip')wx3RestHide();else{st.end+=15000;st.total+=15000;wx3RestTick()}});wx3RestTick();const sk=el.querySelector('[data-r="skip"]');if(sk)sk.focus()}
@@ -1660,7 +1654,7 @@ const wx3PrevWorkoutView=workoutView;
 workoutView=function(){const d=workoutDraft();if(d&&d.v===2){try{const n=wx3Items(d).length,index=Math.max(0,Math.min(missionPosition(d),n));return index>=n?wx3Review(d):wx3Mission(d,index)}catch(err){console.error(err)}}return wx3PrevWorkoutView()};
 function wx3Go(d,index){d.missionIndex=Math.max(0,Math.min(wx3Items(d).length,index));if(commit(s=>s.trainingWorkoutDraft=d)){trainingFeedback='';wx3RestHide();view='workout-active';render()}}
 app.addEventListener('click',e=>{const b=e.target.closest('[data-wx3]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const a=b.dataset.wx3;try{
- if(a==='tab'){if(b.dataset.which==='routine')wx3RoutineTab=Number(b.dataset.i)||0;else wx3ProgressTab=Number(b.dataset.i)||0;render();return}
+ if(a==='tab'){wx3ProgressTab=Number(b.dataset.i)||0;render();return}
  if(a==='resttoggle'){try{localStorage.setItem('raikiba-rest-off',wx3RestOff()?'0':'1')}catch(err){}render();return}
  const d=rememberWorkoutFields()||structuredClone(workoutDraft());if(!d||d.v!==2)return;const items=wx3Items(d);
  if(a==='remove'){const ci=wx3Base(d)+(d.extras||[]).length-1;if(!(d.extras||[]).length||[0,1,2].some(q=>d.done[ci+'-'+q]))return;d.extras=d.extras.slice(0,-1);for(let q=0;q<3;q++)delete d.values[ci+'-'+q];return wx3Go(d,wx3Items(d).length)}
@@ -1699,7 +1693,7 @@ function conceptTrainingCard(home=false){const d=activeDraft(),next=nextFoundati
  return `<section class="wx3-card"><p class="wx3-eye"><span>NEXT UP</span><span class="wx2-xp">+30 XP</span></p><h2>${name}</h2><p class="sub">${escape(f.purpose)} · ${n} exercises · 3 sets each</p>${btn('Start workout','workout-start',`data-plan="${next}"`).replace(/class="/,'class="wx3-go ')}</section>`}
 const beforeConceptMain=mainView;
 mainView=function(){
- if(state.page==='today'){const careToday=window.LevelUpMissions?.careToday?window.LevelUpMissions.careToday():new Set();const CI=p=>'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';const CARE=[['rest','Rested well',CI('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>')],['water','Water',CI('<path d="M12 3.5c3.2 4 5.5 6.6 5.5 9.5a5.5 5.5 0 0 1-11 0c0-2.9 2.3-5.5 5.5-9.5z"/>')],['walk','Walked',CI('<ellipse cx="9" cy="8" rx="2.6" ry="4"/><ellipse cx="16" cy="15.5" rx="2.6" ry="4"/>')],['cat','Cat time',CI('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>')],['air','Fresh air',CI('<path d="M3 9h11a2.5 2.5 0 1 0-2.5-2.5M3 14h15a2.5 2.5 0 1 1-2.5 2.5"/>')],['calm','Calm minute',CI('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>')],['thanks','Said thanks',CI('<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>')],['reach','Reached out',CI('<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3.5 7.5l8.5 6.5 8.5-6.5"/>')]];const careRow=(window.LevelUpMissions&&window.LevelUpMissions.status?window.LevelUpMissions.status(state).rows.find(r=>r.id==='care'):null),careDays=careRow?careRow.have:0;const M=window.LevelUpMissions,ac=M&&M.load&&M.load().pauses?.find?.(p=>p.from<=C.date()&&(!p.to||p.to>=C.date()));const offlineCard=ac?`<section class="today-offline-card"><p class="today-sub">Training break active</p><p class="small">Since ${escape(ac.from)}${ac.to?', until '+escape(ac.to):''}. Your streak is safe.</p><button class="subtle-button" type="button" data-lu-resume="1">Resume</button></section>`:`<details class="today-offline"><summary>Take a training break</summary><label>Reason<select id="luPauseReason"><option value="holiday">Holiday</option><option value="injury">Injury</option><option value="other">Other</option></select></label><label>Back on (optional)<input type="date" id="luPauseTo" min="${escape(C.date())}"></label><button class="subtle-button" type="button" data-lu-pause="1">Start break</button></details>`;return `${storageBlocked?'<div class="notice" role="alert">Saving is paused to preserve your data.'+btn('Export recovery backup','export')+'</div>':''}<p class="today-sub today-sub-standalone">Kind to self</p><section class="today-care"><div class="care-chips">${CARE.map(([k,label,glyph])=>`<button type="button" class="care-chip${careToday.has(k)?' on':''}" data-action="care-tap" data-kind="${k}" aria-pressed="${careToday.has(k)}"><span class="care-glyph" aria-hidden="true">${glyph}</span>${escape(label)}</button>`).join('')}</div><p class="care-note care-count"><span>${careDays} of 7 days this week</span><span>${careDays>=2?'+5 XP earned':'Two days earns +5 XP'}</span></p></section>${activeDraft()?'<p class="today-sub today-sub-standalone">Training</p><section class="today-training"><button type="button" class="today-train-btn" data-action="open" data-view="workout-active">Resume workout</button></section>':''}${offlineCard}`}
+ if(state.page==='today'){const careToday=window.LevelUpMissions?.careToday?window.LevelUpMissions.careToday():new Set();const CI=p=>'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';const CARE=[['rest','Rested well',CI('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>')],['water','Water',CI('<path d="M12 3.5c3.2 4 5.5 6.6 5.5 9.5a5.5 5.5 0 0 1-11 0c0-2.9 2.3-5.5 5.5-9.5z"/>')],['walk','Walked',CI('<ellipse cx="9" cy="8" rx="2.6" ry="4"/><ellipse cx="16" cy="15.5" rx="2.6" ry="4"/>')],['cat','Cat time',CI('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>')],['air','Fresh air',CI('<path d="M3 9h11a2.5 2.5 0 1 0-2.5-2.5M3 14h15a2.5 2.5 0 1 1-2.5 2.5"/>')],['calm','Calm minute',CI('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>')],['thanks','Said thanks',CI('<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>')],['reach','Reached out',CI('<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3.5 7.5l8.5 6.5 8.5-6.5"/>')]];const careRow=(window.LevelUpMissions&&window.LevelUpMissions.status?window.LevelUpMissions.status(state).rows.find(r=>r.id==='care'):null),careDays=careRow?careRow.have:0;const M=window.LevelUpMissions,ac=M&&M.load&&M.load().pauses?.find?.(p=>p.from<=C.date()&&(!p.to||p.to>=C.date()));const offlineCard=ac?`<section class="today-offline-card"><p class="today-sub">Training break active</p><p class="small">Since ${escape(ac.from)}${ac.to?', until '+escape(ac.to):''}. Your streak is safe.</p><button class="subtle-button" type="button" data-lu-resume="1">Resume</button></section>`:`<details class="today-offline"><summary>Go offline</summary><label>Reason<select id="luPauseReason"><option value="holiday">Holiday</option><option value="injury">Injury</option><option value="other">Other</option></select></label><label>Back on (optional)<input type="date" id="luPauseTo" min="${escape(C.date())}"></label><button class="subtle-button" type="button" data-lu-pause="1">Start break</button></details>`;return `${storageBlocked?'<div class="notice" role="alert">Saving is paused to preserve your data.'+btn('Export recovery backup','export')+'</div>':''}<p class="today-sub today-sub-standalone">Kind to self</p><section class="today-care"><div class="care-chips">${CARE.map(([k,label,glyph])=>`<button type="button" class="care-chip${careToday.has(k)?' on':''}" data-action="care-tap" data-kind="${k}" aria-pressed="${careToday.has(k)}"><span class="care-glyph" aria-hidden="true">${glyph}</span>${escape(label)}</button>`).join('')}</div><p class="care-note care-count"><span>${careDays} of 7 days this week</span><span>${careDays>=2?'+5 XP earned':'Two days earns +5 XP'}</span></p></section>${activeDraft()?'<p class="today-sub today-sub-standalone">Training</p><section class="today-training"><button type="button" class="today-train-btn" data-action="open" data-view="workout-active">Resume workout</button></section>':''}${offlineCard}`}
  if(state.page==='library')return `${storageBlocked?'<div class="notice" role="alert">Saving is paused to preserve your data.'+btn('Export recovery backup','export')+'</div>':''}<section class="hero concept-hero"><p class="micro">MORE</p><h1>Your little corner.</h1></section>${conceptRow('Companion & rewards','','companion-rewards')}${conceptRow('Settings & backups','','settings')}`;
  let html=beforeConceptMain();if(state.page==='week')html=html.replace('Move with intention.','Room for your rhythm.').replace('EVERY OTHER DAY · FLEXIBLE SCHEDULE','YOUR WEEK · AT YOUR PACE').replace('Your starting rhythm is every other day. Strength and core are your progression focus.','A → rest day(s) → B. Two visits are a useful starting week; build from there.');return html;
 };
@@ -1750,19 +1744,15 @@ const beforeConceptDetail=detailView;
 detailView=function(v){
  let html=beforeConceptDetail(v);
  if(v==='training'||v==='split-plan'){
-  const template=document.createElement('template');template.innerHTML=html;
-  const earlier=template.content.querySelectorAll('details.detail'),notes=[...earlier].find(el=>el.querySelector('summary')?.textContent.includes('Earlier routines'))?.outerHTML||'';
-  const meal=template.content.querySelector('.training-meal-bridge')?.outerHTML||'';
   const home=nextHome(),gym=conceptTrainingCard();
   const openHome=conceptRow(homeFirst()?home.title:'Train at home',homeFirst()?home.focus:'Short sessions without gym machines',home.view);
-  const routine=conceptRow('Foundation workout plans','','wx3-routine');
   const progress=conceptRow('Your progress','','training-progress');
-  const gymSection=`<details class="detail"><summary>${activeDraft()?'Gym workouts · In progress':'Gym workouts'}</summary>${wx3Pause()?'':gym}${routine}</details>`;
+  const gymSection=`<details class="detail"><summary>${activeDraft()?'Gym workouts · In progress':'Gym workouts'}</summary>${gym}</details>`;
   return `<div class="concept-training">${header('Choose your activity.','')}${conceptXP()}${wx3Pause()?.reason==='injury'?kneeRow():''}
    ${homeFirst()?(wx3Pause()?gym:openHome):(gym+(!wx3Pause()?openHome:''))}
    ${wx3Pause()?.reason==='injury'?'':kneeRow()}${moveWeekCard()}
-   ${homeFirst()?gymSection+progress:`<div class="wx3-duo">${routine}${progress}</div>`}
-   ${conceptRow('Log something else','Walk, dance, class, bike','training-free')}${meal}</div>`;
+   ${homeFirst()&&!wx3Pause()?gymSection:''}${progress}
+   ${conceptRow('Log something else','Walk, dance, class, bike','training-free')}</div>`;
  }
  if(v==='dinner'){
   /* step 2: new Pick a meal view handles its own layout, so skip the "What are you planning?" occasion picker */
@@ -2037,7 +2027,6 @@ document.addEventListener('submit',e=>{
  }catch(err){personalSaveStatus(form,err.message)}
 },true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-action],[data-page]');if(!b)return;const a=b.dataset.action;if(a!=='shopping-undo'&&!['shopping-pick-recipe'].includes(a)&&!(a==='open'&&b.dataset.view==='groceries'))shoppingUndoVisible=false;
- if(a==='training-meals'){e.preventDefault();e.stopImmediatePropagation();craving='A satisfying protein-centred meal with vegetables and suitable carbohydrates, supporting strength without restrictive targets.';dinnerRequest=makeMealPrompt();view='dinner-request';render();return}
  if(!a?.startsWith('cleanup-'))return;e.preventDefault();e.stopImmediatePropagation();
  if(a==='cleanup-meal-context'){copyPrompt(document.getElementById('mealContextText').value);return}
  if(a==='cleanup-stock-prompt'){copyPrompt(stockPrompt);return}
@@ -2305,16 +2294,14 @@ const beforeCalmCook=detailView;detailView=function(v){const html=beforeCalmCook
 
 /* Prize system addition. Existing app state and XP are read only here. */
 if(window.LevelUpPrizes){try{window.LevelUpPrizes.install({app,content,getXP:()=>C.trainingXP(state),getLegacyMist:()=>!!(state.trainingRewardReveals||[]).includes('mist-100'),getView:()=>view,wrapDetail:fn=>{const prior=detailView;detailView=v=>fn(v,prior(v))},afterRender:fn=>{const prior=render;render=function(){prior();fn()}},rerender:()=>render()})}catch{}}
-/* WX3 views (v121): one-screen routine and progress with an A/B switch. The older progress page stays available as "All records". */
-const wx3Tabs=(which,cur)=>`<div class="wx3-tabs" role="group" aria-label="Choose foundation">${foundationDrafts.map((f,i)=>`<button type="button" data-wx3="tab" data-which="${which}" data-i="${i}" aria-pressed="${cur===i}">${escape(f.title)}</button>`).join('')}</div>`;
-function wx3Routine(){const t=wx3RoutineTab,f=foundationDrafts[t],legs=!kneeActive(),main=WX3_MAIN[t],rows=main.map(([name,target],i)=>i===2&&!legs?'':`<div class="wx3-ex"><b>${escape(name)}${i===2?'<small>Light, pain-free range</small>':''}</b><span>${escape(target)}<br>rest 60 s</span></div>`).join('')+`<div class="wx3-ex"><b>Core, pick one<small>${t===1?'Plank taps · Dead bug · Hollow hold':'Dead bug · Hollow hold · Plank taps'}</small></b><span>3 sets<br>rest 45 s</span></div>`;
- return header('Your routine','Do A, rest, then B. Two visits a week is plenty.')+wx3Tabs('routine',t)+`<section class="wx3-hc"><div class="wx3-hc-top"><h2>${escape(f.purpose)}</h2><span class="wx2-xp">+30 XP</span></div>${rows}</section>${legs?'':'<p class="capture-note">Leg press is skipped while your knee plan is active.</p>'}<section class="wx3-notes"><p><b>Warm up</b> · 5 min brisk walk or march on the spot. No jumping.</p><p><b>Cardio</b> · 30 to 45 min of dance, walking, running or cycling, from Log something else. High impact moves are optional, knee permitting.</p><p><b>Habits</b> · Move most days (about 8,000 steps). Protein with each meal: fish, tofu, eggs or Greek yoghurt.</p></section>`}
+/* The Foundation progress view preserves the A/B switch and links to all records. */
+const wx3Tabs=cur=>`<div class="wx3-tabs" role="group" aria-label="Choose foundation">${foundationDrafts.map((f,i)=>`<button type="button" data-wx3="tab" data-i="${i}" aria-pressed="${cur===i}">${escape(f.title)}</button>`).join('')}</div>`;
 function wx3SetsOf(wid){const order=[],by={};for(const e of trainingEntries().filter(x=>x.kind==='set'&&x.workoutId===wid).sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)))){if(!by[e.exercise]){by[e.exercise]=[];order.push(e.exercise)}by[e.exercise].push(e)}return {order,by}}
 const wx3MaxLoad=a=>a&&a.length?Math.max(...a.map(x=>x.load==null?-1:x.load)):-1;
 function wx3Progress(){const t=wx3ProgressTab,ss=trainingEntries().filter(e=>e.kind==='session'&&e.planId==='foundation-v1'&&e.session===t).sort((a,b)=>a.date.localeCompare(b.date)||String(a.createdAt).localeCompare(String(b.createdAt))),cur=ss.at(-1),prev=ss.at(-2);let body;if(!cur)body=`<p class="wx3-empty">Not done yet. Your first session fills this in, so you can see where to start next time.</p>`;else{const a=wx3SetsOf(cur.workoutId),p=prev?wx3SetsOf(prev.workoutId):null,dt=new Date(cur.date+'T12:00:00').toLocaleDateString('en-AU',{day:'numeric',month:'short'});body=`<p class="wx3-when">Last done ${escape(dt)}</p>`+a.order.map(ex=>{const up=p&&p.by[ex]&&wx3MaxLoad(a.by[ex])>wx3MaxLoad(p.by[ex])&&wx3MaxLoad(p.by[ex])>=0?wx3Fmt(wx3MaxLoad(a.by[ex])-wx3MaxLoad(p.by[ex])):'';return `<div class="wx3-hist"><b>${escape(ex)}</b><span>${escape(wx3Compile(a.by[ex],ex))}${up?` <i class="wx3-up">+${up}</i>`:''}</span></div>`}).join('')}
- return header('Your progress','')+conceptXP()+wx3Tabs('progress',t)+`<section class="wx3-hc plain">${body}</section>${moveWeekCard()}<div class="wx3-links">${open('All records','wx3-records')}${open('Rewards','companion-rewards')}</div>`}
+ return header('Your progress','')+conceptXP()+wx3Tabs(t)+`<section class="wx3-hc plain">${body}</section>${moveWeekCard()}<div class="wx3-links">${open('All records','wx3-records')}${open('Rewards','companion-rewards')}</div>`}
 const wx3PrevDV=detailView;
-detailView=function(v){try{if(v==='wx3-routine')return wx3Routine();if(v==='training-progress')return wx3Progress();if(v==='wx3-records')return wx3PrevDV('training-progress')}catch(err){console.error(err)}return wx3PrevDV(v)};
+detailView=function(v){try{if(v==='training-progress')return wx3Progress();if(v==='wx3-records')return wx3PrevDV('training-progress')}catch(err){console.error(err)}return wx3PrevDV(v)};
 const localPlanKey='raikiba-local-plan-v1';
 let localPlan=null;
 try{localPlan=readLocalPlan(JSON.parse(localStorage.getItem(localPlanKey)))}catch{}
@@ -2500,20 +2487,6 @@ if(window.WeddingQuestUI){
  });
  app.addEventListener('submit',event=>{
   const form=event.target;
-  if(form.id==='weddingLocalPlan'){
-   event.preventDefault();
-   const file=form.elements.plan.files[0],status=form.querySelector('[role="status"]');
-   if(!file||file.size>4096){status.textContent='Choose a RaiKiba plan file under 4 KB.';return}
-   file.text().then(raw=>{
-    const plan=readLocalPlan(JSON.parse(raw));
-    if(!plan)throw Error('Unrecognised plan.');
-    plan.start=localPlan?.start||C.date();
-    localStorage.setItem(localPlanKey,JSON.stringify(plan));
-    localPlan=plan;
-    render();
-   }).catch(()=>{status.textContent='Could not load this plan.'});
-   return;
-  }
   if(form.id==='weddingWindDown'){event.preventDefault();return}
   if(form.id!=='weddingSleepPlan')return;
   event.preventDefault();
@@ -2740,14 +2713,13 @@ if(window.WeddingQuestUI){
  };
  const beforeWeddingDetail=detailView;
  detailView=function(v){
-  if(v==='settings')return beforeWeddingDetail(v)+`<details class="detail"><summary>Advanced</summary>${conceptRow('Import a personal plan','Optional JSON file · this device only','local-plan')}</details>`;
-  if(v==='local-plan')return header('Import a personal plan','Load an existing RaiKiba plan file to tailor your guidance on this device.')+`<section class="detail wedding-guide">
-   ${localPlan?`<p>Plan active.${localPlan.avoid.length?` Avoids: ${escape(localPlan.avoid.join(', '))}.`:''}</p>`:''}
-   <form id="weddingLocalPlan"><label>Load a RaiKiba plan <input type="file" name="plan" accept="application/json,.json" required></label>
-   <div class="wedding-device-actions"><button class="subtle-button" type="submit">Load on this device</button>
-   ${localPlan?'<button class="wedding-settings-link" type="button" data-clear-local-plan>Remove device plan</button>':''}</div>
-   <p role="status"></p></form>
-   </section>`;
+  if(v==='settings')return beforeWeddingDetail(v)+U.savedNotes()+
+   (localPlan?`<details class="detail"><summary>Imported preferences</summary>
+    <p class="small">${escape([
+     localPlan.avoid.length&&'Avoid '+localPlan.avoid.join(', '),localPlan.middayDrink&&'Midday coffee or matcha',
+     localPlan.lowImpact&&'Low-impact movement',localPlan.career&&'Career focus',localPlan.gettingReady&&'Getting-ready guidance'
+    ].filter(Boolean).join(' · ')||'This file has no active preferences.')}</p>
+    <button class="subtle-button" type="button" data-clear-local-plan>Remove imported preferences</button></details>`:'');
   if(v==='appearance-base')return header('Light base','Try it in daylight.')+
    `<section class="detail wedding-guide">${lightBaseGuide()}${irritatedSpotGuide}</section>`+
    open('Choose a look','appearance-looks');

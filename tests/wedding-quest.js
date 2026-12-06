@@ -111,15 +111,21 @@ async function todayAndArchive(browser, url) {
     await click(page, 'recovery');
     await today(page);
     await page.locator('.wedding-chapters > summary').click();
-    await page.locator('.wedding-note summary').click();
-    const note = page.locator('.wedding-note-form');
+    assert.equal(await page.locator('.wedding-note').count(),0);
+    const settings = async () => {
+      await page.locator('nav.bottom [data-page="library"]').click();
+      await page.locator('[data-view="settings"]').click();
+    };
+    await settings();
+    assert.equal(await page.locator('.wedding-note').count(),0);
     const phrase = 'synthetic-only-passphrase';
-    await note.locator('[name="date"]').fill(Q.START);
-    await note.locator('[name="phrase"]').fill(phrase);
-    await note.locator('[name="note"]').fill('synthetic private detail');
-    await note.getByRole('button', { name: 'Save note' }).click();
-    await waitFor(page, () => document.querySelector('.wedding-note [role="status"]').textContent.includes('Encrypted note saved'));
-    assert.equal(await note.locator('[name="note"]').inputValue(), '');
+    await page.evaluate(({day,phrase})=>WeddingQuestNotes.edit(day,phrase,'save','synthetic private detail'),{day:Q.START,phrase});
+    await page.reload();
+    await settings();
+    await page.getByText('Saved wedding notes',{exact:true}).click();
+    const note = page.locator('.wedding-note-form');
+    assert.equal(await note.locator('[name="date"]').inputValue(),Q.START);
+    assert.equal(await note.locator('[name="note"]').getAttribute('readonly'),'');
     const privateAtRest = await page.evaluate(() => ({
       encrypted: localStorage.getItem('wedding-quest-encrypted-note-v1:2026-12-06'),
       sync: JSON.stringify(RaiKibaSync.snapshot())
@@ -128,22 +134,18 @@ async function todayAndArchive(browser, url) {
     assert(!JSON.stringify(privateAtRest).includes('synthetic private detail'));
     assert(!privateAtRest.sync.includes('encrypted-note'));
     await note.locator('[name="phrase"]').fill('incorrect-phrase-test');
-    await note.getByRole('button', { name: 'Open note' }).click();
+    await note.getByRole('button', { name: 'Unlock note' }).click();
     await waitFor(page, () => document.querySelector('.wedding-note [role="status"]').textContent.includes('Could not unlock'));
     await note.locator('[name="phrase"]').fill(phrase);
-    await note.getByRole('button', { name: 'Open note' }).click();
+    await note.getByRole('button', { name: 'Unlock note' }).click();
     await waitFor(page, () => document.querySelector('.wedding-note textarea').value === 'synthetic private detail');
     await page.locator('.wedding-note summary').click();
     await waitFor(page, () => document.querySelector('.wedding-note textarea').value === '');
-    console.log('PASS browser-local encrypted note, wrong passphrase, unlock and clearing on close');
+    console.log('PASS existing encrypted notes are available only in Settings, with wrong passphrase and clearing on close');
 
     await page.reload();
     assert.equal((await record(page)).weddingQuest.days[Q.START].recovery, true);
     assert.deepEqual(await stats(page), before);
-    const settings = async () => {
-      await page.locator('nav.bottom [data-page="library"]').click();
-      await page.locator('[data-view="settings"]').click();
-    };
     await settings();
     const downloading = page.waitForEvent('download');
     await page.locator('[data-action="export"]').click();
@@ -574,6 +576,8 @@ async function sectionNavigation(browser, url) {
     await page.getByRole('button',{name:'Back to More',exact:true}).click();
     assert.equal(await page.locator('#content [data-action="back"]').count(),0);
     await nav.locator('[data-tab="train"]').click();
+    assert.equal(await page.locator('#content [data-view="wx3-routine"]').count(),0);
+    assert.equal(await page.locator('#content [data-action="workout-start"]').count(),1);
     await page.getByRole('button',{name:/^Train at home/}).click();
     assert.equal(await current().getAttribute('data-tab'),'train');
     await page.getByRole('button',{name:'Back to Train',exact:true}).click();
@@ -633,12 +637,15 @@ async function privatePlan(browser,url) {
     assert.equal(await page.locator('.wedding-day-plan [data-view="local-plan"]').count(),0);
     await page.locator('nav.bottom [data-page="library"]').click();
     await page.getByRole('button',{name:'Settings & backups',exact:true}).click();
-    await page.getByText('Advanced',{exact:true}).click();
-    await page.getByRole('button',{name:/^Import a personal plan/}).click();
-    await page.getByLabel('Load a RaiKiba plan').setInputFiles({name:'fixture.json',mimeType:'application/json',
-      buffer:Buffer.from(JSON.stringify({version:1,avoid:['pollock'],middayDrink:true,lowImpact:true,career:true,gettingReady:true}))});
-    await page.getByRole('button',{name:'Load on this device'}).click();
-    await page.getByText('Plan active. Avoids: pollock.',{exact:true}).waitFor();
+    assert.equal(await page.locator('[data-clear-local-plan],#weddingLocalPlan').count(),0);
+    await page.evaluate(()=>localStorage.setItem('raikiba-local-plan-v1',JSON.stringify({
+      version:1,start:'2026-12-06',avoid:['pollock'],middayDrink:true,lowImpact:true,career:true,gettingReady:true
+    })));
+    await page.reload();
+    await page.locator('nav.bottom [data-page="library"]').click();
+    await page.getByRole('button',{name:'Settings & backups',exact:true}).click();
+    await page.getByText('Imported preferences',{exact:true}).click();
+    await page.getByText(/Avoid pollock · Midday coffee or matcha/).waitFor();
     await today(page);
     await page.locator('.wedding-next [data-view="appearance-morning"]').click();
     assert.match(await page.locator('#content').innerText(),/small coffee or matcha around noon/);
@@ -655,7 +662,7 @@ async function privatePlan(browser,url) {
     const sync=await page.evaluate(()=>JSON.stringify(RaiKibaSync.snapshot()));
     assert(!sync.includes('raikiba-local-plan')&&!sync.includes('raikiba-day-entry'));
     assert.deepEqual(errors,[]);
-    console.log('PASS first-entry time, private imports, late routine, movement, dinner filtering and January career');
+    console.log('PASS first-entry time, existing private preferences, late routine, movement, dinner filtering and January career');
   } finally {await context.close()}
 }
 
@@ -733,7 +740,7 @@ async function pwa(browser, url, oldCache, useLegacy) {
     await waitFor(page, () => window.workerChanged === true);
     await page.waitForFunction(async oldCache => {
       const keys = await caches.keys();
-      return keys.includes('bloom-zen-v1-wedding-quest-20261206u') && !keys.includes(oldCache);
+      return keys.includes('bloom-zen-v1-wedding-quest-20261206v') && !keys.includes(oldCache);
     }, oldCache, { timeout: 10000 }).catch(async error => {
       throw Error(`Worker cache state: ${await page.evaluate(() => caches.keys())}`, { cause: error });
     });

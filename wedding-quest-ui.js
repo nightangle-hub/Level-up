@@ -22,19 +22,18 @@
 
   const link = (view, label, className = 'subtle-button') => `<button type="button" class="${className}" data-action="open" data-view="${view}">${label}</button>`;
   const control = (id, label, attributes = '') => `<button type="button" class="subtle-button" data-wedding="${id}" ${attributes}>${label}</button>`;
-  function noteForm(day) {
+  function savedNotes() {
     if (!root.isSecureContext || !root.WeddingQuestNotes) return '';
-    const date = `<label>Event date <input name="date" type="date" min="${Q.START}" max="${Q.END}" value="${day}" required></label>`;
-    return `<details class="wedding-note"><summary>Private wedding note</summary>
-      <form class="wedding-note-form" autocomplete="off">${date}
-        <p class="small">Encrypted on this device. Keep your passphrase to reopen the note. Notes stay outside sync and exports.</p>
+    const dates = root.WeddingQuestNotes.savedDates();
+    if (!dates.length) return '';
+    const options = dates.map(day => `<option value="${day}">${new Date(day+'T12:00:00Z').toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}</option>`).join('');
+    return `<details class="detail wedding-note"><summary>Saved wedding notes</summary>
+      <form class="wedding-note-form" autocomplete="off">
+        <label>Note date<select name="date">${options}</select></label>
         <label>Passphrase <input name="phrase" type="password" required minlength="12" maxlength="200" autocomplete="off"></label>
-        <label>Task detail <textarea name="note" maxlength="500" rows="2"></textarea></label>
-        <div class="wedding-tools">
-          <button type="submit" class="subtle-button" value="open">Open note</button>
-          <button type="submit" class="subtle-button" value="save">Save note</button>
-          <button type="submit" class="subtle-button" value="delete">Delete note</button>
-        </div><p class="small" role="status"></p>
+        <button type="submit" class="subtle-button">Unlock note</button>
+        <label>Saved note<textarea name="note" rows="3" readonly></textarea></label>
+        <p class="small" role="status"></p>
       </form></details>`;
   }
 
@@ -44,24 +43,31 @@
     event.preventDefault();
     const buttons = [...form.querySelectorAll('button')];
     if (buttons.some(button => button.disabled)) return;
-    const operation = event.submitter?.value || 'open';
     const { date, phrase, note } = form.elements;
     const secret = phrase.value;
     const status = form.querySelector('[role="status"]');
-    phrase.value = '';
+    phrase.value = note.value = '';
+    date.disabled = true;
     buttons.forEach(button => button.disabled = true);
     try {
-      const result = await root.WeddingQuestNotes.edit(date.value, secret, operation, note.value);
+      const result = await root.WeddingQuestNotes.edit(date.value, secret, 'open');
       if (!form.closest('details:not([open])')) note.value = result.note;
       status.textContent = result.status;
     } catch (error) {
       status.textContent = error.message;
     } finally {
+      date.disabled = false;
       buttons.forEach(button => button.disabled = false);
     }
   }
 
   document.addEventListener('submit', submitNote);
+  document.addEventListener('change', event => {
+    if (!event.target.matches('.wedding-note-form select[name="date"]')) return;
+    const form = event.target.form;
+    form.elements.phrase.value = form.elements.note.value = '';
+    form.querySelector('[role="status"]').textContent = '';
+  });
   document.addEventListener('toggle', event => {
     if (!event.target.matches?.('details') || event.target.open) return;
     for (const form of event.target.querySelectorAll('.wedding-note-form')) {
@@ -129,7 +135,7 @@
       <p class="small">Clear a chapter to earn ${Q.CHAPTER_XP} XP.</p>
       <ol>${summaries.map(c => `<li><span><strong>${c.name}</strong><br><small>${c.label}</small></span>
         <span>${c.count} / ${c.target} days${chapterAwards.includes(c.start) ? `<br><small>+${Q.CHAPTER_XP} XP earned</small>` : ''}</span></li>`).join('')}</ol>${active ? link('wedding-wind-down', 'Bedtime plan and sleep report') : ''}
-      ${link('companion-rewards', 'View your rewards')}${noteForm(active ? day : '')}
+      ${link('companion-rewards', 'View your rewards')}
       ${active ? control('leave', 'Leave Wedding Ready') : control('habits', progress.habits ? 'Hide guidance' : 'Show guidance',
         `data-value="${!progress.habits}"`)}</details>`;
     const result = feedback ? `<div class="wedding-result${feedback.celebrate ? ' wedding-result-clear' : ''}" role="status" tabindex="-1">
@@ -145,5 +151,5 @@
 
   }
 
-  root.WeddingQuestUI = { render, evidence };
+  root.WeddingQuestUI = { render, evidence, savedNotes };
 })(window);

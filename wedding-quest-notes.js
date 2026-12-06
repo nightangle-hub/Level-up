@@ -51,5 +51,21 @@
     return { note: '', status: raw === null ? 'Note deleted.' : 'Encrypted note saved on this device.' };
   }
 
-  root.WeddingQuestNotes = { edit };
+  function savedDates() {
+    try {
+      const dates = [];
+      const storage = store();
+      for (let i = 0; i < storage.length; i++) {
+        const key = storage.key(i);
+        if (!key?.startsWith(prefix)) continue;
+        const day = key.slice(prefix.length);
+        if (root.WeddingQuest.isDate(day) && root.WeddingQuest.seasonal(day)) dates.push(day);
+      }
+      return dates.sort();
+    } catch {
+      return [];
+    }
+  }
+
+  root.WeddingQuestNotes = { edit, savedDates };
 })(window);
