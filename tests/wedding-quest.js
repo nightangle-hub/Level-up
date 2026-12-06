@@ -131,6 +131,8 @@ async function todayAndArchive(browser, url) {
     assert.equal(homeLogs.length, 1);
     assert.equal(homeLogs[0].reps, 6);
     assert.match(await page.locator('summary').getByText('Dead bug').innerText(), /Logged today/);
+    await today(page);
+    assert.match(await page.locator('.wedding-result').innerText(), /\+10 XP/);
     console.log('PASS illustrated home set saves to the existing training log');
     await page.locator('nav.bottom [data-view="beauty"]').click();
     assert.match(await page.locator('#content').innerText(), /Appearance/);
@@ -256,13 +258,14 @@ async function focusedCooking(browser, url) {
     await quest.locator('[data-view="wedding-focus"]').waitFor();
     await at('18:00');
     await quest.getByRole('button', {name:'Start cooking'}).waitFor();
-    assert.doesNotMatch(await quest.innerText(), /200 g firm tofu|Pan-fry/);
+    assert.match(await quest.innerText(), /200 g firm tofu.*Pan-fry.*100 g cauliflower/s);
     await quest.getByRole('button', {name:'Start cooking'}).click();
     assert.match(await page.locator('#content').innerText(), /200 g firm tofu.*100 g cauliflower.*Pan-fry/s);
     await page.getByRole('button', {name:'Log meal as cooked'}).click();
     const meals = (await record(page)).cookedMeals.filter(meal => meal.recipeId === recipe.id);
     assert.equal(meals.length, 1);
     await today(page);
+    assert.match(await page.locator('.wedding-result').innerText(), /Meal recorded.*Counts toward your chapter day/s);
     await page.getByText('You’re all set for now.',{exact:true}).waitFor();
     await at('19:00');
     await quest.locator('[data-view="appearance-evening"]').waitFor();
@@ -279,6 +282,48 @@ async function focusedCooking(browser, url) {
     assert.equal(await page.getByText('Good morning, Boss.',{exact:true}).count(),0);
     assert.deepEqual(errors, []);
     console.log('PASS once-daily greeting, read-only day ahead, meal logging and morning-to-bedtime flow');
+  } finally { await context.close(); }
+}
+
+async function questResult(browser, url) {
+  const quest = {...Q.fresh(), joined:true};
+  for (const day of ['2026-12-06','2026-12-07','2026-12-08']) {
+    for (const key of ['morning','meals','recovery','focus']) Q.editDay(quest,day,key,true);
+  }
+  for (const key of ['meals','recovery','focus']) Q.editDay(quest,'2026-12-09',key,true);
+  const {page,context,errors} = await setup(browser,url,{}, {...initial,weddingQuest:quest}, undefined,'2026-12-09T08:00:00Z');
+  try {
+    await page.locator('.wedding-next [data-view="appearance-morning"]').click();
+    await page.getByRole('button',{name:'Finish routine'}).click();
+    const result=page.locator('.wedding-result');
+    await result.getByText('Foundation cleared',{exact:true}).waitFor();
+    assert.equal(await result.locator('img').count(),1);
+    assert.doesNotMatch(await result.innerText(), /\+\d+ XP/);
+    assert.match(await page.locator('.wedding-today-count').innerText(),/Today secured/);
+    await page.reload();
+    assert.equal(await result.count(),0);
+    await page.clock.setSystemTime(new Date('2026-12-12T12:00:00Z'));
+    await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+    await page.getByText('Welcome back, Boss. Start here.',{exact:true}).waitFor();
+    await page.locator('.wedding-next [data-view="appearance-morning"]').click();
+    await page.getByRole('button',{name:'Finish routine'}).click();
+    await result.getByText('Morning routine recorded',{exact:true}).waitFor();
+    assert.equal(await page.getByText('Welcome back, Boss. Start here.',{exact:true}).count(),0);
+    await page.locator('.wedding-chapters > summary').click();
+    await page.getByRole('button',{name:'Bedtime plan and sleep report'}).click();
+    await page.getByLabel('Usual bedtime').fill('22:00');
+    await page.getByRole('button',{name:'Save on this device'}).click();
+    await today(page);
+    await page.clock.setSystemTime(new Date('2026-12-12T19:30:00Z'));
+    await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+    await page.locator('.wedding-bedtime-cue').waitFor();
+    assert.equal(await page.locator('.wedding-bedtime-cue').innerText(),'Gaming off 21:00 · Bed 22:00');
+    await page.clock.setSystemTime(new Date('2026-12-12T21:00:00Z'));
+    await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+    await page.locator('.wedding-next').getByText('Wind down tonight',{exact:true}).waitFor();
+    assert.equal(await page.locator('.wedding-bedtime-cue').count(),0);
+    assert.deepEqual(errors,[]);
+    console.log('PASS chapter clear, XP separation, guided routine handoff, quiet welcome back and bedtime cues');
   } finally { await context.close(); }
 }
 
@@ -413,7 +458,7 @@ async function pwa(browser, url, oldCache, useLegacy) {
     await waitFor(page, () => window.workerChanged === true);
     await page.waitForFunction(async oldCache => {
       const keys = await caches.keys();
-      return keys.includes('bloom-zen-v1-wedding-quest-20261206k') && !keys.includes(oldCache);
+      return keys.includes('bloom-zen-v1-wedding-quest-20261206l') && !keys.includes(oldCache);
     }, oldCache, { timeout: 10000 }).catch(async error => {
       throw Error(`Worker cache state: ${await page.evaluate(() => caches.keys())}`, { cause: error });
     });
@@ -493,6 +538,7 @@ async function run() {
     const url = `http://localhost:${server.address().port}/`;
     await todayAndArchive(browser, url);
     await focusedCooking(browser, url);
+    await questResult(browser, url);
     await everydayMeals(browser, url);
     await privatePlan(browser, url);
     await sync(browser, url);

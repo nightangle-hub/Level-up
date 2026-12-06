@@ -130,3 +130,11 @@ Checked a Sydney noon opening at 390 px, local plan import, meal exclusions, low
 Today keeps one primary quest. On desktop the quest and its supporting progress and Day ahead sit side by side. Phone layouts stack them in that order. Care tools and pause controls have lower emphasis. Makeup uses the same short technique guide in Looks and the morning routine, with separate advice for irritated skin. Device plan and wind-down use narrower reading widths and make settings secondary. Moss and the theme control have separate hit areas.
 
 Chromium checks covered 320, 390, 1000 and 1440 px in both themes, including keyboard access, theme switching, Day ahead and the Looks guide. Reused the existing acceptance and rollback record above. Physical iPhone and Safari verification remains open.
+
+## Quest results and a shorter day
+
+Today now distinguishes Level XP from chapter progress and briefly shows what a completed action earned. Guided routines and career focus return to Today after saving. Foundation and later chapter clears get a one-time Moss celebration with the next reward milestone. After two or more missed days, the next daytime opening offers a one-time welcome back. Celebration markers and first-entry times stay in the browser.
+
+Late starts begin with the morning routine when there is time, then favour one afternoon commitment and the planned bedtime. Today shows the gaming cutoff as it approaches. The dinner card gives the first three ingredients, the first cooking step and a verified-quantity pantry swap when available. Existing XP, chapter thresholds and completion records drive the experience.
+
+Verified with synthetic Chromium journeys for action credit, XP, chapter clearing, return after a gap, cooking and the bedtime cutoff. Captured iPhone-sized light mode and desktop dark mode. Revert this preview commit and issue a fresh service-worker cache version to roll back. Physical iPhone, live backend and personal activity data were outside verification.

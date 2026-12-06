@@ -2162,12 +2162,13 @@ function foodPreferencesForSuggestions(){
 // Wedding Ready uses the same Today render, validated record, sync and backup path as existing habits.
 if(window.WeddingQuestUI){
  const Q=window.WeddingQuest,U=window.WeddingQuestUI,details=new Set();
- let archiveQueued=false,lastWeddingDay='',lastWeddingWindow='',greetedDay='';
+ let archiveQueued=false,lastWeddingDay='',lastWeddingWindow='',lastWeddingCue='',greetedDay='';
  const greetingKey='raikiba-morning-greeted',entryKey='raikiba-day-entry-v1';
  let firstEntry=null;
  try{firstEntry=JSON.parse(localStorage.getItem(entryKey))}catch{}
  function firstArrival(day,order){
   if(order.includes('rest')||firstEntry?.day===day)return '';
+  const returning=Q.isDate(firstEntry?.day||'')&&Date.parse(day)-Date.parse(firstEntry.day)>=3*86400000;
   const now=new Date();
   firstEntry={day,minute:now.getHours()*60+now.getMinutes()};
   try{localStorage.setItem(entryKey,JSON.stringify(firstEntry))}catch{}
@@ -2177,7 +2178,7 @@ if(window.WeddingQuestUI){
    if(localStorage.getItem(greetingKey)===day)return '';
    localStorage.setItem(greetingKey,day);
   }catch{}
-  const greeting=now.getHours()<12?'Good morning, Boss.':'Welcome, Boss.';
+  const greeting=returning?'Welcome back, Boss. Start here.':now.getHours()<12?'Good morning, Boss.':'Welcome, Boss.';
   setTimeout(()=>content.querySelector('.wedding-morning')?.remove(),5000);
   return `<p class="wedding-morning" role="status">${greeting}</p>`;
  }
@@ -2198,14 +2199,29 @@ if(window.WeddingQuestUI){
   return {...tasks,prep:['Test your light-base makeup in daylight.','Try your hair with the neckline you’ll wear.','Try on the outfit with the shoes and underlayers you plan to wear.'][index],
    prepView:['appearance-base','wedding-hair','wedding-dress'][index]};
  }
- function weddingWindow(day){
+ function weddingWindow(day, done){
   const now=new Date(),tasks=assignmentsForToday(day);
   const minute=now.getHours()*60+now.getMinutes();
-  const order=Q.questOrder(minute,Q.seasonal(day)?Q.sleepTarget(day,sleepPlan):null,
+  const target=Q.seasonal(day)?Q.sleepTarget(day,sleepPlan):null;
+  const order=Q.questOrder(minute,target,
    Q.sleepTarget(lastNight(),sleepPlan),!!tasks).filter(key=>key!=='prep'||tasks?.prep);
-  if(localPlan?.middayDrink&&minute>=660&&minute<900&&order.includes('move')&&
-   (firstEntry?.day!==day||firstEntry.minute>=660))return ['morning',...order];
+  if(minute>=660&&order.includes('move')){
+   const late=firstEntry?.day!==day||firstEntry.minute>=660;
+   if(target&&gamingMinutesLeft(target,minute)<=60)return order.filter(key=>key!=='focus'&&key!=='prep');
+   const remaining=late&&(done?.focus||done?.prep)?order.filter(key=>key!=='focus'&&key!=='prep'):order;
+   if(late&&minute<900)return ['morning',...remaining];
+   return remaining;
+  }
   return order;
+ }
+ function gamingMinutesLeft(target,minute){
+  return target.gaming+(target.gaming<720?1440:0)-minute;
+ }
+ function bedtimeCueFor(day,key){
+  const target=Q.seasonal(day)&&Q.sleepTarget(day,sleepPlan);
+  if(!target||key==='sleep'||key==='rest')return '';
+  const now=new Date(),left=gamingMinutesLeft(target,now.getHours()*60+now.getMinutes());
+  return left>0&&left<=180?`Gaming off ${windDownTime(target.gaming)} · Bed ${windDownTime(target.bed)}`:'';
  }
  function middayDrinkNote(day){
   if(!localPlan?.middayDrink)return '';
@@ -2272,6 +2288,53 @@ if(window.WeddingQuestUI){
   try{appearance=JSON.parse(localStorage.getItem('levelup-appearance-routine-v2'))}catch{}
   return U.evidence(state,window.LevelUpMissions?.load().careActs||[],appearance,KNEE_MOVES.map(([id])=>id));
  }
+ let previousProgress,questFeedback;
+ const feedbackLabels={morning:'Morning routine recorded',meals:'Meal recorded',move:'Movement recorded',
+  evening:'Evening routine recorded',sleep:'Sleep targets recorded',focus:'Focus block recorded',prep:'Wedding prep recorded'};
+ const chapterRevealKey='raikiba-chapter-reveals-'+Q.START;
+ const seenChapters=new Set();
+ try{
+  const saved=JSON.parse(localStorage.getItem(chapterRevealKey));
+  if(Array.isArray(saved))saved.filter(day=>Q.isDate(day)).forEach(day=>seenChapters.add(day));
+ }catch{}
+ function updateQuestFeedback({day,done,priorNightDone,summaries,xp,joined}){
+  const before=previousProgress;
+  previousProgress={day,done,priorNightDone,summaries,xp,joined};
+  if(!before||!joined||!before.joined||before.day!==day){
+   questFeedback=null;
+   return;
+  }
+  const gained=Q.KEYS.filter(key=>done[key]&&!before.done[key]);
+  const sleepSaved=priorNightDone.sleep&&!before.priorNightDone.sleep;
+  const xpGain=xp.total-before.xp.total;
+  const newDay=Q.actionCount(done)>=4&&Q.actionCount(before.done)<4;
+  const priorDay=sleepSaved&&Q.actionCount(priorNightDone)>=4&&Q.actionCount(before.priorNightDone)<4;
+  const crossed=summaries.find((chapter,index)=>chapter.count>=chapter.target&&before.summaries[index].count<chapter.target);
+  const celebrate=crossed&&!seenChapters.has(crossed.start);
+  if(celebrate){
+   seenChapters.add(crossed.start);
+   try{localStorage.setItem(chapterRevealKey,JSON.stringify([...seenChapters]))}catch{}
+  }
+  if(!gained.length&&!sleepSaved&&xpGain<=0&&!celebrate){
+   if(xpGain<0||Q.KEYS.some(key=>before.done[key]&&!done[key])||
+    (before.priorNightDone.sleep&&!priorNightDone.sleep))questFeedback=null;
+   return;
+  }
+  const remaining=summaries.filter(chapter=>chapter.count<chapter.target).length;
+  const action=gained.at(-1)||(sleepSaved?'sleep':null);
+  const title=celebrate?`${crossed.name} cleared`:action==='move'&&done.recovery?'Recovery recorded':
+   feedbackLabels[action]||'Progress recorded';
+  const chapterDetail=celebrate?(remaining?`${remaining} chapter${remaining===1?'':'s'} to the consistency achievement`:'Consistency achievement earned'):
+   newDay?'Today secured':priorDay?'Yesterday secured':action==='sleep'&&Q.seasonal(lastNight())?'Counts toward yesterday':
+   action&&Q.seasonal(day)?(Q.actionCount(done)>=4?'Today secured':'Counts toward your chapter day'):'';
+  const feedback={title,detail:[xpGain>0?`+${xpGain} XP`:'',chapterDetail].filter(Boolean).join(' · '),celebrate:!!celebrate};
+  questFeedback=feedback;
+  setTimeout(()=>{
+   if(questFeedback!==feedback)return;
+   questFeedback=null;
+   content.querySelector('.wedding-result')?.remove();
+  },12000);
+ }
  const lightBaseSteps=[
   ['Prep', 'Moisturise dry, intact skin. Let moisturiser and SPF settle.'],
   ['Apply', 'Tap on a thin layer with a clean sponge. Add concealer where you want more coverage.'],
@@ -2331,8 +2394,15 @@ if(window.WeddingQuestUI){
    const varied=closest&&dinnerRows.find(row=>row.missing.length===closest.missing.length&&
     row.liked===closest.liked&&row.pairing.length<=closest.pairing.length&&!recent.has(row.recipe.id));
    const featured=planned||varied||closest;
-   if(featured)return {title:featured.recipe.title,artwork:recipePicture(featured.recipe),label:'Start cooking',
-    view:'wedding-cook-'+featured.recipe.id,copy:featured.recipe.servings||''};
+   if(featured){
+    const {recipe,swaps}=featured;
+    const swap=swaps.find(item=>item.quantityKnown);
+    const first=recipe.steps[0]||'';
+    return {title:recipe.title,artwork:recipePicture(recipe),label:'Start cooking',
+     view:'wedding-cook-'+recipe.id,copy:recipe.servings||'',
+     cooking:{ingredients:recipe.ingredients.slice(0,3).join(' · '),firstStep:first.length>160?first.slice(0,157).replace(/\s+\S*$/,'')+'…':first,
+      swap:swap?`${swap.amount} g ${swap.substitute} for ${swap.name}`:''}};
+   }
    return {label:'Find a pantry meal',view:'pantry-meals',copy:'Open a recipe and see what you need to cook it.'};
   }
   if(wx3Pause())return {label:'Open recovery options',view:'wedding-home',copy:'Take an easier day and keep your progress.'};
@@ -2352,7 +2422,7 @@ if(window.WeddingQuestUI){
   return [
    ['Morning','Get ready before gaming'],
    ['Midday',localPlan?.middayDrink?'Easy movement · Noon coffee or matcha':movement],
-   ['Afternoon','30 min career focus · One wedding task'],
+   ['Afternoon',firstEntry?.day===day&&firstEntry.minute>=660?'Career focus or one wedding task':'30 min career focus · One wedding task'],
    ['Dinner',dinnerEnds<=1020?'Eat before wind-down':`17:00–${windDownTime(dinnerEnds)} · ${dinner?.title||'Pantry meal'}`],
    ['Evening',sleep?`Gaming off ${windDownTime(sleep.gaming)} · Bed ${windDownTime(sleep.bed)}`:'Skincare · Wind-down']
   ];
@@ -2368,8 +2438,13 @@ if(window.WeddingQuestUI){
   const quest=state.weddingQuest;
   try{Q.validate(quest)}catch{return html}
   const day=lastWeddingDay=C.date(),records=weddingEvidence();
-  const order=weddingWindow(day);
+  const progress=quest||Q.fresh();
+  const done=Q.actions(progress,day,records);
+  const xp=C.trainingXP(state);
+  const summaries=Q.chapters(progress,day,records);
+  const order=weddingWindow(day,done);
   lastWeddingWindow=order.join();
+  lastWeddingCue=bedtimeCueFor(day,order.find(key=>!done[key]));
   if(quest&&!quest.archive&&day>Q.END&&!storageBlocked&&!archiveQueued){
    archiveQueued=true;
    setTimeout(()=>{
@@ -2379,14 +2454,17 @@ if(window.WeddingQuestUI){
     if(commit(s=>s.weddingQuest.archive=archive)&&!view&&state.page==='today')render();
    },0);
   }
-  const done=Q.actions(quest||Q.fresh(),day,records);
   const guided=quest?.joined&&(Q.seasonal(day)||day>Q.END&&quest.habits);
+  updateQuestFeedback({day,done,priorNightDone:Q.actions(progress,lastNight(),records),summaries,xp,joined:guided});
   const next=weddingNext(day,done,order);
   const todayContent=guided?html.replace(/<p class="today-sub today-sub-standalone">Kind to self<\/p>(<section class="today-care">[\s\S]*?<\/section>)/,
    (_,care)=>`<details class="today-offline" data-wedding-detail="care"${details.has('care')?' open':''}><summary>Optional care tools</summary>${care}</details>`)
    .replace(/<p class="today-sub today-sub-standalone">Training<\/p><section class="today-training">[\s\S]*?<\/section>/,''):html;
   const greeting=firstArrival(day,order);
-  return greeting+U.render({quest,day,records,details,next,dayPlan:weddingDayPlan(day),arrival:firstEntry?.day===day?windDownTime(firstEntry.minute):'',level:C.trainingXP(state).level,lighter:lighterDay===day,canGoLighter:guided&&!done.move&&order.includes('move')})+todayContent;
+  return greeting+U.render({quest,day,summaries,details,next,dayPlan:weddingDayPlan(day),
+   arrival:firstEntry?.day===day?windDownTime(firstEntry.minute):'',xp,actionTotal:Q.actionCount(done),
+   feedback:questFeedback,bedtimeCue:lastWeddingCue,lighter:lighterDay===day,
+   canGoLighter:guided&&!done.move&&order.includes('move')})+todayContent;
  };
  const beforeWeddingDetail=detailView;
  detailView=function(v){
@@ -2576,7 +2654,7 @@ if(window.WeddingQuestUI){
   const expected=el.dataset.wedding==='sleep'?lastNight():C.date();
   if(el.closest('[data-day]')?.dataset.day!==expected){render();return}
   if(!commit(s=>edit(s.weddingQuest??=Q.fresh())))return;
-  if(view==='wedding-ready-guide')view='';
+  if(view==='wedding-ready-guide'||el.dataset.wedding==='focus'&&view==='wedding-focus')view='';
   render();
   (content.querySelector(`[data-wedding="${el.dataset.wedding}"]`)||content.querySelector('#wedding-heading'))?.focus({preventScroll:true});
  }
@@ -2612,8 +2690,29 @@ if(window.WeddingQuestUI){
  });
  function refreshWeddingDate(){
   const day=C.date();
-  if(!view&&state.page==='today'&&(lastWeddingDay!==day||lastWeddingWindow!==weddingWindow(day).join()))render();
+  if(view||state.page!=='today')return;
+  const done=previousProgress?.day===day?previousProgress.done:{};
+  const order=weddingWindow(day,done);
+  if(lastWeddingDay!==day||lastWeddingWindow!==order.join()||lastWeddingCue!==bedtimeCueFor(day,order.find(key=>!done[key])))render();
  }
+ let guidedRoutine='';
+ app.addEventListener('click',e=>{
+  const target=e.target.closest('.wedding-next [data-view]')?.dataset.view;
+  if(target==='appearance-morning'||target==='appearance-evening')guidedRoutine=target;
+ },true);
+ const beforeWeddingRender=render;
+ render=function(){
+  let routineFinished=false;
+  if(guidedRoutine&&view===guidedRoutine&&state.page==='today'){
+   const key=guidedRoutine==='appearance-morning'?'morning':'evening';
+   const day=C.date();
+   routineFinished=Q.actions(state.weddingQuest||Q.fresh(),day,weddingEvidence())[key];
+   if(routineFinished)view='';
+  }
+  if(view!==guidedRoutine)guidedRoutine='';
+  beforeWeddingRender();
+  if(routineFinished)content.querySelector('.wedding-result')?.focus({preventScroll:true});
+ };
  window.addEventListener('focus',refreshWeddingDate);
  document.addEventListener('visibilitychange',refreshWeddingDate);
  setInterval(refreshWeddingDate,30000);

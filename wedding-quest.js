@@ -71,6 +71,10 @@
     };
   }
 
+  function actionCount(done) {
+    return KEYS.filter(key => done[key]).length;
+  }
+
   function chapters(quest, today, evidence) {
     return CHAPTERS.map((chapter, i) => {
       let count = today > END ? quest.archive?.[i] : undefined;
@@ -80,7 +84,7 @@
           const day = new Date(n * 86400000).toISOString().slice(0, 10);
           if (day > today) break;
           const done = actions(quest, day, evidence);
-          if (KEYS.filter(key => done[key]).length >= 4) count++;
+          if (actionCount(done) >= 4) count++;
         }
       }
       return { ...chapter, count };
@@ -142,6 +146,6 @@
     return { focus: careerAssignment(day), prep: preparation[offset % preparation.length] };
   }
 
-  return { START, END, KEYS, FOCUS, CUTOFF, TASKS, isDate, seasonal, validate, fresh, editDay, actions, chapters, sleepTarget, questOrder, assignments, careerAssignment,
+  return { START, END, KEYS, FOCUS, CUTOFF, TASKS, isDate, seasonal, validate, fresh, editDay, actions, actionCount, chapters, sleepTarget, questOrder, assignments, careerAssignment,
     daysLeft: day => Math.max(0, ordinal(END) - ordinal(day) + 1) };
 });
