@@ -2264,7 +2264,8 @@ if(window.WeddingQuestUI){
   const todayContent=guided?html.replace(/<p class="today-sub today-sub-standalone">Kind to self<\/p>(<section class="today-care">[\s\S]*?<\/section>)/,
    (_,care)=>`<details class="today-offline" data-wedding-detail="care"${details.has('care')?' open':''}><summary>Optional care tools</summary>${care}</details>`)
    .replace(/<p class="today-sub today-sub-standalone">Training<\/p><section class="today-training">[\s\S]*?<\/section>/,''):html;
-  return U.render({quest,day,records,details,next,level:C.trainingXP(state).level,lighter:lighterDay===day,canGoLighter:guided&&!done.move&&order.includes('move')})+todayContent;
+  const greeting=order.includes('morning')?'<p class="wedding-morning">Good morning, Boss.</p>':'';
+  return greeting+U.render({quest,day,records,details,next,level:C.trainingXP(state).level,lighter:lighterDay===day,canGoLighter:guided&&!done.move&&order.includes('move')})+todayContent;
  };
  const beforeWeddingDetail=detailView;
  detailView=function(v){

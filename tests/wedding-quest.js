@@ -231,10 +231,15 @@ async function focusedCooking(browser, url) {
       await page.clock.setSystemTime(new Date(`2026-12-06T${time}:00Z`));
       await page.evaluate(() => window.dispatchEvent(new Event('focus')));
     }
+    await at('02:00');
+    await page.getByText('Rest tonight',{exact:true}).waitFor();
+    assert.equal(await page.getByText('Good morning, Boss.',{exact:true}).count(),0);
     await at('08:00');
+    await page.getByText('Good morning, Boss.',{exact:true}).waitFor();
     await quest.locator('[data-view="appearance-morning"]').waitFor();
     await at('12:00');
     await quest.locator('[data-view="wedding-home"]').waitFor();
+    assert.equal(await page.getByText('Good morning, Boss.',{exact:true}).count(),0);
     await at('15:00');
     await quest.locator('[data-view="wedding-focus"]').waitFor();
     await at('18:00');
@@ -334,7 +339,7 @@ async function pwa(browser, url, oldCache, useLegacy) {
     await waitFor(page, () => window.workerChanged === true);
     await page.waitForFunction(async oldCache => {
       const keys = await caches.keys();
-      return keys.includes('bloom-zen-v1-wedding-quest-20261206e') && !keys.includes(oldCache);
+      return keys.includes('bloom-zen-v1-wedding-quest-20261206f') && !keys.includes(oldCache);
     }, oldCache, { timeout: 10000 }).catch(async error => {
       throw Error(`Worker cache state: ${await page.evaluate(() => caches.keys())}`, { cause: error });
     });

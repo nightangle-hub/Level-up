@@ -66,3 +66,4 @@
 .wedding-chapter-progress > span { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 13px; }
 .wedding-cook ul, .wedding-cook ol { padding-inline-start: 22px; }
 .wedding-cook li + li { margin-top: 7px; }
+.app .wedding-morning { margin: 4px 0 -7px; color: var(--muted); font-size: 14px; }
