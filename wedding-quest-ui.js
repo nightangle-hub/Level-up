@@ -20,7 +20,7 @@
     return { move, morning, evening, meals };
   }
 
-  const link = (view, label) => `<button type="button" class="subtle-button" data-action="open" data-view="${view}">${label}</button>`;
+  const link = (view, label, className = 'subtle-button') => `<button type="button" class="${className}" data-action="open" data-view="${view}">${label}</button>`;
   const control = (id, label, attributes = '') => `<button type="button" class="subtle-button" data-wedding="${id}" ${attributes}>${label}</button>`;
   function noteForm(day) {
     if (!root.isSecureContext || !root.WeddingQuestNotes) return '';
@@ -99,7 +99,7 @@
       <summary>Day ahead</summary>
       ${arrival ? `<p class="small">First opened ${escape(arrival)}</p>` : ''}
       <dl>${dayPlan.map(([title, description])=>`<dt>${escape(title)}</dt><dd>${escape(description)}</dd>`).join('')}</dl>
-      ${link('local-plan', 'Device plan')}</details>` : '';
+      ${link('local-plan', 'Device plan', 'wedding-settings-link')}</details>` : '';
     if (!ended && (!active || !progress.joined)) {
       return section(header('Wedding Ready', active
         ? `${Q.daysLeft(day)} days left · Four chapters to the wedding`
@@ -126,7 +126,8 @@
     return section(header(active ? 'Wedding Ready' : 'Daily habits', active
       ? `Chapter ${summaries.indexOf(chapter) + 1} of ${summaries.length} · ${Q.daysLeft(day)} day${Q.daysLeft(day) === 1 ? '' : 's'} left`
       : 'Keep the routines that help you.') +
-      ((active || progress.habits) ? recommendation : '') + `<div class="wedding-footer">${archive}${lighterControl}</div>` + overview);
+      `<div class="wedding-layout">${(active || progress.habits) ? recommendation : ''}
+      <div class="wedding-support"><div class="wedding-footer">${archive}${lighterControl}</div>${overview}</div></div>`);
 
   }
 

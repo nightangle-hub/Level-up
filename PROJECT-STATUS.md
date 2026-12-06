@@ -124,3 +124,9 @@ Chronic conditions and prescriptions are outside the scope of these reusable hab
 Today records the first daytime opening locally and gives one greeting, including a late start. Day ahead shows the entry time. The optional device plan applies food exclusions to suggestions, adapts the first quest for a noon opening, offers a lower-impact movement default, and continues rotating career tasks beyond the seasonal archive. Looks now has light-base, hair and outfit rehearsal guides, with the device plan using that order for preparation. The plan and entry time stay outside sync and backups. No personal plan file or private photo content is in the repository.
 
 Checked a Sydney noon opening at 390 px, local plan import, meal exclusions, lower-impact recommendations, January career continuity and seasonal/offline regressions in Chromium. Photo-specific review still depends on access to the original references.
+
+## Phone and desktop design review
+
+Today keeps one primary quest. On desktop the quest and its supporting progress and Day ahead sit side by side. Phone layouts stack them in that order. Care tools and pause controls have lower emphasis. Makeup uses the same short technique guide in Looks and the morning routine, with separate advice for irritated skin. Device plan and wind-down use narrower reading widths and make settings secondary. Moss and the theme control have separate hit areas.
+
+Chromium checks covered 320, 390, 1000 and 1440 px in both themes, including keyboard access, theme switching, Day ahead and the Looks guide. Reused the existing acceptance and rollback record above. Physical iPhone and Safari verification remains open.

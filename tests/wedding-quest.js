@@ -413,7 +413,7 @@ async function pwa(browser, url, oldCache, useLegacy) {
     await waitFor(page, () => window.workerChanged === true);
     await page.waitForFunction(async oldCache => {
       const keys = await caches.keys();
-      return keys.includes('bloom-zen-v1-wedding-quest-20261206j') && !keys.includes(oldCache);
+      return keys.includes('bloom-zen-v1-wedding-quest-20261206k') && !keys.includes(oldCache);
     }, oldCache, { timeout: 10000 }).catch(async error => {
       throw Error(`Worker cache state: ${await page.evaluate(() => caches.keys())}`, { cause: error });
     });

@@ -68,9 +68,42 @@
 .wedding-cook li + li { margin-top: 7px; }
 .app .wedding-morning { margin: 4px 0 -7px; color: var(--muted); font-size: 14px; }
 .wedding-day-plan { border-top: 1px solid var(--border); }
-.wedding-day-plan dl { display: grid; grid-template-columns: 5.25rem minmax(0, 1fr); gap: 8px 10px; margin: 0 0 10px; font-size: 13px; }
+.wedding-day-plan dl { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 8px 12px; margin: 0 0 4px; font-size: 13px; line-height: 1.45; }
 .wedding-day-plan dt { font-weight: 650; }
-.wedding-day-plan dd { margin: 0; color: var(--muted); line-height: 1.45; overflow-wrap: anywhere; }
+.wedding-day-plan dd { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+.wedding-settings-link { min-height: 44px; padding: 0; border: 0; background: none; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; font: inherit; font-size: 13px; cursor: pointer; }
+.app .wedding-quest summary:focus-visible,
+.app .wedding-guide summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.app .wedding-quest ~ .today-offline { margin-top: 0; border-top: 1px solid var(--border); }
+.app .wedding-guide { padding: 18px; }
+.app .wedding-guide p:first-child { margin-top: 0; }
+.app .wedding-guide p:last-child { margin-bottom: 0; }
+.app .wedding-guide .wedding-instructions { display: grid; gap: 12px; margin: 0; padding: 0; }
+.app .wedding-instructions div { display: grid; gap: 3px; }
+.app .wedding-instructions dt { font-weight: 650; }
+.app .wedding-instructions dd { margin: 0; }
+.app .wedding-instructions + details { margin-top: 12px; border-top: 1px solid var(--border); }
+.app .wedding-instructions + details p { color: var(--muted); }
+.app .wedding-device-actions { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; }
+.app .wedding-device-actions .wedding-settings-link { text-align: left; }
+.app #weddingLocalPlan input { margin-bottom: 8px; }
+.app #weddingLocalPlan [role="status"]:empty { margin: 0; }
+@media (max-width: 360px) {
+  .wedding-footer .wedding-chapters { flex-basis: 150px; }
+}
+@media (min-width: 1000px) {
+  .app .wedding-quest, .app .wedding-quest ~ .today-offline, .app .wedding-quest ~ .today-offline-card { width: 100%; max-width: 960px; }
+  .wedding-layout:has(> .wedding-next) { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+  .wedding-layout:has(> .wedding-next) .wedding-support { padding-inline-start: 20px; border-inline-start: 1px solid var(--border); }
+  .app .wedding-next { padding: 26px; }
+  .app .wedding-next h3 { font-size: 28px; }
+  .app .wedding-next .wedding-quest-copy { max-width: 48ch; }
+  .wedding-footer { flex-direction: column; gap: 0; }
+  .wedding-footer .wedding-chapters { flex: initial; width: 100%; margin: 0; }
+  .wedding-footer .wedding-lighter { margin: 0; min-height: 44px; }
+  .wedding-support { max-width: 42rem; }
+  .app #content:has(> .wedding-guide) { max-width: 40rem; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .wedding-morning { animation: wedding-greeting 5s ease both; }
   .wedding-day-plan[open] dl { animation: wedding-reveal .22s ease-out both; }

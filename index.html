@@ -1248,7 +1248,14 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-action="trainin
   const nav=document.querySelector('.bottom'),size=bounds();
   root.classList.remove('buddy-crowded','buddy-autocompact','buddy-docked');
   if(!Number.isFinite(prefs.left)||!Number.isFinite(prefs.top)){const p=defaultPosition();prefs.left=clamp(p.left,4,size.width-root.offsetWidth-4);prefs.top=clamp(p.top,4,size.height-root.offsetHeight-4);persist()}
-  root.style.right='auto';root.style.bottom='auto';root.style.left=clamp(prefs.left,4,size.width-root.offsetWidth-4)+'px';root.style.top=clamp(prefs.top,4,size.height-root.offsetHeight-4)+'px';
+  const width=root.offsetWidth,height=root.offsetHeight;
+  let left=clamp(prefs.left,4,size.width-width-4);
+  const top=clamp(prefs.top,4,size.height-height-4);
+  const theme=document.getElementById('theme').getBoundingClientRect();
+  if(!drag&&top<theme.bottom&&top+height>theme.top&&left<theme.right&&left+width>theme.left-10){
+   left=Math.max(4,theme.left-width-10);
+  }
+  root.style.right='auto';root.style.bottom='auto';root.style.left=left+'px';root.style.top=top+'px';
   root.classList.toggle('buddy-left',prefs.side==='left');nav?.classList.toggle('companion-left',prefs.side==='left');
   const r=root.getBoundingClientRect();panel.style.position='fixed';panel.style.maxHeight=Math.max(100,size.height-24)+'px';panel.style.top=clamp(r.top,12,size.height-panel.offsetHeight-12)+'px';panel.style.bottom='auto';panel.style.right='auto';panel.style.left=clamp(r.left,12,size.width-Math.min(280,size.width-24)-12)+'px';
  }
@@ -2266,9 +2273,13 @@ if(window.WeddingQuestUI){
   return U.evidence(state,window.LevelUpMissions?.load().careActs||[],appearance,KNEE_MOVES.map(([id])=>id));
  }
  const lightBaseSteps=[
-  'Let moisturiser and sunscreen settle before applying base. Use a thin layer on intact skin and tap it in with a clean sponge.',
-  'Keep coverage light around dry texture. Powder only where you get shiny and leave any open or irritated spot bare.'
+  ['Prep', 'Moisturise dry, intact skin. Let moisturiser and SPF settle.'],
+  ['Apply', 'Tap on a thin layer with a clean sponge. Add concealer where you want more coverage.'],
+  ['Set', 'Press a little powder onto shiny areas. Skip powder on flaky areas.']
  ];
+ const lightBaseGuide=()=>`<dl class="wedding-instructions">${lightBaseSteps.map(([title,copy])=>
+  `<div><dt>${escape(title)}</dt><dd>${escape(copy)}</dd></div>`).join('')}</dl>`;
+ const irritatedSpotGuide='<details><summary>Irritated spot</summary><p>Keep makeup and actives off the area until it heals. Leave bumps alone.</p></details>';
  function weddingCook(recipe){
   const avoided=foodPreferencesForSuggestions().filter(item=>item.kind==='avoid').map(item=>C.norm(item.value)).filter(Boolean);
   const stock=state.stockItems.filter(item=>!avoided.some(value=>C.norm(item.name).includes(value)));
@@ -2380,25 +2391,21 @@ if(window.WeddingQuestUI){
  const beforeWeddingDetail=detailView;
  detailView=function(v){
   if(v==='preferences')return beforeWeddingDetail(v)+open('Device plan','local-plan');
-  if(v==='local-plan')return header('Device plan','Stored in this browser.')+`<section class="detail">
-   <h2>On-device plan</h2>
-   ${localPlan?`<p>Plan active. Avoids: ${escape(localPlan.avoid.join(', ')||'none')}.</p>`:''}
+  if(v==='local-plan')return header('Device plan','Stored in this browser.')+`<section class="detail wedding-guide">
+   ${localPlan?`<p>Plan active.${localPlan.avoid.length?` Avoids: ${escape(localPlan.avoid.join(', '))}.`:''}</p>`:''}
    <form id="weddingLocalPlan"><label>Load a RaiKiba plan <input type="file" name="plan" accept="application/json,.json" required></label>
-   <button class="subtle-button" type="submit">Load on this device</button><p role="status"></p></form>
-   ${localPlan?'<button class="subtle-button" type="button" data-clear-local-plan>Remove device plan</button>':''}
+   <div class="wedding-device-actions"><button class="subtle-button" type="submit">Load on this device</button>
+   ${localPlan?'<button class="wedding-settings-link" type="button" data-clear-local-plan>Remove device plan</button>':''}</div>
+   <p role="status"></p></form>
    </section>`;
   if(v==='appearance-base')return header('Light base','Try it in daylight.')+
-   `<section class="detail appearance-brief"><ol>
-    <li>Moisturise intact dry areas. Let moisturiser and SPF settle before applying makeup.</li>
-    <li>Tap on a thin layer of base with a clean sponge. Add concealer only where you want extra coverage.</li>
-    <li>Leave flaky areas unpowdered. If you need powder, press a little onto shiny areas only.</li>
-    </ol><details><summary>Irritated spot</summary><p>Keep makeup and actives off the area until it has healed. Don’t pick or try to extract bumps.</p></details></section>`+
+   `<section class="detail wedding-guide">${lightBaseGuide()}${irritatedSpotGuide}</section>`+
    open('Choose a look','appearance-looks');
   if(v==='wedding-hair')return header('Hair rehearsal','Try a low twist with the dress neckline.')+
-   '<section class="detail"><p>Start with dry hair. Smooth the lengths, secure a low twist with your usual clip, then check the shape from the front and side.</p><p>Wear it for ten minutes to check for pulling or slipping.</p></section>'+
+   '<section class="detail wedding-guide"><p>Start with dry hair. Smooth the lengths, secure a low twist with your usual clip, then check the shape from the front and side.</p><p>Wear it for ten minutes to check for pulling or slipping.</p></section>'+
    open('Full hair routine','appearance-hair');
   if(v==='wedding-dress')return header('Dress rehearsal','Try the whole outfit before the day.')+
-   '<section class="detail"><p>Put on the shoes and underlayers you plan to wear. Walk, sit and take a photo in daylight. Note one adjustment that would make the outfit more comfortable.</p></section>';
+   '<section class="detail wedding-guide"><p>Put on the shoes and underlayers you plan to wear. Walk, sit and take a photo in daylight. Note one adjustment that would make the outfit more comfortable.</p></section>';
   if(v==='wedding-ready-guide'){
    const day=C.date(),task=assignmentsForToday(day);
    if(!task?.prepView)return beforeWeddingDetail('beauty');
@@ -2411,7 +2418,7 @@ if(window.WeddingQuestUI){
   }
   if(v==='appearance-morning'&&(Q.seasonal(C.date())||localPlan)){
    const note='<p class="capture-note">Before gaming: finish this routine and any prescribed eye care that’s due. Screen break every 20 min.</p>';
-   const makeup=`<details class="detail"><summary>Applying makeup?</summary>${lightBaseSteps.map(step=>'<p>'+escape(step)+'</p>').join('')}</details>`;
+   const makeup=`<details class="detail wedding-guide"><summary>Applying makeup?</summary>${lightBaseGuide()}${irritatedSpotGuide}</details>`;
    const drink=new Date().getHours()>=11&&new Date().getHours()<15?middayDrinkNote(C.date()):'';
    return beforeWeddingDetail(v).replace('<div class="routine-flow">',note+'<div class="routine-flow">')+
     (drink?`<p class="small">${escape(drink)}</p>`:'')+makeup;
@@ -2483,13 +2490,14 @@ if(window.WeddingQuestUI){
    const lastTarget=Q.seasonal(previous)&&Q.sleepTarget(previous,sleepPlan);
    const reported=state.weddingQuest?.days[previous]?.sleep;
    const duration=sleepPlan?.duration??480;
-   return header('Your bedtime plan','Advance by 30 minutes every three days until midnight, with seven to nine hours for sleep.')+
-    (target?`<section class="detail"><p><strong>${escape(windDownSchedule(day))}</strong></p>
+   return header('Your bedtime plan',target?'': 'Start with your usual bedtime.')+
+    (target?`<section class="detail wedding-guide"><p><strong>${escape(windDownSchedule(day))}</strong></p>
      <p>Put your device on charge at the cutoff. Dim the lights and switch to a quiet activity until bed.</p></section>`:'')+
     (lastTarget&&state.weddingQuest?.joined?`<section class="detail" data-day="${previous}">
     <p>Last night’s targets were gaming off at ${windDownTime(lastTarget.gaming)} and bed at ${windDownTime(lastTarget.bed)}.</p>
     <button type="button" class="subtle-button" data-wedding="sleep" data-value="${!reported}">${reported?'Undo last night’s report':'I met both targets last night'}</button></section>`:'')+
-    `<details class="detail"${target?'':' open'}><summary>${target?'Edit my sleep plan':'Set my starting bedtime'}</summary>
+    `<details class="detail wedding-guide"${target?'':' open'}><summary>${target?'Edit my sleep plan':'Set my starting bedtime'}</summary>
+     <p>For bedtimes after midnight, the target shifts 30 minutes earlier every three days until midnight.</p>
      <form class="wedding-wind-down" id="weddingSleepPlan">
       <label>Usual bedtime <input type="time" name="bedtime" value="${sleepPlan&&target?windDownTime(sleepPlan.bedtime):''}" required></label>
       <label>Time for sleep <select name="duration">${[420,450,480,510,540].map(value=>
@@ -2499,7 +2507,7 @@ if(window.WeddingQuestUI){
   }
   if(v==='wedding-wind-down'){
    return header('Wind down tonight','Finish your game, put your device on charge and switch to something quiet.')+
-    `<form class="detail wedding-wind-down" id="weddingWindDown">
+    `<form class="detail wedding-guide wedding-wind-down" id="weddingWindDown">
     <output aria-live="polite">${windDownSchedule()}</output>
     <details><summary>Adjust your times</summary>
     <label>Wake-up time <input type="time" name="wake" value="${wakeTime}" required></label>
