@@ -74,7 +74,7 @@
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
 
-  function render({ quest, day, records, details, next, lighter, canGoLighter, level }) {
+  function render({ quest, day, records, details, next, lighter, canGoLighter, level, dayPlan }) {
     const active = Q.seasonal(day);
     const ended = day > Q.END;
     const available = !ended || quest;
@@ -95,11 +95,15 @@
         next.report ? control(escape(next.report.key), escape(next.report.label), 'data-value="true"') : next.view ? link(escape(next.view), escape(next.label)) : ''}
       </section>` : '<p class="small">You’re all set for now.</p>';
     const lighterControl = canGoLighter ? `<button type="button" class="wedding-lighter" data-wedding-lighter aria-pressed="${lighter}">${lighter?'Usual quest':'Lighter quest'}</button>` : '';
+    const overview = dayPlan.length ? `<details class="wedding-day-plan" data-wedding-detail="day-plan"${details.has('day-plan') ? ' open' : ''}>
+      <summary>Day ahead</summary>
+      <dl>${dayPlan.map(([title, description])=>`<dt>${escape(title)}</dt><dd>${escape(description)}</dd>`).join('')}</dl>
+      </details>` : '';
     if (!ended && (!active || !progress.joined)) {
       return section(header('Wedding Ready', active
         ? `${Q.daysLeft(day)} days left · Four chapters to the wedding`
         : '6 December–1 January · Four chapters to the wedding') +
-        (active ? recommendation : '') + (progress.joined ? '<p class="small">You’re in. Check back on 6 December.</p>' : control('join', 'Join quest')));
+        (active ? recommendation + overview : '') + (progress.joined ? '<p class="small">You’re in. Check back on 6 December.</p>' : control('join', 'Join quest')));
     }
     const summaries = Q.chapters(progress, day, records);
     const earned = summaries.every(c => c.count >= c.target);
@@ -121,7 +125,7 @@
     return section(header(active ? 'Wedding Ready' : 'Daily habits', active
       ? `Chapter ${summaries.indexOf(chapter) + 1} of ${summaries.length} · ${Q.daysLeft(day)} day${Q.daysLeft(day) === 1 ? '' : 's'} left`
       : 'Keep the routines that help you.') +
-      ((active || progress.habits) ? recommendation : '') + `<div class="wedding-footer">${archive}${lighterControl}</div>`);
+      ((active || progress.habits) ? recommendation : '') + `<div class="wedding-footer">${archive}${lighterControl}</div>` + overview);
 
   }
 

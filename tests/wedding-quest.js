@@ -136,7 +136,9 @@ async function todayAndArchive(browser, url) {
     assert.match(await page.locator('#content').innerText(), /Appearance/);
     await page.locator('[data-view="appearance-morning"]').click();
     await page.locator('[data-lazy-toggle="morning"]').check();
-    assert.equal(await page.locator('.flow-steps li').count(), 3);
+    assert.equal(await page.locator('.flow-steps li').count(), 4);
+    assert.match(await page.locator('.flow-steps li').first().innerText(), /Brush your teeth.*two minutes/s);
+    assert.equal(await page.getByRole('button', {name:'Finish routine'}).count(),1);
     await page.getByRole('button', { name: 'Finish routine' }).click();
     await page.locator('nav.bottom [data-page="today"]').click();
     assert.equal(await page.locator('[data-wedding="morning"]').count(), 0);
@@ -237,6 +239,15 @@ async function focusedCooking(browser, url) {
     await at('08:00');
     await page.getByText('Good morning, Boss.',{exact:true}).waitFor();
     await quest.locator('[data-view="appearance-morning"]').waitFor();
+    await page.reload();
+    await quest.locator('[data-view="appearance-morning"]').waitFor();
+    assert.equal(await page.getByText('Good morning, Boss.',{exact:true}).count(),0);
+    const overview=page.locator('.wedding-day-plan');
+    await overview.getByText('Day ahead',{exact:true}).click();
+    assert.equal(await overview.locator('dt').count(),5);
+    assert.equal(await overview.locator('button,input').count(),0);
+    assert.match(await overview.innerText(),/SQL JOIN.*17:00.*19:00/s);
+    await overview.getByText('Day ahead',{exact:true}).click();
     await at('12:00');
     await quest.locator('[data-view="wedding-home"]').waitFor();
     assert.equal(await page.getByText('Good morning, Boss.',{exact:true}).count(),0);
@@ -260,8 +271,13 @@ async function focusedCooking(browser, url) {
     await page.getByRole('button',{name:'Finish routine'}).click();
     await today(page);
     await quest.locator('[data-view="wedding-wind-down"]').waitFor();
+    await page.clock.setSystemTime(new Date('2026-12-07T08:00:00Z'));
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await page.getByText('Good morning, Boss.',{exact:true}).waitFor();
+    await page.clock.fastForward(6000);
+    assert.equal(await page.getByText('Good morning, Boss.',{exact:true}).count(),0);
     assert.deepEqual(errors, []);
-    console.log('PASS morning to bedtime, meal logging, and no late catch-up quest');
+    console.log('PASS once-daily greeting, read-only day ahead, meal logging and morning-to-bedtime flow');
   } finally { await context.close(); }
 }
 
@@ -339,7 +355,7 @@ async function pwa(browser, url, oldCache, useLegacy) {
     await waitFor(page, () => window.workerChanged === true);
     await page.waitForFunction(async oldCache => {
       const keys = await caches.keys();
-      return keys.includes('bloom-zen-v1-wedding-quest-20261206f') && !keys.includes(oldCache);
+      return keys.includes('bloom-zen-v1-wedding-quest-20261206g') && !keys.includes(oldCache);
     }, oldCache, { timeout: 10000 }).catch(async error => {
       throw Error(`Worker cache state: ${await page.evaluate(() => caches.keys())}`, { cause: error });
     });

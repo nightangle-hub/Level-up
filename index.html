@@ -1923,6 +1923,9 @@ const preConvenienceRender=render;render=function(){preConvenienceRender();addCo
  else return beforeAppearance(v);
  if(v==='appearance-morning'||v==='appearance-evening'){
   const group=v.slice('appearance-'.length),date=dateKey();
+  if(group==='morning')body=body.replace(/<ol class="flow-steps">([\s\S]*?)<\/ol>/,(_,steps)=>
+   '<ol class="flow-steps"><li data-n="1"><strong>Brush your teeth</strong><span class="flow-detail">Brush for two minutes with fluoride toothpaste.</span></li>'+
+   steps.replace(/data-n="(\d+)"/g,(_,number)=>`data-n="${Number(number)+1}"`)+'</ol>');
   const complete=routineKeys(group,lazyMode).every(id=>routine.days[date]?.[id]);
   const healing='<p class="capture-note">Leave glycolic acid, retinal, azelaic acid, vitamin C and makeup off a healing spot until it has closed and settled.</p>';
   body=body.replace('<div class="routine-flow">',healing+'<div class="routine-flow">');
@@ -2126,7 +2129,18 @@ detailView=function(v){try{if(v==='wx3-routine')return wx3Routine();if(v==='trai
 // Wedding Ready uses the same Today render, validated record, sync and backup path as existing habits.
 if(window.WeddingQuestUI){
  const Q=window.WeddingQuest,U=window.WeddingQuestUI,details=new Set();
- let archiveQueued=false,lastWeddingDay='',lastWeddingWindow='';
+ let archiveQueued=false,lastWeddingDay='',lastWeddingWindow='',greetedDay='';
+ const greetingKey='raikiba-morning-greeted';
+ function morningGreeting(day){
+  if(greetedDay===day)return '';
+  greetedDay=day;
+  try{
+   if(localStorage.getItem(greetingKey)===day)return '';
+   localStorage.setItem(greetingKey,day);
+  }catch{}
+  setTimeout(()=>content.querySelector('.wedding-morning')?.remove(),5000);
+  return '<p class="wedding-morning" role="status">Good morning, Boss.</p>';
+ }
  let wakeTime='07:00',sleepHours='8',lighterDay='',focusBlock=null;
  const sleepPlanKey='raikiba-wedding-schedule-v1';
  let sleepPlan=null;
@@ -2216,7 +2230,7 @@ if(window.WeddingQuestUI){
    copy:'Rest, or take a short, comfortable walk.'};
   if(!key)return null;
   if(key==='rest')return {title:'Rest tonight',copy:'Your morning commitments will be here when you’re up.'};
-  if(key==='morning')return {label:'Open morning skincare',view:'appearance-morning',title:'Morning skincare',copy:'Cleanse, moisturise and apply SPF.'};
+  if(key==='morning')return {label:'Start routine',view:'appearance-morning',title:'Morning routine',copy:'Brush, cleanse, moisturise and apply SPF.'};
   if(key==='evening')return {label:'Open evening skincare',view:'appearance-evening',title:'Evening skincare',copy:'Gentle cleanse and moisturiser.'};
   if(key==='sleep')return {label:'Open bedtime plan',view:'wedding-wind-down',title:'Wind down tonight',
    copy:tasks&&!Q.sleepTarget(day,sleepPlan)?'Set tonight’s bedtime and gaming cutoff.':windDownSchedule(day)};
@@ -2235,6 +2249,24 @@ if(window.WeddingQuestUI){
   if(kneeActive())return {label:'Open rehab',view:'training-knee',copy:'Follow your prescribed plan or choose easy movement.'};
   if(activeDraft())return {label:'Resume workout',view:'workout-active',copy:'Your recorded sets are waiting.'};
   return {label:'Train at home',view:'wedding-home',copy:'Try a short bodyweight session or scale back to one movement.'};
+ }
+ function weddingDayPlan(day){
+  const tasks=Q.assignments(day);
+  if(!tasks)return [];
+  const sleep=Q.sleepTarget(day,sleepPlan);
+  const planned=window.LevelUpPlan?.dinnerFor(day);
+  const dinner=planned&&state.userRecipes.find(recipe=>recipe.id===planned.id);
+  const movement=kneeActive()?'Follow your prescribed rehab or choose easy movement.':wx3Pause()?'Take a recovery day.':'Choose comfortable movement, or take a recovery day.';
+  const dinnerEnds=sleep&&sleep.gaming>=720?Math.min(1140,sleep.gaming):1140;
+  const dinnerPlan=dinnerEnds<=1020?'Plan an earlier meal if your wind-down starts before dinner.':
+   `Aim for dinner between 17:00 and ${windDownTime(dinnerEnds)}. ${dinner?dinner.title+'.':'RaiKiba will suggest a recipe using your pantry.'}`;
+  return [
+   ['Morning','Get ready before gaming. Follow any prescribed eye care that’s due.'],
+   ['Midday',movement],
+   ['Afternoon',`Spend 30 minutes on career focus. ${tasks.focus} Then do your wedding task. ${tasks.prep}`],
+   ['Dinner',dinnerPlan],
+   ['Evening',sleep?`Gentle skincare, then wind down. ${windDownSchedule(day)}`:'Gentle skincare and wind-down. Set your bedtime plan for a gaming cutoff.']
+  ];
  }
  const beforeWeddingMain=mainView;
  mainView=function(){
@@ -2264,8 +2296,8 @@ if(window.WeddingQuestUI){
   const todayContent=guided?html.replace(/<p class="today-sub today-sub-standalone">Kind to self<\/p>(<section class="today-care">[\s\S]*?<\/section>)/,
    (_,care)=>`<details class="today-offline" data-wedding-detail="care"${details.has('care')?' open':''}><summary>Optional care tools</summary>${care}</details>`)
    .replace(/<p class="today-sub today-sub-standalone">Training<\/p><section class="today-training">[\s\S]*?<\/section>/,''):html;
-  const greeting=order.includes('morning')?'<p class="wedding-morning">Good morning, Boss.</p>':'';
-  return greeting+U.render({quest,day,records,details,next,level:C.trainingXP(state).level,lighter:lighterDay===day,canGoLighter:guided&&!done.move&&order.includes('move')})+todayContent;
+  const greeting=order.includes('morning')?morningGreeting(day):'';
+  return greeting+U.render({quest,day,records,details,next,dayPlan:weddingDayPlan(day),level:C.trainingXP(state).level,lighter:lighterDay===day,canGoLighter:guided&&!done.move&&order.includes('move')})+todayContent;
  };
  const beforeWeddingDetail=detailView;
  detailView=function(v){

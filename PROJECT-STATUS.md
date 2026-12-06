@@ -110,3 +110,5 @@ Today now uses time windows. Morning starts with skincare and its eye-care guida
 The Chromium walkthrough advances the same save through morning skincare, midday movement, afternoon focus, dinner, evening skincare and wind-down, then checks canonical meal logging and offline upgrade. Unit coverage checks the night window and early and after-midnight cutoffs.
 
 Today greets the player with “Good morning, Boss.” in the local morning window, following the owner’s JARVIS tone reference. The greeting sits above the quest and leaves the overnight rest view clear.
+
+The morning greeting now appears once per local date on each browser, then fades. Reduced-motion settings keep it static. Day ahead is a read-only disclosure with five dayparts, rotating assignments and any set gaming cutoff. Brushing is the first instruction in the existing morning guide. The guide still has one routine completion and no individual checkboxes.

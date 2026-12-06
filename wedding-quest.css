@@ -67,3 +67,13 @@
 .wedding-cook ul, .wedding-cook ol { padding-inline-start: 22px; }
 .wedding-cook li + li { margin-top: 7px; }
 .app .wedding-morning { margin: 4px 0 -7px; color: var(--muted); font-size: 14px; }
+.wedding-day-plan { border-top: 1px solid var(--border); }
+.wedding-day-plan dl { display: grid; gap: 5px; margin: 0 0 10px; font-size: 13px; }
+.wedding-day-plan dt { font-weight: 650; }
+.wedding-day-plan dd { margin: 0 0 9px; color: var(--muted); line-height: 1.45; }
+@media (prefers-reduced-motion: no-preference) {
+  .wedding-morning { animation: wedding-greeting 5s ease both; }
+  .wedding-day-plan[open] dl { animation: wedding-reveal .22s ease-out both; }
+  @keyframes wedding-greeting { 0% { opacity: 0; transform: translateY(4px); } 8%, 85% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; } }
+  @keyframes wedding-reveal { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: translateY(0); } }
+}
