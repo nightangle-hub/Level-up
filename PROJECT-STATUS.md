@@ -172,3 +172,9 @@ The review found that eighteen meals in one list still required scanning and tha
 The home guide opens the next unlogged move on regular training days, prefills editable reps and shows Save set in the exercise. Saving focuses the next move. Recovery and rehab options remain available, and date and load sit under one disclosure. The existing training log, XP and gym flows handle the records.
 
 Checked the filters and home handoff at 320, 390 and 1440 px in Chromium. Preview rollback uses a revert and a new service-worker cache name.
+
+## Pantry swaps through shopping and cooking
+
+One confirmed produce swap follows a saved recipe through this meal’s ingredient list, shopping review and cooking record. The choice survives reload on this device. Shopping refresh replaces the recipe-linked unchecked line and respects checked or manually edited items. The stock review shows the substitute and only deducts it on confirmation.
+
+Verified that a changed recipe or an insufficient, approximate or ambiguous stock quantity cannot silently reuse a swap. The saved recipe and its revisions retain the original ingredient. Meal history shows the quantity and substitute used. Roll back with a revert and a new service-worker cache name.

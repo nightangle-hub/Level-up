@@ -25,7 +25,12 @@ for(const r of d.userRecipes||[]){if(r?.moods!==undefined&&(!Array.isArray(r.moo
 if((d.shoppingItems||[]).some(s=>typeof s!=='string'||s.length>1000))fail('Invalid shopping item');if(Object.entries(d.shoppingChecked||{}).some(([k,v])=>!/^(0|[1-9]\d*)$/.test(k)||+k>=(d.shoppingItems||[]).length||typeof v!=='boolean'))fail('Invalid checkbox index');
 for(const s of d.stockItems||[])if(!s||typeof s.id!=='string'||typeof s.name!=='string'||!(s.amount===null||num(s.amount))||!['g','ml','pieces','packs','unknown'].includes(s.unit)||s.precision!==undefined&&!['exact','approximate','presence_only','unknown'].includes(s.precision))fail('Invalid stock');
 for(const r of d.purchaseRecords||[])if(!r||typeof r.id!=='string'||typeof r.item!=='string'||!(num(r.price)||r.price===null&&r.source==='reviewed-import')||!validDate(r.date)||r.packSize!==undefined&&r.packSize!==null&&(!num(r.packSize)||r.packSize===0)||r.packUnit!==undefined&&!['g','ml','pieces','packs','unknown'].includes(r.packUnit)||r.packs!==undefined&&(!Number.isInteger(r.packs)||r.packs<1))fail('Invalid purchase');
-for(const m of d.cookedMeals||[])if(!m||typeof m.id!=='string'||typeof m.recipeTitle!=='string'||!validDate(m.date)||typeof m.note!=='string')fail('Invalid cooking record');
+for(const m of d.cookedMeals||[]){
+ if(!m||typeof m.id!=='string'||typeof m.recipeTitle!=='string'||!validDate(m.date)||typeof m.note!=='string')fail('Invalid cooking record');
+ const swap=m.pantrySwap;
+ if(swap!==undefined&&(!swap||![swap.name,swap.substitute].every(s=>typeof s==='string'&&s.trim()&&s.length<=300)||
+  !num(swap.amount)||swap.amount<=0))fail('Invalid cooking record swap');
+}
 for(const e of d.stockEvents||[])if(!e||typeof e.id!=='string'||typeof e.stockId!=='string'||!num(e.before)||!num(e.after))fail('Invalid stock event');
 for(const [k,a] of Object.entries(arrays)){if(['userRecipes','shoppingItems','stockItems','purchaseRecords','cookedMeals','stockEvents'].includes(k))continue;for(const r of d[k]||[])if(!r||typeof r!=='object'||typeof r.id!=='string')fail('Invalid '+k)}
 for(const l of d.shoppingLinks||[])if(!Number.isInteger(l.index)||l.index<0||l.index>=(d.shoppingItems||[]).length||typeof l.key!=='string'||!Array.isArray(l.contributions)||l.contributions.some(c=>!c||typeof c.recipeId!=='string'||typeof c.contributionId!=='string'))fail('Invalid shopping provenance');

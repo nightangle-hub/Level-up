@@ -34,22 +34,45 @@ const swapGroups=[
  {names:['spinach','baby spinach','bok choy','leafy greens'],tip:'Slice thicker stems and start them before the leaves.'},
  {names:['button mushrooms','cremini mushrooms','mushrooms'],tip:'Slice and cook as directed for the mushrooms.'}
 ];
-function pantrySwaps(missing,stock,avoids) {
+function pantrySwaps(missing,stock,avoids,needs) {
  return missing.flatMap(item=>{
   if(item.unit!=='g'||item.uncertain||!item.amount)return [];
   const name=norm(item.name);
   const group=swapGroups.find(group=>group.names.includes(name));
   if(!group)return [];
-  const substitute=stock.find(candidate=>{
+  const alternatives=stock.filter(candidate=>{
    const candidateName=norm(candidate.name);
    return candidateName!==name&&group.names.includes(candidateName)&&candidate.amount!==0&&
     !avoids.some(word=>candidateName.includes(word));
   });
+  const hasEnough=candidate=>{
+   const key=norm(candidate.name);
+   const other=needs.filter(row=>norm(row.name)===key);
+   return candidate.unit==='g'&&(!candidate.precision||candidate.precision==='exact')&&
+    stock.filter(row=>norm(row.name)===key).length===1&&
+    other.every(row=>row.unit==='g'&&!row.uncertain)&&
+    candidate.amount>=item.amount+other.reduce((sum,row)=>sum+row.amount,0);
+  };
+  const verified=alternatives.find(hasEnough);
+  const substitute=verified||alternatives[0];
   if(!substitute)return [];
-  const quantityKnown=substitute.unit==='g'&&substitute.amount>=item.amount&&
-   (!substitute.precision||substitute.precision==='exact');
-  return [{name:item.name,amount:item.amount,substitute:substitute.name,quantityKnown,tip:group.tip}];
+  return [{name:item.name,amount:item.amount,substitute:substitute.name,stockId:substitute.id,quantityKnown:!!verified,tip:group.tip}];
  });
+}
+function resolvePantrySwap(recipe,stock,preferences,core,selection){
+ const avoids=preferences.filter(p=>p.kind==='avoid').map(p=>norm(p.value)).filter(Boolean);
+ const needs=core.plan([recipe],stock);
+ const source=needs.filter(row=>row.essential&&row.name===selection.name&&row.amount===selection.amount);
+ // Cooking review requires one unambiguous stock record for the substitute.
+ if(stock.filter(row=>norm(row.name)===norm(selection.substitute)).length!==1)return null;
+ const chosen=pantrySwaps(source,stock.filter(row=>row.id===selection.stockId),avoids,needs)[0];
+ if(!chosen?.quantityKnown||chosen.substitute!==selection.substitute)return null;
+ const ingredients=recipe.ingredients.map(line=>{
+  const item=core.parse(line);
+  return item.unit==='g'&&norm(item.name)===norm(chosen.name)?
+   `${item.optional?'Optional: ':''}${item.amount} g ${chosen.substitute}`:line;
+ });
+ return {recipe:{...recipe,ingredients},swap:chosen};
 }
 function pantryMeals(recipes,stock,preferences,core){
  const avoids=preferences.filter(p=>p.kind==='avoid').map(p=>norm(p.value)).filter(Boolean);
@@ -62,14 +85,15 @@ function pantryMeals(recipes,stock,preferences,core){
  const present=new Set(stock.filter(item=>item.amount!==0).map(item=>norm(item.name)));
  return recipes.filter(recipe=>!avoids.some(word=>recipe.ingredients.some(line=>norm(line).includes(word))))
   .map(recipe=>{
-   const needs=core.plan([recipe],stock).filter(item=>item.essential);
-   const missing=needs.filter(item=>item.missing>0||(!item.stockEnough&&!present.has(norm(item.name))));
-   const check=needs.some(item=>item.confidence!=='exact'&&present.has(norm(item.name)));
-   const pairing=mealComponents.filter(([, pattern])=>!needs.some(item=>pattern.test(item.name))).map(([label])=>label);
+   const needs=core.plan([recipe],stock);
+   const essentials=needs.filter(item=>item.essential);
+   const missing=essentials.filter(item=>item.missing>0||(!item.stockEnough&&!present.has(norm(item.name))));
+   const check=essentials.some(item=>item.confidence!=='exact'&&present.has(norm(item.name)));
+   const pairing=mealComponents.filter(([, pattern])=>!essentials.some(item=>pattern.test(item.name))).map(([label])=>label);
    const liked=likes.some(word=>norm(recipe.title).includes(word)||needs.some(item=>norm(item.name).includes(word)));
-   return {recipe,missing,check,pairing,liked,swaps:pantrySwaps(missing,stock,avoids)};
+   return {recipe,missing,check,pairing,liked,swaps:pantrySwaps(missing,stock,avoids,needs)};
   })
   .sort((a,b)=>a.missing.length-b.missing.length||Number(b.liked)-Number(a.liked)||a.pairing.length-b.pairing.length||Number(a.check)-Number(b.check));
 }
-return {norm,stockList,priceSummary,pantryMeals};
+return {norm,stockList,priceSummary,pantryMeals,resolvePantrySwap};
 });

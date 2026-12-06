@@ -81,6 +81,9 @@ body:has(.wedding-result) > :is(.lu-xpbar, .lu-xpfloat, .lu-spark) { display: no
 .wedding-chapter-progress > span { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 13px; }
 .wedding-cook ul, .wedding-cook ol { padding-inline-start: 22px; }
 .wedding-cook li + li { margin-top: 7px; }
+.app .pantry-swap-panel { margin: 12px 0; padding: 10px 0; border-block: 1px solid var(--border); }
+.app .pantry-swap-panel p { margin: 0 0 8px; }
+.app .pantry-swap-panel [data-action="v1-pantry-swap-clear"] { background: transparent; border-color: transparent; padding-inline: 0; text-decoration: underline; text-underline-offset: 3px; }
 .app .wedding-morning { margin: 4px 0 -7px; color: var(--muted); font-size: 14px; }
 .wedding-day-plan { border-top: 1px solid var(--border); }
 .wedding-day-plan dl { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 8px 12px; margin: 0 0 4px; font-size: 13px; line-height: 1.45; }

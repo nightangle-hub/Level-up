@@ -268,7 +268,13 @@ async function focusedCooking(browser, url) {
   };
   const { page, context, errors } = await setup(browser, url, {}, {
     ...initial,
-    stockItems: [{id:'preview-veg', name:'cauliflower', amount:150, unit:'g', precision:'exact'}],
+    stockItems: [
+      {id:'preview-veg', name:'cauliflower', amount:150, unit:'g', precision:'exact'},
+      {id:'preview-original', name:'broccoli', amount:40, unit:'g', precision:'exact'}
+    ],
+    shoppingItems: ['100 g broccoli', 'Tea'],
+    shoppingLinks: [{id:'preview-shopping',index:0,key:'broccoli|g',
+      contributions:Core.plan([recipe],[]).find(item=>item.name==='broccoli').contributions}],
     userRecipes: [recipe],
     weddingQuest: {...Q.fresh(), joined:true}
   }, undefined, '2026-12-06T02:00:00Z');
@@ -303,9 +309,46 @@ async function focusedCooking(browser, url) {
     assert.match(await quest.innerText(), /200 g firm tofu.*Pan-fry.*100 g cauliflower/s);
     await quest.getByRole('button', {name:'Start cooking'}).click();
     assert.match(await page.locator('#content').innerText(), /200 g firm tofu.*100 g cauliflower.*Pan-fry/s);
+    await page.getByRole('button',{name:'Use cauliflower',exact:true}).click();
+    await page.getByRole('button',{name:'Use original ingredient',exact:true}).waitFor();
+    const updateAmount=async amount=>{
+      await page.evaluate(amount=>{
+        const state=JSON.parse(localStorage.getItem('bloom-zen-v1'));
+        state.stockItems.find(item=>item.id==='preview-veg').amount=amount;
+        localStorage.setItem('bloom-zen-v1',JSON.stringify(state));
+      },amount);
+      await page.reload();
+    };
+    await updateAmount(60);
+    await quest.getByRole('button',{name:'Start cooking'}).click();
+    await page.getByText('Your recipe or stock changed. Remove this swap to see available choices.',{exact:true}).waitFor();
+    assert.equal((await record(page)).cookedMeals.length,0);
+    await updateAmount(150);
+    await quest.getByRole('button',{name:'Start cooking'}).click();
+    await page.getByRole('button',{name:'Use original ingredient',exact:true}).waitFor();
+    await page.getByText(/^Still needed ·/).click();
+    await page.getByRole('button',{name:'Review shopping',exact:true}).click();
+    await page.getByText('100 g cauliflower instead of broccoli',{exact:false}).waitFor();
+    assert.equal(await page.getByLabel('Shopping suggestion for broccoli',{exact:true}).count(),0);
+    assert.equal(await page.getByLabel('Shopping suggestion for cauliflower',{exact:true}).inputValue(),'');
+    await page.getByRole('button',{name:'Update shopping list'}).click();
+    const shopped=await record(page);
+    assert(!shopped.shoppingItems.some(item=>/broccoli|cauliflower/i.test(item)));
+    assert(shopped.shoppingItems.includes('Tea'));
+    assert.equal(shopped.stockItems[0].amount,150);
+    await today(page);
+    await quest.getByRole('button',{name:'Start cooking'}).click();
     await page.getByRole('button', {name:'Log meal as cooked'}).click();
     const meals = (await record(page)).cookedMeals.filter(meal => meal.recipeId === recipe.id);
     assert.equal(meals.length, 1);
+    assert.deepEqual(meals[0].pantrySwap,{name:'broccoli',substitute:'cauliflower',amount:100});
+    assert.equal((await record(page)).stockItems[0].amount,150);
+    await page.getByRole('button',{name:'Confirm stock review'}).click();
+    const cooked=await record(page);
+    assert.equal(cooked.stockItems.find(item=>item.id==='preview-veg').amount,50);
+    assert.equal(cooked.stockItems.find(item=>item.id==='preview-original').amount,40);
+    assert.deepEqual((await record(page)).userRecipes[0].ingredients,recipe.ingredients);
+    assert.match(await page.locator('#content').innerText(),/Used 100 g cauliflower instead of broccoli/);
     await today(page);
     assert.match(await page.locator('.wedding-result').innerText(), /Meal recorded.*Counts toward your chapter day/s);
     await page.getByText('You’re all set for now.',{exact:true}).waitFor();
@@ -322,6 +365,7 @@ async function focusedCooking(browser, url) {
     await page.getByText('Good morning, Boss.',{exact:true}).waitFor();
     await page.clock.fastForward(6000);
     assert.equal(await page.getByText('Good morning, Boss.',{exact:true}).count(),0);
+    console.log('PASS pantry swap survives reload, updates linked shopping, and deducts only on confirmation');
     assert.deepEqual(errors, []);
     console.log('PASS once-daily greeting, read-only day ahead, meal logging and morning-to-bedtime flow');
   } finally { await context.close(); }
@@ -626,7 +670,7 @@ async function pwa(browser, url, oldCache, useLegacy) {
     await waitFor(page, () => window.workerChanged === true);
     await page.waitForFunction(async oldCache => {
       const keys = await caches.keys();
-      return keys.includes('bloom-zen-v1-wedding-quest-20261206q') && !keys.includes(oldCache);
+      return keys.includes('bloom-zen-v1-wedding-quest-20261206r') && !keys.includes(oldCache);
     }, oldCache, { timeout: 10000 }).catch(async error => {
       throw Error(`Worker cache state: ${await page.evaluate(() => caches.keys())}`, { cause: error });
     });
@@ -644,6 +688,14 @@ async function pwa(browser, url, oldCache, useLegacy) {
 }
 
 async function run() {
+  const food = require('../levelup-food.js');
+  const swapRecipe = {id:'swap-check',ingredients:['100 g broccoli','100 g cauliflower']};
+  const substitute = {id:'veg',name:'cauliflower',unit:'g',amount:150,precision:'exact'};
+  const selection = {name:'broccoli',substitute:'cauliflower',amount:100,stockId:'veg'};
+  assert.equal(food.resolvePantrySwap(swapRecipe,[substitute],[],Core,selection),null);
+  assert.equal(food.resolvePantrySwap(swapRecipe,[{...substitute,amount:250,precision:'approximate'}],[],Core,selection),null);
+  assert.deepEqual(food.resolvePantrySwap(swapRecipe,[{...substitute,amount:250}],[],Core,selection).recipe.ingredients,
+    ['100 g cauliflower','100 g cauliflower']);
   assert.equal(Q.daysLeft(Q.START), 27);
   assert.equal(Q.daysLeft(Q.END), 1);
   assert.equal(Q.daysLeft('2027-01-02'), 0);
