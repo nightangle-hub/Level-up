@@ -43,6 +43,7 @@ async function run(){
             for(const [name,[tab,view]] of Object.entries(routes)){
               if((width===320||width===768)&&!['today','food','train','looks','more','recipe','morning','settings'].includes(name))continue;
               const page=await context.newPage();
+              if(process.env.RAIKIBA_VISUAL_SAMPLES==='1') console.log('Capturing '+[stage,width,theme,name].join(' '));
               page.setDefaultTimeout(2600);
               const errors=[];
               const brokenAssets=[];
@@ -83,12 +84,7 @@ async function run(){
                   await page.getByText(/^Still needed ·/).click();
                   await page.getByRole('button',{name:'Review shopping',exact:true}).click();
                 }
-                await page.evaluate(async()=>{
-                  window.scrollTo(0,0);
-                  await document.fonts.ready;
-                  const visible=[...document.images].filter(img=>img.getBoundingClientRect().top<innerHeight&&img.getBoundingClientRect().width>0);
-                  await Promise.all(visible.map(img=>img.decode().catch(()=>{})));
-                });
+                await page.evaluate(()=>window.scrollTo(0,0));
                 await page.locator('#content').evaluate(el=>el.getBoundingClientRect());
                 const info=await page.evaluate(()=>{
                   const rect=selector=>{const el=document.querySelector(selector);if(!el)return null;const r=el.getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(Math.round)};
