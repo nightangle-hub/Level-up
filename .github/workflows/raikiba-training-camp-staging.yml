@@ -1,16 +1,17 @@
-name: RaiKiba Training Camp concept
+name: RaiKiba Training Camp staging
 on:
   push:
     branches: [training-camp-staging]
 permissions:
   contents: read
 jobs:
-  concept-review:
+  review:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -18,11 +19,26 @@ jobs:
       - run: |
           npm install --no-save --no-package-lock playwright@1.57.0
           npx playwright install --with-deps chromium
-      - run: node tests/training-camp-staging.cjs
+      - name: Verify shipped artwork and privacy assets
+        run: |
+          baseline=7a07354603224564e6bf16b0ff7b41d0451f370b
+          git diff --exit-code "$baseline" -- assets photos prizes raikiba-private.js raikiba-sync.js
+          git show "$baseline:service-worker.js" > /tmp/raikiba-live-worker.js
+      - name: Integrated walkthrough and screenshots
+        run: node tests/training-camp-integrated.cjs
+      - name: Dinner rules
+        if: always()
+        run: node tests/today-dinner.cjs
+      - name: Application smoke
+        if: always()
+        run: node tests/smoke.js
+      - name: Seasonal, privacy and offline upgrade regressions
+        if: always()
+        env:
+          RAIKIBA_BASELINE_WORKER: /tmp/raikiba-live-worker.js
+        run: node tests/wedding-quest.js
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: raikiba-training-camp-review
-          path: |
-            staging/RaiKiba-Training-Camp.html
-            camp-review/
+          name: raikiba-training-camp-integrated
+          path: camp-integrated-review/

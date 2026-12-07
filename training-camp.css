@@ -1,0 +1,51 @@
+.app .training-camp {
+  --camp-gold: #f1d298;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: 0 0 16px;
+  border: 1px solid #4f6759;
+  border-radius: 20px;
+  background: #142620;
+  color: #f5eddf;
+}
+.app .camp-scene { position: absolute; inset: 0; overflow: hidden; z-index: -1; pointer-events: none;
+  background: linear-gradient(145deg, #152923 24%, #314a40 67%, #665440 100%); }
+.app .camp-scene::after { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, #142620 12%, #142620e8 45%, transparent 82%); }
+.app .camp-sun { position: absolute; top: 21px; right: 8%; width: clamp(64px, 19%, 140px); aspect-ratio: 1;
+  border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe0a8, #c58a61); box-shadow: 0 0 36px #dcaa7759; }
+.app .camp-ridge { position: absolute; inset: 20% 0 0 32%;
+  background: linear-gradient(172deg, #617768, #1a312a 75%); clip-path: polygon(0 65%, 23% 41%, 40% 56%, 65% 24%, 80% 35%, 100% 5%, 100% 100%, 0 100%); }
+.app .camp-scene img { position: absolute; z-index: 1; inset: auto 5% 17% auto; width: clamp(62px, 22%, 128px); height: auto; }
+.app .training-camp[data-camp-state="earned"] .camp-sun { background: radial-gradient(circle at 35% 30%, #fff4ce, #daa85c); box-shadow: 0 0 45px #f9cc807d; }
+.app .training-camp[data-camp-state="earned"] .camp-scene { background: linear-gradient(145deg, #152923 24%, #3b4b3e 60%, #8b6946); }
+.app .camp-content { padding: clamp(15px, 4vw, 28px); }
+.app .camp-kicker { display: flex; gap: 11px; align-items: baseline; margin: 0 0 7px; color: var(--camp-gold); font-size: 11px; font-weight: 650; letter-spacing: .12em; }
+.app .camp-kicker [lang="ko"] { letter-spacing: .03em; }
+.app #camp-title { color: #f5eddf; font-size: clamp(25px, 5vw, 40px); margin: 0 0 6px; max-width: 75%; }
+.app .camp-copy { max-width: min(74%, 38ch); margin: 0; color: #e4e1d1; font-size: 13px; line-height: 1.45; }
+.app .camp-progress { width: min(71%, 330px); margin-top: 15px; font-size: 12px; }
+.app .camp-progress > div { display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.app .camp-progress progress { appearance: none; display: block; width: 100%; height: 6px; margin: 6px 0; border: 0; border-radius: 8px; background: #536a5c; color: var(--camp-gold); accent-color: var(--camp-gold); }
+.app .camp-progress progress::-webkit-progress-bar { background: #536a5c; border-radius: 8px; }
+.app .camp-progress progress::-webkit-progress-value { background: #f1d298; border-radius: 8px; }
+.app .camp-progress progress::-moz-progress-bar { background: #f1d298; border-radius: 8px; }
+.app .camp-progress p { margin: 0; color: var(--camp-gold); }
+.app .camp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; margin-top: 12px; }
+.app .camp-actions button { min-height: 44px; margin: 0; padding: 8px 10px; border: 1px solid transparent; border-radius: 9px; font-size: 13px; }
+.app .camp-actions button:focus-visible { outline-color: #fff0b9; }
+.app .camp-actions .camp-primary { background: #f1d298; color: #213126; font-weight: 700; }
+.app .camp-actions .camp-link { background: #142620; color: #f5eddf; border-color: #607767; }
+.app .camp-journey { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 12px; align-items: center; }
+.app .camp-journey > p { grid-column: 1 / -1; margin: 0; }
+.app .camp-journey h2, .app .camp-journey div p { margin: 0 0 4px; }
+.app .camp-medal { display: grid; place-items: center; width: 66px; aspect-ratio: 1; border-radius: 50%;
+  border: 1px solid var(--border); background: var(--soft); color: var(--text); font-family: var(--font-display); }
+.app .camp-medal-earned { border-color: #aa803f; background: radial-gradient(circle at 34% 35%, #fff3c9, #ce9e5b); color: #293a2f; }
+.app .camp-support { margin: 0 0 16px; }
+.app .camp-support .wedding-next { margin: 0; }
+.app .camp-support .wedding-next button { width: auto; }
+.app .camp-support .wedding-quest-label { color: var(--muted); }
+.app .camp-back { margin-top: 12px; }
+.app .training-camp[data-camp-state="earned"] .camp-sun { z-index: 1; display: grid; place-items: center; color: #293a2f; font: 650 clamp(15px, 3vw, 26px)/1 var(--font-display); }

@@ -80,24 +80,13 @@
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
 
-  function render({ quest, day, summaries, chapterAwards, details, next, lighter, canGoLighter, xp, dayPlan, arrival, feedback, bedtimeCue, actionTotal }) {
-    const active = Q.seasonal(day);
-    const ended = day > Q.END;
-    const available = !ended || quest;
-    if (!available) return '';
-    const progress = quest || Q.fresh();
-    const joining = active && !progress.joined;
-    const header = (title, line) => `<header class="wedding-heading">
-      <div><h2 id="wedding-heading" tabindex="-1">${title}</h2><p class="small">${line}</p></div>
-      ${progress.joined && (active || ended && progress.habits) ? `<span class="wedding-level">Level ${xp.level}<small>${xp.towards}/100 XP</small></span>` : ''}
-      </header>`;
-    const section = inner => `<section class="lut-card wedding-quest" aria-labelledby="wedding-heading" data-day="${day}">${inner}</section>`;
+  function recommendationFor(next, joining, camp) {
     const action = joining ? control('join', 'Join Wedding Ready') : next ? (next.recovery ? control('recovery', 'Choose recovery', 'data-value="true"') :
       next.report ? control(escape(next.report.key), escape(next.report.label), 'data-value="true"') :
       next.view ? link(escape(next.view), escape(next.label)) : '') : '';
-    const recommendation = next || joining ? `<section class="wedding-next" aria-labelledby="wedding-next-heading"${next?.report?.day ? ` data-day="${escape(next.report.day)}"` : ''}>
+    return next || joining ? `<section class="wedding-next" aria-labelledby="wedding-next-heading"${next?.report?.day ? ` data-day="${escape(next.report.day)}"` : ''}>
       <div class="wedding-brief">
-        <div><p class="wedding-quest-label">${joining ? 'Your first quest' : 'Today’s quest'}</p>
+        <div><p class="wedding-quest-label">${joining ? 'Your first quest' : camp ? 'Today’s support' : 'Today’s quest'}</p>
         <h3 id="wedding-next-heading" tabindex="-1">${escape(next?.title || next?.label || 'Ready when you are')}</h3>
         ${next?.copy ? `<p class="wedding-quest-copy">${escape(next.copy)}</p>` : ''}</div>
         ${next?.artwork || ''}
@@ -109,6 +98,25 @@
       ${next?.canSkipSleep ? `<div class="wedding-sleep-actions">${action}<button class="wedding-sleep-skip" type="button"
         data-wedding-sleep-skip>Continue with today</button></div>` : action}
       </section>` : '<p class="small">You’re all set for now.</p>';
+  }
+
+  function campSupport(next) {
+    return '<div class="camp-support">' + recommendationFor(next, false, true) + '</div>';
+  }
+
+  function render({ quest, day, summaries, chapterAwards, details, next, lighter, canGoLighter, xp, dayPlan, arrival, feedback, bedtimeCue, actionTotal, camp }) {
+    const active = Q.seasonal(day);
+    const ended = day > Q.END;
+    const available = !ended || quest;
+    if (!available) return '';
+    const progress = quest || Q.fresh();
+    const joining = active && !progress.joined;
+    const header = (title, line) => `<header class="wedding-heading">
+      <div><h2 id="wedding-heading" tabindex="-1">${title}</h2><p class="small">${line}</p></div>
+      ${progress.joined && (active || ended && progress.habits) ? `<span class="wedding-level">Level ${xp.level}<small>${xp.towards}/100 XP</small></span>` : ''}
+      </header>`;
+    const section = inner => `<section class="lut-card wedding-quest" aria-labelledby="wedding-heading" data-day="${day}">${inner}</section>`;
+    const recommendation = recommendationFor(next, joining, camp);
     const lighterControl = canGoLighter ? `<button type="button" class="wedding-lighter" data-wedding-lighter aria-pressed="${lighter}">${lighter?'Usual quest':'Lighter quest'}</button>` : '';
     const overview = dayPlan.length ? `<details class="wedding-day-plan" data-wedding-detail="day-plan"${details.has('day-plan') ? ' open' : ''}>
       <summary>Day ahead</summary>
@@ -152,5 +160,5 @@
 
   }
 
-  root.WeddingQuestUI = { render, evidence, savedNotes };
+  root.WeddingQuestUI = { render, evidence, savedNotes, campSupport };
 })(window);
