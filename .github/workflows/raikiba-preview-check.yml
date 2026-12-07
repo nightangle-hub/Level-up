@@ -1,0 +1,39 @@
+name: RaiKiba preview browser review
+on:
+  push:
+    branches: [wedding-quest-preview]
+    paths: ['index.html', '*.js', 'tests/**', '.github/workflows/raikiba-preview-check.yml']
+permissions:
+  contents: read
+jobs:
+  browser-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser test tools
+        run: |
+          npm install --no-save --no-package-lock playwright@1.57.0
+          npx playwright install --with-deps chromium
+      - name: Smoke regression
+        run: node tests/smoke.js
+      - name: Seasonal browser regression and offline upgrade
+        if: success() || failure()
+        run: |
+          git show 7f36e3a0f122160e85a0ba63c60d6728d949d443:service-worker.js > "$RUNNER_TEMP/raikiba-baseline-worker.js"
+          RAIKIBA_BASELINE_WORKER="$RUNNER_TEMP/raikiba-baseline-worker.js" node tests/wedding-quest.js
+      - name: Returning player mobile walkthrough
+        if: success() || failure()
+        run: node tests/mobile-walkthrough.cjs
+      - name: Save illustrated walkthrough
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: raikiba-mobile-walkthrough
+          path: walkthrough/
