@@ -130,6 +130,7 @@
 
   // Private media and notes live in your private storage, readable only when signed in.
   const signed = {};
+  function invalidatePrivateUrls(paths) { for(const path of paths)delete signed[path]; }
   async function privateUrls(paths) {
     if (!meta.session) return {};
     const now = Date.now(), out = {}, need = [];
@@ -381,6 +382,6 @@
     if (meta.session) sync('open'); else setStatus('signedout');
   }
 
-  root.RaiKibaSync = { init, sync, privateUrls, privateJson, signedIn: () => !!meta.session, snapshot, hashOf, TRACKED, _state: () => ({ ui, meta }), _signIn: signIn, _useCloud: useCloudCopy, _keepThis: keepThisCopy, _versions: loadVersions, _restore: restoreVersion, _touch: touch };
+  root.RaiKibaSync = { init, sync, privateUrls, privateJson, invalidatePrivateUrls, signedIn: () => !!meta.session, snapshot, hashOf, TRACKED, _state: () => ({ ui, meta }), _signIn: signIn, _useCloud: useCloudCopy, _keepThis: keepThisCopy, _versions: loadVersions, _restore: restoreVersion, _touch: touch };
   if (root.document && root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded', init); else init();
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -105,15 +105,14 @@ async function run() {
             await Promise.all(images.map(async image=>{image.loading='eager';await image.decode()}));
           });
           await page.screenshot({path:path.join(out,runName+'-'+name+'.png'),animations:'disabled'});
-          if (runName === '390-dark' && ['today-training', 'today-session-and-dinner', 'today-dawn-mark'].includes(name)) {
-            const preview = await page.screenshot({type:'jpeg',quality:68,animations:'disabled'});
-            console.log('CAMP_REVIEW_FRAME',name,preview.toString('base64'));
-          }
         };
         const nav = destination => page.locator('nav.bottom [data-view="' + destination + '"]').click();
         const today = () => page.locator('nav.bottom [data-page="today"]').click();
         const open = () => hero.locator('.camp-primary').click();
-        const saveSet = () => page.locator('.home-exercise[data-home-next] .home-set-form > .home-set-actions button').click();
+        const saveSet = async () => {
+          const rest=page.locator('[data-home-clock="finish"]');if(await rest.isVisible())await rest.click();
+          await page.locator('.home-exercise[data-home-next] .home-set-form > .home-set-actions button').click();
+        };
         const train = async (expectedCount) => {
           await open();
           await page.locator('.home-exercise[data-home-next]').waitFor();
@@ -165,10 +164,10 @@ async function run() {
         assert.equal(await hero.locator('.camp-primary').count(),0);
         await capture('today-late-return');
         await setTime('2026-12-15T13:00:00+11:00');
-        await hero.getByRole('heading',{name:'Home B'}).waitFor();
+        await hero.getByRole('heading',{name:'Back & posture'}).waitFor();
         await train(2);
         await setTime('2026-12-18T13:00:00+11:00');
-        await hero.getByRole('heading',{name:'Home A'}).waitFor();
+        await hero.getByRole('heading',{name:'Strength & core'}).waitFor();
         await train(3);
         const earned = await state();
         const distinct = await page.evaluate(({logs, progress}) => {
@@ -195,7 +194,7 @@ async function run() {
         await capture('journey-collectible');
         await today();
         await setTime('2026-12-20T13:00:00+11:00');
-        await hero.getByRole('heading',{name:'Home C · Control'}).waitFor();
+        await hero.getByRole('heading',{name:'Control & balance'}).waitFor();
         assert.equal(await count(),'0');
         await hero.getByText(/Lantern Studio/).waitFor();
         await nav('dinner');

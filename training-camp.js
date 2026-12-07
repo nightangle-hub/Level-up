@@ -60,10 +60,10 @@
   function hero(p){
     const {status,title,copy,view,label,canLighten,canReturn,chapter,count,goal,index,revealed,scene}=p;
     const unlock=p.variety<chapter.variety&&count===goal?'Explore '+chapter.variety+' session types to unlock '+chapter.reward:(goal-count)+' training day'+(goal-count===1?'':'s')+' to '+chapter.reward;
-    return `<section class="training-camp" data-camp-state="${escape(status)}" data-camp-scene="${scene}" aria-labelledby="camp-title">
+    return `<section class="training-camp" data-camp-state="${escape(status)}" data-camp-scene="${scene}"${revealed?` data-camp-reveal="${escape(revealed.id+':'+revealed.earnedOn)}"`:''} aria-labelledby="camp-title">
       <div class="camp-scene" aria-hidden="true"><i class="camp-window"></i><i class="camp-sun"></i><i class="camp-ridge"></i><i class="camp-ridge camp-ridge-near"></i><i class="camp-lantern"></i></div>
       <div class="camp-content"><p class="camp-kicker">TRAINING CAMP <span>CHAPTER ${index+1}</span></p>
-      <h1 id="camp-title" tabindex="-1">${escape(title)}</h1><p class="camp-copy">${escape(copy)}</p>
+      ${revealed?'<div class="camp-reveal-medal" aria-hidden="true">✧</div>':''}<h1 id="camp-title" tabindex="-1">${escape(title)}</h1><p class="camp-copy">${escape(copy)}</p>
       <div class="camp-progress"><div><strong>${escape(chapter.name)}</strong><span>${count} / ${goal} days</span></div>
       <progress max="${goal}" value="${count}" aria-label="${escape(chapter.name)} training days"></progress>
       <p>${escape(revealed?revealed.reward+' earned · Next: '+chapter.reward:unlock)}</p></div>

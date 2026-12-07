@@ -58,8 +58,7 @@ async function firstOpen(browser, url) {
     await quest.getByText('Your first quest',{exact:true}).waitFor();
     assert.equal(await quest.getByRole('button').count(),1);
     assert(await quest.getByRole('button',{name:'Join Wedding Ready',exact:true}).isVisible());
-    assert(await page.locator('#luToday .lut-level').isHidden());
-    await weekly.getByText('Weekly progress and care',{exact:true}).click();
+    assert(await page.locator('#luToday .lut-level').isVisible());
     await weekly.getByText('This week',{exact:true}).waitFor();
     await weekly.locator('.today-care').waitFor();
     await context.route(body,fail);
@@ -84,7 +83,7 @@ async function firstOpen(browser, url) {
     await page.reload();
     assert.equal(await page.getByRole('button',{name:'Join Wedding Ready',exact:true}).count(),0);
     assert.deepEqual(errors,[]);
-    console.log('PASS fresh evening, optional weekly tools, companion fallback, join, log and return');
+    console.log('PASS fresh evening, visible weekly progress and care, companion fallback, join, log and return');
   }finally{await context.close()}
 }
 
@@ -175,7 +174,7 @@ async function todayAndArchive(browser, url) {
     const homeLogs = (await record(page)).trainingLogs.filter(log => log.exercise === 'Dead bug');
     assert.equal(homeLogs.length, 1);
     assert.equal(homeLogs[0].reps, 6);
-    assert.match(await page.locator('summary').getByText('Dead bug').innerText(), /Logged today/);
+    assert.match(await page.locator('summary').getByText('Dead bug').innerText(), /Recorded/);
     await today(page);
     assert.match(await page.locator('.wedding-result').innerText(), /\+10 XP/);
     console.log('PASS illustrated home set saves to the existing training log');
@@ -616,11 +615,12 @@ async function januaryTraining(browser, url) {
     assert(await gymStart.isHidden());
     await gym.click();
     assert(await gymStart.isVisible());
-    await page.getByRole('button',{name:/^Home A/}).click();
+    await page.getByRole('button',{name:/^Strength & core/}).click();
     const set=page.locator('.training-set-form[data-exercise="Dead bug"]');
     assert.equal(await set.getByLabel('Reps completed').inputValue(),'4');
     assert(await set.getByRole('button',{name:'Save set'}).isVisible());
     await set.getByRole('button',{name:'Save set'}).click();
+    await page.locator('[data-home-clock="finish"]').click();
     const next=page.locator('.home-exercise[open] > summary');
     assert.match(await next.innerText(),/Incline push-up/);
     assert(await next.evaluate(summary=>document.activeElement===summary));
@@ -629,8 +629,8 @@ async function januaryTraining(browser, url) {
     assert.equal((await stats(page)).total,10);
     await page.clock.setSystemTime(new Date('2027-01-03T12:00:00+11:00'));
     await train();
-    await page.getByRole('button',{name:/^Home B/}).click();
-    await page.getByText(/^Side kicks ·/).click();
+    await page.getByRole('button',{name:/^Back & posture/}).click();
+    await page.locator('.home-exercise').filter({hasText:'Side kicks'}).locator('summary').first().click();
     assert(await page.getByText('Stack your hips.',{exact:false}).isVisible());
     await page.locator('nav.bottom [data-view="beauty"]').click();
     await page.locator('[data-view="appearance-evening"]').click();

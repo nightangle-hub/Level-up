@@ -73,9 +73,10 @@ function render(scene, fixture) {
         localStorage.setItem('raikiba-wedding-schedule-v1', '{"start":"2026-12-06","bedtime":90,"duration":480}');
       }
       window.RAIKIBA_SYNC_CONFIG = {url:'https://preview.invalid', key:'synthetic'};
+      window.RAIKIBA_PERSONAL_PREVIEW_URL = ${JSON.stringify(process.env.RAIKIBA_PERSONAL_PREVIEW_URL||'')};
     })();
   </script>`;
-  return html.replace('<head>', '<head>' + setup);
+  return fs.readFileSync(path.join(root,'index.html'),'utf8').replace('<head>', '<head>' + setup);
 }
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');

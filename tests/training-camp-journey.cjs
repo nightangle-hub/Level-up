@@ -25,9 +25,20 @@ async function run(){
       page.on('dialog',async dialog=>{errors.push(dialog.message());await dialog.dismiss()});
       const name=width+'-'+theme;
       const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('bloom-zen-v1')));
-      const today=()=>page.locator('nav.bottom [data-page="today"]').click();
+      const acknowledgeLevel=async()=>{
+        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+        const dialog=page.locator('.lu-lvl');if(await dialog.isVisible())await dialog.click();
+      };
+      const today=async()=>{await acknowledgeLevel();await page.locator('nav.bottom [data-page="today"]').click();await acknowledgeLevel();};
       const hero=page.locator('.training-camp');
+      const openHero=async()=>{await acknowledgeLevel();await hero.locator('.camp-primary').click();};
       const capture=async(scene,fullPage=false)=>{
+        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+        const levelUp=page.locator('.lu-lvl');
+        if(await levelUp.isVisible()){
+          await page.screenshot({path:path.join(output,name+'-'+scene+'-level-up.png'),animations:'disabled'});
+          await levelUp.click();
+        }
         await page.evaluate(()=>scrollTo(0,0));
         await page.locator('#content img[src]:not([src=""]):not([data-pfile])').evaluateAll(async images=>{
           await Promise.all(images.map(async img=>{img.loading='eager';await img.decode()}));
@@ -55,13 +66,14 @@ async function run(){
       assert(primary.height>=44&&primary.y+primary.height<height-60,'Today action is initially reachable');
       for(let day=0;day<15;day++){
         await today();await setDay(day);
-        await hero.locator('.camp-primary').click();
+        await openHero();
         await page.locator('.home-exercise[data-home-next]').waitFor();
         if(day===3){
-          await page.getByRole('heading',{name:'Home C · Control',exact:true}).waitFor();
+          await page.getByRole('heading',{name:'Control & balance',exact:true}).waitFor();
           await capture('04-control-unlocked');
         }
         for(let move=0;move<3;move++){
+          const rest=page.locator('[data-home-clock="finish"]');if(await rest.isVisible())await rest.click();
           const form=page.locator('.home-exercise[data-home-next] .home-set-form');
           const reps=form.locator('input[name="reps"]');
           // Simulate an editable user record, within the existing comfortable rep range.
@@ -77,7 +89,7 @@ async function run(){
           assert.equal(record.trainingCamp.awards.at(-1).id,expected);
           const scene={2:'03-dawn-reveal',5:'06-lantern-reveal',8:'09-starlight-reveal',14:'15-practice-crest'}[day];
           await capture(scene);
-          await hero.locator('.camp-primary').click();
+          await openHero();
           await capture(scene+'-journey',true);
           await page.getByRole('button',{name:'Your development',exact:true}).first().click();
           await capture(scene+'-development',true);
@@ -100,7 +112,7 @@ async function run(){
       assert.equal(xp.withCamp.freeSets,45,'native training still counts each recorded exercise once per day');
       assert.deepEqual(finished.trainingCamp.awards.map(a=>a.id),['dawn','lantern','starlight','practice-1']);
       assert.deepEqual(Backup.prepare(Backup.encode(finished,{getItem:()=>null}),{getItem:()=>null}).record.trainingCamp,finished.trainingCamp);
-      await hero.locator('.camp-primary').click();
+      await openHero();
       await page.getByRole('button',{name:'Your development',exact:true}).first().click();
       await page.getByRole('button',{name:'Training records and corrections',exact:true}).click();
       const correction=page.locator('.training-history [data-action="training-remove"]').first();
@@ -117,7 +129,7 @@ async function run(){
       await capture('16-next-practice-arc');
       await hero.getByRole('button',{name:'Go lighter'}).click();
       await capture('17-recovery-with-progress');
-      await hero.locator('.camp-primary').click();
+      await openHero();
       await page.getByRole('button',{name:'Choose recovery',exact:true}).click();
       assert.deepEqual((await save()).trainingCamp,finished.trainingCamp);
       await today();await setDay(21,21);

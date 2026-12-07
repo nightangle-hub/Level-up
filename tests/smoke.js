@@ -106,7 +106,7 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
     await page.evaluate(() => document.querySelector('[data-page="today"]').click());
     await page.waitForTimeout(700);
     const weekly = page.locator('[data-wedding-detail="weekly"] > summary');
-    if (await weekly.isVisible()) await weekly.click();
+      if (await weekly.isVisible() && !await weekly.locator('..').evaluate(panel=>panel.open)) await weekly.click();
     const o = await page.evaluate(() => { const l = document.querySelector('#luToday .lut-level'); const c = document.querySelector('#luToday .lut-card'); return { strip: l ? l.innerText.replace(/\s+/g, ' ') : '', border: c ? getComputedStyle(c).borderTopWidth : '' }; });
     assert(/LEVEL 1/i.test(o.strip) && /\/ 100 XP/.test(o.strip), 'strip was ' + o.strip);
     assert.strictEqual(o.border, '1px', 'This week card lost its border');

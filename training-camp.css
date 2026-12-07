@@ -129,3 +129,32 @@
   .app .camp-actions { gap:6px; }
   .app .camp-actions button { font-size:12px; padding-inline:8px; }
 }
+
+/* The current movement and an honest clock, without turning elapsed time into credit. */
+.app .home-session-progress { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin:12px 0; font-size:13px; }
+.app .home-session-progress { position:sticky; top:0; z-index:3; padding-block:8px; background:var(--bg); }
+.app .home-session-progress progress { flex:1 0 100%; width:100%; height:5px; accent-color:var(--accent); }
+.app .home-move-number { display:inline-grid; place-items:center; width:25px; height:25px; margin-inline-end:8px; border:1px solid var(--border); border-radius:50%; font-size:12px; }
+.app .home-timer { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:22px 18px; margin:16px 0; text-align:center; }
+.app .home-timer-ring { display:grid; place-items:center; width:146px; height:146px; margin:18px auto; border:5px solid var(--accent); border-radius:50%; box-shadow:0 0 0 8px var(--soft); animation:home-breathe 4s ease-in-out infinite; }
+.app .home-timer-ring output { font:500 38px/1 var(--font-display); font-variant-numeric:tabular-nums; color:var(--text); }
+.app .home-timer.is-paused .home-timer-ring,.app .home-timer.is-ready .home-timer-ring { animation-play-state:paused; }
+.app .home-timer p { margin:10px 0; }
+.app .home-timer-controls { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+.app .home-timer-controls button { margin:4px 0; min-height:44px; }
+.app .home-timer-next { display:block; margin:12px auto 0; min-height:46px; padding:11px 18px; border:1px solid var(--accent); border-radius:10px; background:var(--accent); color:var(--bg); font:600 14px/1.4 system-ui,sans-serif; }
+.app .camp-reveal-medal { float:right; display:grid; place-items:center; width:54px; height:54px; margin:0 0 8px 10px; border:2px solid #cfaa60; border-radius:50%; background:radial-gradient(circle at 35% 30%,#fff1c7,#c78e46); color:#213126; font-size:30px; }
+.app .camp-celebrate .camp-reveal-medal { animation:camp-medal-arrive 1.4s ease-out both; }
+.app .camp-celebrate .camp-sun { animation:camp-dawn-rise 1.6s ease-out both; }
+@keyframes home-breathe { 50% { transform:scale(1.035); box-shadow:0 0 0 12px var(--soft); } }
+@keyframes camp-medal-arrive { 0% { opacity:0; transform:scale(.55) rotate(-15deg); } 65% { opacity:1; transform:scale(1.08) rotate(3deg); } 100% { opacity:1; transform:scale(1) rotate(0); } }
+@keyframes camp-dawn-rise { 0% { opacity:.3; transform:translateY(20px); } 100% { opacity:1; transform:translateY(0); } }
+@media(prefers-reduced-motion:reduce){
+  .app .home-timer-ring,.app .camp-celebrate .camp-reveal-medal,.app .camp-celebrate .camp-sun { animation:none; }
+}
+.app .private-look-status { padding:16px; margin:0 0 16px; background:var(--soft); border:1px solid var(--border); border-radius:12px; }
+.app .private-look-status p { margin:8px 0; font-size:14px; line-height:1.45; }
+.app .private-look-status :is(button,a) { display:inline-block; min-height:44px; padding:10px 14px; margin:4px 0; background:var(--accent); color:var(--bg); border:1px solid var(--accent); border-radius:10px; text-decoration:none; font:600 14px/1.4 system-ui,sans-serif; }
+.app .private-reference-locked { position:relative; display:block; background:var(--soft); }
+.app .private-reference-locked::after { content:'Private reference · Sign in above'; position:absolute; inset:0; display:grid; place-items:center; padding:12px; color:var(--muted); font:13px/1.4 system-ui,sans-serif; text-align:center; }
+.app .private-reference-locked img { visibility:hidden; }

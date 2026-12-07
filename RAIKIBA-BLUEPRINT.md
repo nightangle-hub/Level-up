@@ -1,5 +1,9 @@
 # RaiKiba | Master product blueprint
 
+## Owner clarification: guided training and familiar care cards (8 Dec 2026)
+The owner requires an understandable, complete training journey rather than internal Home A/B/C labels and more chapter counters. Use clear session names, the existing illustrated movement instructions, useful optional warm-up/rest timing and visible earned animation. Timers must not create activity records or rewards. Make saved Looks-picture access understandable and verify it through the private sign-in path; never publish private reference pictures to make a preview look complete. The owner expressly prefers the existing Weekly progress and care presentation, Level/XP strip, This week summary, eight Kind to self controls and Go offline break controls. Retain their familiar styling and behaviour below the persistent challenge, with progress and care visible by default and optional depth still collapsible. Preserve existing XP and progression rules. Continue staging work autonomously; production remains unchanged.
+
+
 ## Owner-approved continuing Training Camp (8 Dec 2026)
 Consolidate the product and visual reviews into a continuing Solo Leveling-inspired journey, not only an artwork repair or release audit. Keep the active challenge first on Today, with native activities supplying evidence. Establish reusable chapter definitions, varied training using the existing exercise library, recorded personal-development comparisons and emotionally worthwhile milestones beyond Dawn Mark. Use professional judgment to keep the model small. Preserve artwork, saved progress, privacy, existing rewards and app functionality. Demonstrate the integrated staging experience with actual visual and functional evidence. Production remains unchanged; implementation approval is not deployment approval.
 
