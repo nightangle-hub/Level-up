@@ -40,10 +40,6 @@ async function run() {
         const capture = async name => {
           assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
           await page.screenshot({path:'walkthrough/'+name+'.png', animations:'disabled'});
-          if (process.env.RAIKIBA_REVIEW_FRAMES && ['01-return-after-missed-days','02-a-lighter-day','04-today-dinner-ready','07-today-shopping-needed','12-routine-progress-and-next-action'].includes(name)) {
-            const sample = await page.screenshot({type:'jpeg',quality:36,scale:'css',animations:'disabled'});
-            console.log('SCREENSHOT ' + name + ' ' + sample.toString('base64'));
-          }
         };
         const clickQuest = name => quest.getByRole('button',{name,exact:true}).click();
         const label = await quest.innerText();
