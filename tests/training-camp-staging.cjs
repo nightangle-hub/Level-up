@@ -33,6 +33,7 @@ async function run() {
       assert.equal(await title(),'Dawn Mark unlocked.')
       assert.equal(await page.locator('#chapter-count').innerText(),'3 / 3 sessions')
       assert.equal(await btn('Log a set').count(),0)
+      assert(await page.locator('.dawn-mark').isVisible())
       await capture('reward')
       await btn('See your reward').click()
       const dialog = page.getByRole('dialog')
