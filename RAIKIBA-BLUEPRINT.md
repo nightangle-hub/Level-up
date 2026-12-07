@@ -1,5 +1,9 @@
 # RaiKiba | Master product blueprint
 
+## Owner correction: one feature, one screen (8 Dec 2026)
+The owner rejected the layered guided-workout presentation as cluttered and uncomfortable and explicitly confirmed the original workout screen with its exercise picture, rep steppers, ring rest timer and XP feedback as the reference. Restore and reuse that established interaction and visual design. One feature should feel self-contained on one clean screen, with optional details tucked away. Do not add panels, counters, obligatory warm-up steps or a second timer UI to make Camp integration visible. Keep actual Camp qualification/progression behind the canonical activity flow. Preserve the familiar care/offline cards, private Looks access and existing rewards. This correction supersedes the added guided-session panels and timer controls approved earlier; it does not approve a production deployment.
+
+
 ## Owner clarification: guided training and familiar care cards (8 Dec 2026)
 The owner requires an understandable, complete training journey rather than internal Home A/B/C labels and more chapter counters. Use clear session names, the existing illustrated movement instructions, useful optional warm-up/rest timing and visible earned animation. Timers must not create activity records or rewards. Make saved Looks-picture access understandable and verify it through the private sign-in path; never publish private reference pictures to make a preview look complete. The owner expressly prefers the existing Weekly progress and care presentation, Level/XP strip, This week summary, eight Kind to self controls and Go offline break controls. Retain their familiar styling and behaviour below the persistent challenge, with progress and care visible by default and optional depth still collapsible. Preserve existing XP and progression rules. Continue staging work autonomously; production remains unchanged.
 

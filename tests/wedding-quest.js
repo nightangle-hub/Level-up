@@ -11,7 +11,13 @@ const root = path.join(__dirname, '..');
 const initial = { schemaVersion: 3, theme: 'light', page: 'today', welcomeSeen: true, userRecipes: [] };
 const iso = '2026-12-06T12:00:00Z';
 const record = page => page.evaluate(() => JSON.parse(localStorage.getItem('bloom-zen-v1')));
-const click = (page, key) => page.locator(`[data-wedding="${key}"]`).click();
+const click = async (page, key) => {
+  if(key==='recovery'&&!await page.locator('[data-wedding="recovery"]').count()&&await page.locator('.home-clean').count()){
+    await page.locator('.home-clean .wx3-opts > summary').click();
+    await page.locator('.home-clean [data-view="training-camp-recovery"]').click();
+  }
+  await page.locator(`[data-wedding="${key}"]`).click();
+};
 const today = page => page.locator('nav.bottom [data-page="today"]').click();
 const home = async page => {
   await page.locator('nav.bottom [data-view="training"]').click();
@@ -165,16 +171,15 @@ async function todayAndArchive(browser, url) {
     await page.locator('nav.bottom [data-page="today"]').click();
     console.log('PASS actual JSON file export and restore with quest progress and no private note');
     await home(page);
-    const deadBug=page.locator('.home-exercise').filter({hasText:'Dead bug'});
-    if(!(await deadBug.evaluate(panel=>panel.open)))await deadBug.locator('summary').first().click();
-    await waitFor(page, () => document.querySelector('.wedding-home-art')?.naturalWidth > 0);
+    await waitFor(page, () => document.querySelector('.home-clean .wx2-art img')?.naturalWidth > 0);
     const set = page.locator('.training-set-form[data-exercise="Dead bug"]');
     await set.locator('[name="reps"]').fill('6');
     await set.locator('button[type="submit"]').click();
     const homeLogs = (await record(page)).trainingLogs.filter(log => log.exercise === 'Dead bug');
     assert.equal(homeLogs.length, 1);
     assert.equal(homeLogs[0].reps, 6);
-    assert.match(await page.locator('summary').getByText('Dead bug').innerText(), /Recorded/);
+    await page.locator('.wx3-rest [data-r="skip"]').click();
+    assert.match(await page.locator('.home-clean .wx2-set').innerText(), /Recorded/);
     await today(page);
     assert.match(await page.locator('.wedding-result').innerText(), /\+10 XP/);
     console.log('PASS illustrated home set saves to the existing training log');
@@ -618,20 +623,19 @@ async function januaryTraining(browser, url) {
     await page.getByRole('button',{name:/^Strength & core/}).click();
     const set=page.locator('.training-set-form[data-exercise="Dead bug"]');
     assert.equal(await set.getByLabel('Reps completed').inputValue(),'4');
-    assert(await set.getByRole('button',{name:'Save set'}).isVisible());
-    await set.getByRole('button',{name:'Save set'}).click();
-    await page.locator('[data-home-clock="finish"]').click();
-    const next=page.locator('.home-exercise[open] > summary');
-    assert.match(await next.innerText(),/Incline push-up/);
-    assert(await next.evaluate(summary=>document.activeElement===summary));
+    assert(await set.locator('[data-home-done]').isVisible());
+    await set.locator('[data-home-done]').click();
+    await page.locator('.wx3-rest [data-r="skip"]').click();
+    await page.locator('[data-home-next-move]').click();
+    assert.match(await page.locator('.home-clean h1').innerText(),/Incline push-up/);
     const saved=(await record(page)).trainingLogs.at(-1);
     assert.equal(saved.homeRoutine,'a');
     assert.equal((await stats(page)).total,10);
     await page.clock.setSystemTime(new Date('2027-01-03T12:00:00+11:00'));
     await train();
     await page.getByRole('button',{name:/^Back & posture/}).click();
-    await page.locator('.home-exercise').filter({hasText:'Side kicks'}).locator('summary').first().click();
-    assert(await page.getByText('Stack your hips.',{exact:false}).isVisible());
+    await page.locator('.home-clean .wx2-tips > summary').click();
+    assert(await page.getByText('Support one hand on a sturdy bench or fixed counter, with staggered feet and soft knees. Keep your back flat.',{exact:false}).isVisible());
     await page.locator('nav.bottom [data-view="beauty"]').click();
     await page.locator('[data-view="appearance-evening"]').click();
     assert.match(await page.locator('.flow-steps').innerText(),/Centella Hyalu-Cica/);

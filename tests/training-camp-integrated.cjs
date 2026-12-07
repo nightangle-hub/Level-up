@@ -110,18 +110,19 @@ async function run() {
         const today = () => page.locator('nav.bottom [data-page="today"]').click();
         const open = () => hero.locator('.camp-primary').click();
         const saveSet = async () => {
-          const rest=page.locator('[data-home-clock="finish"]');if(await rest.isVisible())await rest.click();
-          await page.locator('.home-exercise[data-home-next] .home-set-form > .home-set-actions button').click();
+          const rest=page.locator('.wx3-rest [data-r="skip"]');if(await rest.isVisible())await rest.click();
+          const next=page.locator('[data-home-next-move]');if(await next.isVisible())await next.click();
+          await page.locator('.home-clean-form [data-home-done]').click();
         };
         const train = async (expectedCount) => {
           await open();
-          await page.locator('.home-exercise[data-home-next]').waitFor();
+          await page.locator('.home-clean-form').waitFor();
           await saveSet();
           assert.equal((await state()).trainingCamp.earnedOn,undefined);
           await saveSet();
           await saveSet();
           await page.locator('[data-home-complete]').waitFor();
-          await page.getByRole('button',{name:'View Camp progress',exact:true}).click();
+          await page.locator('[data-home-finish]').click();
           assert.equal(await count(),String(expectedCount===3?0:expectedCount));
         };
         assert.equal(await count(),'0');
@@ -142,7 +143,7 @@ async function run() {
         await hero.getByRole('button',{name:'Usual session'}).click();
         await open();
         assert.equal((await state()).trainingCamp,undefined,'opening the guided session must not award progress');
-        await page.waitForFunction(() => document.querySelector('.wedding-home-art')?.naturalWidth > 0);
+        await page.waitForFunction(() => document.querySelector('.home-clean .wx2-art img')?.naturalWidth > 0);
         await capture('native-home-guide');
         await today();
         await train(1);

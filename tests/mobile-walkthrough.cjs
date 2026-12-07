@@ -53,7 +53,7 @@ async function run() {
           await page.locator('.wedding-result').waitFor();
           await capture('12-routine-progress-and-next-action');
           await quest.locator('[data-view="wedding-home"]').click();
-          await page.locator('.home-exercise').first().waitFor();
+          await page.locator('.home-clean-form').waitFor();
           await capture('13-home-movement-guide');
         } else if (scene === 'focus') {
           await clickQuest('Open focus plan');

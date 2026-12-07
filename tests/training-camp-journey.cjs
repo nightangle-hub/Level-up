@@ -67,21 +67,22 @@ async function run(){
       for(let day=0;day<15;day++){
         await today();await setDay(day);
         await openHero();
-        await page.locator('.home-exercise[data-home-next]').waitFor();
+        await page.locator('.home-clean-form').waitFor();
         if(day===3){
-          await page.getByRole('heading',{name:'Control & balance',exact:true}).waitFor();
+          assert.match(await page.locator('.home-clean .wx2-top').innerText(),/Control & balance/i);
           await capture('04-control-unlocked');
         }
         for(let move=0;move<3;move++){
-          const rest=page.locator('[data-home-clock="finish"]');if(await rest.isVisible())await rest.click();
-          const form=page.locator('.home-exercise[data-home-next] .home-set-form');
+          const rest=page.locator('.wx3-rest [data-r="skip"]');if(await rest.isVisible())await rest.click();
+          const next=page.locator('[data-home-next-move]');if(await next.isVisible())await next.click();
+          const form=page.locator('.home-clean-form');
           const reps=form.locator('input[name="reps"]');
           // Simulate an editable user record, within the existing comfortable rep range.
           if(day===6||day===9){const current=Number(await reps.inputValue());await reps.fill(String(Math.min(current+1,8)));}
-          await form.locator('.home-set-actions button').click();
+          await form.locator('[data-home-done]').click();
         }
         await page.locator('[data-home-complete]').waitFor();
-        await page.getByRole('button',{name:'View Camp progress',exact:true}).click();
+        await page.locator('[data-home-finish]').click();
         const record=await save();
         assert.equal(record.trainingLogs.length,(day+1)*3,'one canonical record per set');
         if([2,5,8,14].includes(day)){

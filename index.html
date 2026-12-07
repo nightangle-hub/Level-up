@@ -1181,10 +1181,10 @@ detailView=function(v){
  if(v==='training'||v==='split-plan'){const last=trainingEntries().filter(e=>e.kind==='session').sort((a,b)=>a.date.localeCompare(b.date)||a.createdAt.localeCompare(b.createdAt)).at(-1);const next=last?(last.session+1)%4:0;return header('Training','Every other day · strength, core and stamina.')+`<section class="detail training-next"><div><p class="micro">${last?'NEXT IN YOUR ROTATION':'EXPLORE YOUR SESSION GUIDE'}</p><h2>${trainingPlans[1].sessions[next].title}</h2><p>${trainingSessionsMeta[next].purpose}</p>${open('Open session','split-session-'+next)}</div>${trainingMap(trainingSessionsMeta[next].areas)}</section><div class="action-row">${open('Your progress','training-progress')}${open('Cardio','training-cardio')}</div><section class="training-overview"><h2>Your four-session rotation</h2><p class="capture-note">Every other day works out to 3–4 visits per week. Continue the rotation across weeks; there is no Monday reset.</p><div class="training-grid">${trainingPlans[1].sessions.map((s,i)=>`<button class="tile training-session" data-action="open" data-view="split-session-${i}"><strong>${escape(s.title)}</strong><span class="small">${trainingSessionsMeta[i].areas.map(a=>trainingAreaNames[a]).slice(0,3).join(' · ')}</span></button>`).join('')}</div></section><details class="detail"><summary>What progress can look like</summary><div class="training-milestones"><p><strong>Learn</strong> Comfortable setup and controlled movement.</p><p><strong>Repeat</strong> Build a routine you can recover from.</p><p><strong>Build</strong> Compare your own reps, load and cardio time.</p></div><p class="capture-note">These are directions, not timed milestones. Core training builds trunk strength; it does not selectively remove belly fat.</p></details><details class="detail"><summary>Starter routine and personal context</summary><div class="action-row">${open('Full-body starter','starter-plan')}${open('Training context','fitness-notes')}${open('Body reference','body-reference')}${open('Monthly reflection','reflection')}</div></details>`}
  return detailBeforeExperience(v);
 };
-app.addEventListener('input',e=>{const form=e.target.closest('.training-set-form');if(form){const d=trainingLogDrafts[form.dataset.exercise]||{};d[e.target.name]=e.target.value;trainingLogDrafts[form.dataset.exercise]=d}});
+app.addEventListener('input',e=>{const form=e.target.closest('.training-set-form')||(e.target.form?.matches('.training-set-form')?e.target.form:null);if(form){const d=trainingLogDrafts[form.dataset.exercise]||{};d[e.target.name]=e.target.value;trainingLogDrafts[form.dataset.exercise]=d}});
 app.addEventListener('invalid',e=>{
- const options=e.target.closest('.home-set-options');
- if(options)options.open=true;
+ const options=e.target.closest('.home-set-options,.wx3-opts');
+ if(options){options.open=true;for(let parent=e.target.parentElement;parent&&parent!==options;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;}
 },true);
 app.addEventListener('submit',e=>{
  const form=e.target;
@@ -1196,7 +1196,7 @@ app.addEventListener('submit',e=>{
   const date=String(data.get('date'));
   const homeRoutine=form.dataset.homeDay?homeRoutineFor(view):undefined;
   const draft=trainingLogDrafts[form.dataset.exercise];
-  if(homeRoutine&&date===C.date()&&window.RaiKibaSessionTimer?.matches(C.date(),homeRoutine))return;
+  if(homeRoutine&&date===C.date()&&wx3RestState)return;
   if(homeRoutine&&form.dataset.homeDay!==C.date()&&draft?.date===undefined){
    trainingFeedback='A new day started. Check the suggested set before saving.';
    render();
@@ -1234,19 +1234,16 @@ app.addEventListener('submit',e=>{
   }))return;
   trainingFeedback=homeRoutine?(date===C.date()?'Set recorded.':'Set recorded for '+date+'.'):'Saved. Your progress uses this record.';
   if(entry.kind==='set')delete trainingLogDrafts[entry.exercise];
-  if(homeRoutine&&date===C.date()&&window.RaiKibaSessionTimer){
-   const remains=HOME_ROUTINES[homeRoutine].moves.some(([name])=>!trainingEntries().some(log=>log.kind==='set'&&log.date===date&&log.homeRoutine===homeRoutine&&log.exercise===name));
-   if(remains)window.RaiKibaSessionTimer.start({day:date,routine:homeRoutine,seconds:45});
+  if(homeRoutine&&date===C.date()){
+   homeExtraMoves.delete(date+'/'+homeRoutine+'/'+entry.exercise);
+   if(HOME_ROUTINES[homeRoutine].moves.every(([name])=>trainingEntries().some(log=>log.kind==='set'&&log.date===date&&log.homeRoutine===homeRoutine&&log.exercise===name)))homeCleanCursor.set(date+'/'+homeRoutine,HOME_ROUTINES[homeRoutine].moves.length);
   }
   render();
   if(homeRoutine&&date===C.date()){
-   const previous=content.querySelector('.home-set-form[data-exercise="'+CSS.escape(entry.exercise)+'"]')?.closest('.home-exercise');
-   const next=content.querySelector('.home-exercise[data-home-next]');
-   if(previous&&previous!==next)previous.open=false;
-   if(next&&!kneeActive())next.open=true;
-   const handoff=content.querySelector('[data-home-timer]')||next?.querySelector('summary')||content.querySelector('[data-home-complete]');
-   handoff?.focus({preventScroll:true});
-   requestAnimationFrame(()=>{if(handoff?.isConnected&&document.activeElement===handoff)handoff.scrollIntoView({block:'nearest'})});
+   wx3Pop([content.querySelector('.wx2-set')],'wx3-glow');
+   const next=content.querySelector('[data-home-next-move]');
+   if(next)wx3RestShow(45,'Next: '+next.dataset.homeNextName);
+   else content.querySelector('[data-home-finish]')?.focus({preventScroll:true});
   }
  }catch(err){alert('Training not saved: '+err.message)}
 },true);
@@ -1691,6 +1688,41 @@ const HOME_ROUTINES={
  b:{title:'Back & posture',view:'training-home-b',focus:'A supported row, hip work and a steady core.',equipment:'Light dumbbell or water bottle',moves:[['One-arm dumbbell row',5,8,' per side'],['Side kicks',5,8,' per side'],['Dead bug',4,6,' per side']]},
  c:{title:'Control & balance',view:'training-home-c',focus:'Practise small, controlled floor movements at your own pace.',equipment:'Floor space · No weights',moves:[['Side kicks',5,8,' per side'],['Glute bridge',6,10,''],['Dead bug',4,6,' per side']]}
 };
+// Reuse the original WX3 presentation and timer; Camp reads the same native sets.
+const homeCleanCursor=new Map(),homeExtraMoves=new Set();
+function homeXPIds(day){
+ const names=new Set(),ids=new Set();
+ for(const log of trainingEntries().filter(l=>l.kind==='set'&&l.date===day&&!l.planId).sort((a,b)=>a.createdAt.localeCompare(b.createdAt))){
+  const name=C.norm(log.exercise);if(names.has(name))continue;names.add(name);if(names.size<=3)ids.add(log.id);
+ }
+ return ids;
+}
+function cleanHomeWorkout(home,routine){
+ const day=C.date(),key=day+'/'+routine,logs=trainingEntries().filter(l=>l.kind==='set'&&l.date===day&&l.homeRoutine===routine);
+ const recorded=name=>logs.find(l=>l.exercise===name),first=home.moves.findIndex(([name])=>!recorded(name));
+ if(!homeCleanCursor.has(key))homeCleanCursor.set(key,first<0?home.moves.length:first);
+ let index=homeCleanCursor.get(key);if(index>=home.moves.length&&first>=0){index=first;homeCleanCursor.set(key,index);}
+ const xpIds=homeXPIds(day),xp=logs.filter(l=>xpIds.has(l.id)).length*10;
+ const top=`<div class="wx2-top">${back()}<span>${escape(home.title)}</span></div>`;
+ if(index>=home.moves.length)return `<div class="workout-ui"><div class="wx2 wx3 home-clean">${top}<section class="wx2-set home-clean-finish"><img src="assets/companion/happy.webp" alt="Happy Moss" width="92" height="92"><h1 data-home-complete>Nice work.</h1><p>${logs.length?'Your session is saved.':'Nothing recorded yet.'}</p><p class="wx3-sum">${xp} XP recorded</p><button type="button" class="wx2-primary" data-home-finish data-page="today">Done for today</button></section></div></div>`;
+ const [name,start,cap,side]=home.moves[index],last=trainingEntries().filter(l=>l.kind==='set'&&l.date<day&&l.exercise===name).sort((a,b)=>a.date.localeCompare(b.date)||a.createdAt.localeCompare(b.createdAt)).at(-1);
+ const extra=homeExtraMoves.has(key+'/'+name),log=recorded(name),done=!!log&&!extra,draft=trainingLogDrafts[name]||{},reps=draft.reps??(last?Math.max(start,Math.min(cap,last.reps)):start),load=draft.load??'';
+ const step=(field,label,value,amount)=>`<div class="wx2-step${value===''?' off':''}"><small>${label}</small><div><button class="wx2-b" type="button" data-home-step="-${amount}" data-field="${field}" aria-label="Less ${field}">−</button><input name="${field}" form="homeCleanSet" type="number" inputmode="${field==='load'?'decimal':'numeric'}" min="${field==='load'?0:1}" max="${field==='load'?1500:500}" step="${field==='load'?'any':1}" ${field==='reps'?'required':''} aria-label="${field==='reps'?'Reps completed'+(side?' per side':''):'Load (kg), optional'}" value="${escape(value)}"><button class="wx2-b" type="button" data-home-step="${amount}" data-field="${field}" aria-label="More ${field}">+</button></div></div>`;
+ const next=home.moves[index+1];
+ const options=`<details class="wx3-opts"><summary>Options</summary><div><button type="button" class="subtle-button" data-home-rest-toggle>Rest timer: ${wx3RestOff()?'Off':'On'}</button>${done?`<button type="button" class="subtle-button" data-home-extra>Another set</button>`:`<details><summary>Date or load</summary>${trainingDateField(draft.date).replace('<input','<input form="homeCleanSet"')}${step('load','Kg · optional',load,2.5)}</details>`}<details><summary>Switch session</summary>${Object.entries(HOME_ROUTINES).filter(([id])=>id!==routine&&(id!=='c'||state.trainingCamp?.earnedOn)).map(([,h])=>open(h.title,h.view)).join('')}</details>${open('Recovery options','training-camp-recovery')}${open('Continue later','training')}</div></details>`;
+ const completed=done?`<section class="wx2-set done"><div class="wx2-sethead"><b>Recorded ✓</b>${xpIds.has(log.id)?'<span class="wx2-xp">+10 XP</span>':''}</div><p class="wx3-sum">${log.reps} reps${side}${log.load===null?'':' · '+log.load+' kg'}</p><button class="wx2-primary wx2-next" type="button" data-home-next-move data-home-next-name="${escape(next?.[0]||'Finish')}">Next exercise</button>${btn('Undo set','training-remove',`data-id="${escape(log.id)}"`).replace('subtle-button','wx2-undo')}</section>`:'';
+ const form=done?'':`<form id="homeCleanSet" class="training-set-form home-set-form home-clean-form" data-exercise="${escape(name)}" data-home-day="${day}"><section class="wx2-set"><div class="wx2-sethead"><b>${extra?'Additional set':'Set 1 of 1'}</b><span class="wx3-dots" aria-hidden="true"><i class="now"></i></span></div>${last?`<p class="wx2-last">Last time · ${last.reps} reps${side}</p>`:''}<div class="wx2-steps one">${step('reps','Reps'+(side?' · per side':''),reps,1)}</div><button type="submit" class="wx2-primary wx2-tick" data-home-done>Done, set 1</button></section></form>`;
+ return `<div class="workout-ui"><div class="wx2 wx3 home-clean" data-home-clean>${top}<div class="wx2-pills" role="img" aria-label="Exercise ${index+1} of ${home.moves.length}">${home.moves.map(([n],i)=>`<i class="${recorded(n)?'done':i===index?'on':''}"></i>`).join('')}</div><section class="wx2-hero"><div class="wx2-hero-text"><h1>${escape(name)}</h1><div class="wx3-pill-row"><span class="wx2-target">${start}–${cap} reps${side}</span><span class="wx3-restpill">Rest 45 s</span></div></div>${wx3Art(name)}</section>${completed||form}<p class="wx2-note" role="status">${escape(trainingFeedback||'')}</p><p class="wx2-safe">Skip anything that hurts or feels unstable.</p><div class="wx3-more">${wx3Tips(name,last)}${options}</div></div></div>`;
+}
+app.addEventListener('click',e=>{
+ const step=e.target.closest('[data-home-step]');
+ if(step){e.preventDefault();const form=step.closest('form')||document.getElementById('homeCleanSet'),input=form?.elements.namedItem(step.dataset.field);if(!input)return;const value=Number(input.value||0)+Number(step.dataset.homeStep);input.value=String(Math.max(Number(input.min),Math.min(Number(input.max),Math.round(value*10)/10)));input.dispatchEvent(new Event('input',{bubbles:true}));return;}
+ const routine=homeRoutineFor(view);if(!routine)return;
+ if(e.target.closest('[data-home-rest-toggle]')){try{localStorage.setItem('raikiba-rest-off',wx3RestOff()?'0':'1')}catch{}render();return;}
+ const key=C.date()+'/'+routine,index=homeCleanCursor.get(key)||0;
+ if(e.target.closest('[data-home-extra]')){homeExtraMoves.add(key+'/'+HOME_ROUTINES[routine].moves[index][0]);trainingFeedback='';render();}
+ if(e.target.closest('[data-home-next-move]')){wx3RestHide();homeCleanCursor.set(key,index+1);trainingFeedback='';render();scrollTo(0,0);}
+},true);
 function homeFirst(day=C.date()){return day>='2027-01-01'}
 function homeRoutineFor(view){return Object.keys(HOME_ROUTINES).find(key=>HOME_ROUTINES[key].view===view)}
 function nextHome(day=C.date()){
@@ -2927,54 +2959,8 @@ if(window.WeddingQuestUI){
     data-value="${!recovered}">${recovered?'Undo recovery':'Take a recovery day'}</button></div>`:'';
   if(wx3Pause())return header('Take a recovery day','Your training progress is saved. Rest or follow your existing recovery plan.')+
    open('Open rehab','training-knee')+recovery;
-  const today=C.date();
-  const logs=trainingEntries().filter(log=>log.kind==='set'&&log.date<=today);
-  const routine=homeRoutineFor(v);
-  const loggedToday=name=>logs.some(log=>log.date===today&&log.exercise===name&&
-   (log.homeRoutine===routine||(!Camp&&!log.homeRoutine&&log.load==null&&!log.planId)));
-  const nextMove=home.moves.find(([name])=>!loggedToday(name));
-  const completed=home.moves.filter(([name])=>loggedToday(name)).length;
-  const timer=window.RaiKibaSessionTimer;
-  const timerPanel=timer?.panel(today,routine,nextMove?.[0])||'';
-  const easierDay=!kneeActive()&&(recovered||!!localPlan?.lowImpact||followStrengthWithEasyMovement());
-  const warmup=kneeActive()
-   ?'<p>Follow your prescribed rehab first. Keep other movement within the limits you’ve been given.</p>'+
-     open('Open rehab','training-knee')
-   :'<p>Start with two easy minutes of comfortable movement. Try one set of each exercise, resting between sets.</p>'+
-    `<details${easierDay?' open':''}><summary>Five-minute easy walk</summary><p>Choose a flat route and a pace you can talk at. Turn back halfway. Stop if symptoms increase.</p>
-    ${window.LevelUpMissions?.careToday()?.has('walk')?'<p class="small">Walk recorded today.</p>':
-     btn('Log walk','care-tap','data-kind="walk" aria-pressed="false"')}</details>`;
-  return header(home.title,home.focus)+`<div class="home-session-progress"><span>${completed===home.moves.length?'Session complete':'Move '+(completed+1)+' of '+home.moves.length}</span><span>${completed} / ${home.moves.length} recorded</span><progress value="${completed}" max="${home.moves.length}" aria-label="Recorded movements"></progress></div>`+
-   timerPanel+(!timerPanel&&!completed&&!timer?.warmupDismissed(today,routine)||kneeActive()?`<details class="detail camp-warmup"${kneeActive()||easierDay?' open':''}><summary>Before you start</summary>${warmup}${!kneeActive()?`<button class="subtle-button" type="button" data-home-warmup data-day="${today}" data-routine="${routine}">Start 2-minute warm-up</button>`:''}</details>`:'')+
-   (trainingFeedback?`<p class="small" role="status">${escape(trainingFeedback)}</p>`:'')+
-   (!nextMove?'<p class="small" data-home-complete tabindex="-1">Session recorded for today.</p>'+
-    (Camp&&state.trainingCamp?'<button type="button" class="subtle-button camp-back" data-page="today">View Camp progress</button>':''):'')+
-   `<div class="home-movements"${timerPanel?' inert hidden':''}>`+home.moves.map(([name,start,capped,side],index)=>{
-    const guide=trainingGuide(name);
-    const sets=logs.filter(log=>log.exercise===name&&(log.load==null||log.homeRoutine));
-    const last=sets.filter(log=>log.date<today).sort((a,b)=>(a.date+a.createdAt).localeCompare(b.date+b.createdAt)).at(-1);
-    const logged=loggedToday(name);
-    const reps=last?Math.max(start,Math.min(capped,last.reps)):start;
-    return `<details class="detail home-exercise" name="home-exercises"${nextMove?.[0]===name?` data-home-next${!easierDay&&!kneeActive()?' open':''}`:''}><summary><span class="home-move-number">${index+1}</span>${name} · ${logged?'Recorded':reps+' reps'+side}</summary>
-     <div class="camp-move-guide">${name==='Dead bug'?'<img class="wedding-home-art" src="assets/training/dead-bug.webp" alt="Dead bug starting position">':softExerciseArt(name)}
-     ${name==='One-arm dumbbell row'?'<p>Use a light dumbbell or a small sealed water bottle. Support your free hand on a fixed counter.</p>':''}
-     <ol>${guide.steps.map(step=>'<li>'+escape(step)+'</li>').join('')}</ol></div>
-     <p>${escape(guide.cue)}</p>
-     <p class="small">${last?'Last time: '+last.reps+' reps'+side+'. ':''}
-     ${reps<capped?'If it felt easy and you recovered well, add one rep next time.':'Repeat at a comfortable pace before adding another set.'}</p>
-     ${trainingSetForm(name,{reps,side,logged})}</details>`;
-   }).join('')+'</div><p class="small">Follow any clinician restrictions and stop if a movement hurts.</p>'+recovery+
-   `<details class="detail"><summary>Switch home session</summary>${alternatives.map(item=>open(item.title,item.view)).join('')}</details>`;
+  return cleanHomeWorkout(home,homeRoutineFor(v));
  };
- document.addEventListener('raikiba-home-timer-change',()=>{
-  if(!homeRoutineFor(view))return;
-  render();
-  const nextPanel=content.querySelector('.home-exercise[data-home-next]');
-  if(!content.querySelector('[data-home-timer]')&&nextPanel&&!kneeActive())nextPanel.open=true;
-  const target=content.querySelector('[data-home-timer]')||content.querySelector('.home-exercise[data-home-next] summary');
-  target?.focus({preventScroll:true});
-  requestAnimationFrame(()=>target?.isConnected&&target.scrollIntoView({block:'nearest'}));
- });
  app.addEventListener('toggle',e=>{
   const key=e.target.dataset?.weddingDetail;
   if(key&&e.target.isConnected){if(e.target.open)details.add(key);else details.delete(key)}

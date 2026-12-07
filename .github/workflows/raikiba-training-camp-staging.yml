@@ -36,7 +36,7 @@ jobs:
           path: |
             camp-integrated-review/
             camp-progression-review/
-            guided-training-review/
+            clean-training-review/
   smoke:
     runs-on: ubuntu-24.04
     timeout-minutes: 18
