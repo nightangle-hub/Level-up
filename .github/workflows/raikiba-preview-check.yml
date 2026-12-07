@@ -23,6 +23,8 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Returning player mobile walkthrough
         timeout-minutes: 3
+        env:
+          RAIKIBA_REVIEW_FRAMES: '1'
         run: node tests/mobile-walkthrough.cjs
       - name: Save illustrated walkthrough
         if: always()
@@ -54,4 +56,6 @@ jobs:
       - name: Smoke regression
         if: success() || failure()
         timeout-minutes: 7
-        run: node tests/smoke.js
+        run: |
+          node tests/today-dinner.cjs
+          node tests/smoke.js

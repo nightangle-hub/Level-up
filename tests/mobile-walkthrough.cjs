@@ -23,15 +23,25 @@ async function run() {
         page.setDefaultTimeout(8000);
         const issues = [];
         page.on('pageerror', error => issues.push(error.message));
+        await page.addInitScript(() => {
+          window.previewPlayedIntro = false;
+          new MutationObserver(records => {
+            if (records.some(record => record.target.id === 'app' && record.target.classList.contains('intro'))) {
+              window.previewPlayedIntro = true;
+            }
+          }).observe(document, {subtree:true, attributes:true, attributeFilter:['class']});
+        });
         await page.goto(new URL('?scene=' + scene, base).href);
         const quest = page.locator('.wedding-next');
         await quest.waitFor();
+        await page.locator('#bloomWelcome[aria-hidden="true"]').waitFor({state:'attached'});
+        assert.equal(await page.evaluate(() => window.previewPlayedIntro),false,'a saved player should see Today immediately');
         const save = () => page.evaluate(() => JSON.parse(localStorage.getItem('bloom-zen-v1')));
         const capture = async name => {
           assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
           await page.screenshot({path:'walkthrough/'+name+'.png', animations:'disabled'});
-          if (['01-return-after-missed-days','04-today-dinner-ready','07-today-shopping-needed','12-routine-progress-and-next-action'].includes(name)) {
-            const sample = await page.screenshot({type:'jpeg',quality:32,scale:'css',animations:'disabled'});
+          if (process.env.RAIKIBA_REVIEW_FRAMES && ['01-return-after-missed-days','02-a-lighter-day','04-today-dinner-ready','07-today-shopping-needed','12-routine-progress-and-next-action'].includes(name)) {
+            const sample = await page.screenshot({type:'jpeg',quality:36,scale:'css',animations:'disabled'});
             console.log('SCREENSHOT ' + name + ' ' + sample.toString('base64'));
           }
         };

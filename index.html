@@ -720,7 +720,7 @@ function animate(force=false){
  document.getElementById('greeting').textContent=state.name?'Welcome, '+state.name+'.':'Welcome.';
  let seen=false;const launchKey='1';try{seen=sessionStorage.getItem('lu-splash-launch')===launchKey}catch(e){}
  if(!force&&!seen){try{sessionStorage.setItem('lu-splash-launch',launchKey)}catch(e){}}
- if((reduced||seen)&&!force){overlay.classList.add('out');overlay.classList.remove('playing');overlay.setAttribute('aria-hidden','true');app.classList.remove('intro');return;}
+ if((reduced||seen||(!storageBlocked&&persistedRaw!==null))&&!force){overlay.classList.add('out');overlay.classList.remove('playing');overlay.setAttribute('aria-hidden','true');app.classList.remove('intro');return;}
  // Reset everything synchronously and allow the browser to paint the starting state.
  overlay.style.transition='none';
  const dash=app.querySelector('.dash');dash.style.transition='none';
