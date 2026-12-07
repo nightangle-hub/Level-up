@@ -1,16 +1,16 @@
 # RaiKiba | Shared project status
 
-Last reconciled: 2026-12-05 (Australia/Melbourne). This is the cross-session coordination record for ChatGPT, Codex and other development agents. Read it at the start of each task, check the current branch HEAD and working tree, and update it at the end of each meaningful milestone. Never overwrite uncommitted work or assume a chat-only decision was approved. Record new owner-approved decisions here in privacy-safe terms.
+Last reconciled: 2026-12-07 (Australia/Melbourne). This is the cross-session coordination record for ChatGPT, Codex and other development agents. Read it at the start of each task, check the current branch HEAD and working tree, and update it at the end of each meaningful milestone. Never overwrite uncommitted work or assume a chat-only decision was approved. Record new owner-approved decisions here in privacy-safe terms.
 
 ## Scope and authority
-- Repository: nightangle-hub/Level-up. Work only on `wedding-quest-preview`.
+- Repository: nightangle-hub/Level-up. `wedding-quest-preview` is the regular preview branch. The owner approved `training-camp-staging` for the challenge-led Today work.
 - Requirements: [WEDDING-QUEST-HANDOVER.md](WEDDING-QUEST-HANDOVER.md). Implementation rationale and technical gates: [WEDDING-QUEST-REVIEW.md](WEDDING-QUEST-REVIEW.md).
 - Preserve existing artwork, navigation, reward semantics, saved progress and private content. Reuse canonical records, avoid duplicate logging and rewards, improve overlapping functionality only when it demonstrably reduces friction. No unrelated rebuild or integrations.
 - No merge, production deployment or live data changes without explicit owner approval. Public repository: no personal medical details, private images, credentials, or private records in this file, commits or test fixtures.
 
 ## Current status
 
-The integrated preview is ready for owner review. The final delivery builds on `8c25570c119ddccb058cae20be685b96ad98b3fe` on `wedding-quest-preview`. The acceptance record and rollback are at the end of this file. Release requires explicit owner approval and the device and backend checks below.
+Production remains at the controlled release `7a07354`. The owner-approved Training Camp integration is review-only on `training-camp-staging`. The latest evidence and rollback are at the end of this file.
 
 ## Decisions to preserve or reconcile
 - Seasonal dates: 6 Dec 2026 through 1 Jan 2027 inclusive, device-local dates. Preserve earned progress and archive event-only tasks afterward.
@@ -280,3 +280,22 @@ Compared `f7dd14a` against app revision `e3534cc` with the same synthetic record
 The visual job passed at 320, 390, 768 and 1440 px. It generated 240 captures including both revisions and 56 side-by-side comparisons. Full mobile and desktop review covered Today, Food, Train, Looks and More, plus recipe, shopping and shopping review, stock, receipt, workout guide and progress, morning and evening routines, hair, look picker, focus, bedtime, rewards, new recipe, preferences and settings. Mid-width and narrow checks focused on the five tabs and key actions. Assertions covered both themes, horizontal overflow, CSS and font loads, completion-action order and size, and desktop workout-button width.
 
 The mobile walkthrough, dinner rules and Chromium smoke and seasonal regression suites passed. The seasonal suite exercised offline upgrade and saved data. These changes affect layout and presentation only. Roll back the visual commit on the preview branch and issue a fresh cache name if needed. Release still requires explicit approval.
+
+## Privacy fix and controlled production release, 7 December 2026
+
+Published tested revision `7a07354` from the preview branch after the owner-approved checks passed. Verified the deployed [service worker](https://nightangle-hub.github.io/Level-up/service-worker.js) serves cache revision `20261207h` and that the [live private-content script](https://nightangle-hub.github.io/Level-up/raikiba-private.js) includes sign-out cleanup.
+
+- Sign-out clears private notes, cached media links and private-image sources from the active tab immediately. The late-response guard prevents outstanding private requests from restoring the signed-out state. The regression confirmed that local progress remains intact and old-worker upgrade and offline saving still work.
+- Inspected production policy and schema definitions read-only. In GitHub Actions, a disposable Supabase stack with the same relevant save tables, grants, save RPC and private-media policies passed tests with two synthetic accounts and anonymous access. The private-bucket policy used the synthetic owner's ID. The CI job removed the temporary stack on exit. Production records, media and credentials were outside the fixture.
+- [Preview checks](https://github.com/nightangle-hub/Level-up/actions/runs/47797949565) and [production deployment](https://github.com/nightangle-hub/Level-up/actions/runs/47798736850) passed. Physical iPhone and representative receipt scans remain part of personal acceptance testing.
+- Rollback reference: `7f36e3a0f122160e85a0ba63c60d6728d949d443`. Restore the earlier application files in a forward commit with a fresh cache identifier so the rollback worker activates. Keep saved browser data and Supabase records in place.
+
+## Integrated Training Camp, 7 December 2026
+
+Implemented the owner-approved blueprint on `training-camp-staging`, application revision `4cd4af2`. The branch started from production `7a07354` and includes the production sign-out cleanup. Reconciled the preview branch’s later privacy and release record above.
+
+- **Today.** The practice room stays first. It opens the existing Home A/B guide during the training window, offers recovery when appropriate, and keeps progress visible during dinner, late arrivals and breaks. Food, looks, focus and wind-down retain their contextual entry points. Hunger has no direct signal in this build. The Food tab stays available at any hour. The roughly ten-minute duration is a planning estimate for one set per exercise.
+- **Progress.** Training Camp begins on the first new home set recorded for the current day. Foundation requires one set of every exercise in a single native Home A or Home B routine on three different days. The routine's lighter starter reps count. Partial sessions, mixed routines, individual free-log sets and recovery do not mint a mark. The third qualifying day awards Dawn Mark once. Earned marks survive corrections, missed days and the wedding rollover. Usual training returns after the reveal. Camp adds no XP and uses the main save, backup and sync record. Wedding Ready still awards its approved +25 XP once per chapter.
+- **Design.** The practice-room landscape and collectible complement the existing palette. The interactive Moss, accessories, prize, workout, food and Looks artwork are preserved. The first mobile pass exposed two Moss images above the fold and a competing Wedding Ready action tally. Kept the interactive Moss and moved the tally into the existing chapter details. The compact action row remains reachable on phones.
+- **Evidence.** [Integrated walkthrough, matched renders and seasonal regressions](https://github.com/nightangle-hub/Level-up/actions/runs/47815412973#artifacts) passed. [Dinner rules and full app smoke](https://github.com/nightangle-hub/Level-up/actions/runs/47815184575) passed on the same application files before the test-only follow-up. Seasonal tests verified save backup and restore, once-only chapter XP, mocked sign-out cleanup and offline upgrade from the production worker. Browser fixtures use synthetic data. The matched renders pair production with staging at phone and desktop widths in both themes, including Today, Train, Food and Looks. Existing backend isolation evidence applies to the unchanged production policies. This feature did not access live accounts or personal data. Physical iPhone, representative receipts and long-term engagement remain for acceptance.
+- **Rollback.** Revert the Camp application changes to the app files at `7a07354` and increment the worker cache name in a forward staging commit. Preserve the save and keep any existing Camp fields during rollback. This feature requires separate approval before merging or deploying.
