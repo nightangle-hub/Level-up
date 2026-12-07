@@ -23,7 +23,7 @@ jobs:
       - name: Capture visual review
         run: |
           git worktree add --detach "$RUNNER_TEMP/raikiba-visual-base" f7dd14a39a46c7d88d41c0b66e9bc449401fbdfa
-          RAIKIBA_VISUAL_BASE="$RUNNER_TEMP/raikiba-visual-base" RAIKIBA_VISUAL_SAMPLES=1 node tests/visual-review.cjs
+          RAIKIBA_VISUAL_BASE="$RUNNER_TEMP/raikiba-visual-base" RAIKIBA_VISUAL_COMPARE=1 RAIKIBA_VISUAL_SAMPLES=1 node tests/visual-review.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -5,7 +5,7 @@ const {spawn} = require('node:child_process');
 const {once} = require('node:events');
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
-const sizes = [[320,740],[390,844],[1440,900]];
+const sizes = [[320,740],[390,844],[768,900],[1440,900]];
 const routes = {
   today: ['today'], food: ['dinner'], train: ['training'], looks: ['beauty'], more: ['library'],
   recipe: ['today','wedding-cook-preview-tofu'], shopping: ['dinner','groceries'], stock: ['dinner','stock'],
@@ -58,9 +58,13 @@ async function run(){
                 },theme);
                 await page.goto(url.href);
                 await page.locator('#bloomWelcome[aria-hidden="true"]').waitFor({state:'attached'});
-                if(tab!=='today')await page.locator('nav.bottom').locator('[data-page="'+tab+'"],[data-view="'+tab+'"]').first().click();
+                await page.locator('nav.bottom').locator('[data-page="'+tab+'"],[data-view="'+tab+'"]').first().click();
                 if(name==='home'){
                   await page.locator('.wedding-next [data-view="appearance-morning"]').click();
+                  await page.getByRole('button',{name:'Finish routine',exact:true}).click();
+                }
+                if(name==='bedtime'){
+                  await page.locator('.wedding-next [data-view="appearance-evening"]').click();
                   await page.getByRole('button',{name:'Finish routine',exact:true}).click();
                 }
                 if(view)await page.locator('#content [data-view="'+view+'"]').first().click();
@@ -70,17 +74,18 @@ async function run(){
                   const rect=selector=>{const el=document.querySelector(selector);if(!el)return null;const r=el.getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(Math.round)};
                   return {heading:document.querySelector('#content h1,.wedding-quest h2')?.innerText,overflow:document.documentElement.scrollWidth-innerWidth,
                     header:rect('.header'),card:rect('.wedding-next'),nav:rect('nav.bottom'),
-                    moss:rect('.buddy'),main:rect('#content')};
+                    moss:rect('#bloomCompanion'),main:rect('#content'),theme:document.querySelector('#app').classList.contains('dark')?'dark':'light'};
                 });
                 const stem=[stage,width,theme,name].join('-');
                 await page.screenshot({path:path.join(output,stem+'.png'),animations:'disabled'});
-                if(process.env.RAIKIBA_VISUAL_SAMPLES==='1'&&((width===390&&theme==='light'&&['today','food','train','looks','more','morning','settings'].includes(name))||
-                   (width===1440&&theme==='dark'&&['today','train','settings'].includes(name)))){
+                if(process.env.RAIKIBA_VISUAL_SAMPLES==='1'&&((width===390&&theme==='light'&&['today','morning','settings'].includes(name))||
+                   (width===1440&&theme==='dark'&&['train','settings'].includes(name)))){
                   const jpeg=await page.screenshot({type:'jpeg',quality:30,scale:'css',animations:'disabled'});
                   console.log('VISUAL '+stem+' '+jpeg.toString('base64'));
                 }
                 if(process.env.RAIKIBA_VISUAL_COMPARE==='1'){
                   assert(info.overflow<=1,'horizontal overflow');
+                  assert.equal(info.theme,theme,'rendered theme');
                   assert.deepEqual(errors,[]);
                 }
                 results.push({stage,width,theme,name,...info});
@@ -92,6 +97,24 @@ async function run(){
       }finally{child.kill()}
     }
   }finally{await browser.close()}
+  if(process.env.RAIKIBA_VISUAL_COMPARE==='1'){
+    const pairBrowser=await chromium.launch();
+    try{
+      const names=['today','food','train','looks','more','morning','recipe','stock','settings','rewards'];
+      for(const [width,height] of sizes.filter(([width])=>width===390||width===1440))for(const theme of ['light','dark']){
+        for(const name of names){
+          const files=['before','after'].map(stage=>path.join(output,[stage,width,theme,name].join('-')+'.png'));
+          if(!files.every(file=>fs.existsSync(file)))continue;
+          const sources=files.map(file=>'data:image/png;base64,'+fs.readFileSync(file).toString('base64'));
+          const page=await pairBrowser.newPage({viewport:{width:width*2+40,height:height+68}});
+          try{
+            await page.setContent('<body style="margin:0;background:#e9ede5;color:#293a2f;font:16px system-ui"><main style="display:flex;gap:16px;padding:12px">'+sources.map((src,i)=>'<section><p style="margin:0 0 8px;font-weight:650">'+(i?'After':'Before')+'</p><img width="'+width+'" height="'+height+'" src="'+src+'"></section>').join('')+'</main></body>');
+            await page.screenshot({path:path.join(output,'compare-'+width+'-'+theme+'-'+name+'.png')});
+          }finally{await page.close()}
+        }
+      }
+    }finally{await pairBrowser.close()}
+  }
   fs.writeFileSync(path.join(output,'layout.json'),JSON.stringify(results,null,2));
   for(const row of results.filter(r=>r.error||r.overflow>1||r.width===390&&r.theme==='light'))console.log(JSON.stringify(row));
   assert(results.every(r=>!r.error),'Some visual review screens could not be reached');

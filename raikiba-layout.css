@@ -1,0 +1,61 @@
+/* Shared composition for the existing studio screens. */
+.app .header > :first-child { min-width: 0; }
+.app .header .micro { white-space: normal; }
+.app #content.tab-root { padding-block-start: 6px; }
+.app #content :is(h1,h2,.concept-row strong,.concept-row small) { overflow-wrap: break-word; }
+.app #content .section-back { margin-block-start: 0; }
+.app #content .wedding-morning { margin: 0 0 6px; }
+.app .wedding-quest { margin-block: 12px 18px; }
+.app .wedding-heading { align-items: center; margin-block-end: 10px; }
+.app .wedding-support .wedding-footer { align-items: center; gap: 0 14px; }
+.app .wedding-support .wedding-chapters { margin-block-start: 0; }
+.app .wedding-chapters > summary { min-height: 48px; padding-block: 9px; }
+.app .wedding-chapter-progress > span { line-height: 1.35; }
+.app .wedding-footer .wedding-lighter { margin-block-start: 0; }
+.app .wedding-today-count { margin-block-start: 4px; }
+.app .wedding-next .recipe-picture { align-self: start; }
+.app .wedding-next button { scroll-margin-block-end: 12px; }
+
+.app #content .appearance-routine .routine-flow { margin-block: 10px 0; }
+.app .appearance-routine .lazy-toggle { min-height: 44px; margin-block: 0 6px; font-size: 14px; color: var(--text); }
+.app .appearance-routine .flow-steps > li { padding: 11px 12px 11px 43px; }
+.app .appearance-routine .flow-steps > li::before { inset: 12px auto auto 12px; }
+.app .appearance-routine .flow-detail { line-height: 1.5; max-width: 60ch; }
+.app .routine-completion { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
+.app .routine-completion .appearance-save:empty { display: none; }
+.app .routine-completion .appearance-save:not(:empty) { flex-basis: 100%; margin: 0; }
+.app .routine-completion [data-action="appearance-bulk"] {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
+  font-weight: 650;
+}
+.app .routine-advice { border-inline-start: 2px solid var(--border); padding-inline-start: 10px; margin-block: 10px; }
+
+.app .settings-shortcuts { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; }
+.app .settings-shortcuts .subtle-button { margin: 0; text-align: center; }
+.app #content[data-screen="settings"] .detail :is(input:not([type="checkbox"],[type="radio"]), select),
+.app #content[data-screen="stock"] #quickStock input:not([type="radio"]) {
+  font-size: max(16px, 1em);
+}
+
+@media (max-width: 999px) {
+  .app #content .wedding-layout .wedding-current + .wedding-support { margin-block-start: 14px; }
+  .app .routine-completion [data-action="appearance-bulk"] { flex: 1 0 100%; }
+}
+@media (max-width: 360px) {
+  .app .wedding-support .wedding-footer { align-items: stretch; flex-direction: column; }
+  .app .wedding-support .wedding-chapters { flex: auto; }
+  .app .wedding-support .wedding-lighter { align-self: flex-start; }
+}
+@media (min-width: 1000px) {
+  .app #content[data-screen="training"] { max-width: 54rem; }
+  .app #content:is([data-screen="settings"],[data-screen="stock"],[data-screen="receipt-scan"]) { max-width: 43rem; }
+  .app #content:has(> .appearance-routine) { max-width: 46rem; }
+  .app #content[data-screen="training"] .wx3-hc [data-action="workout-start"] {
+    width: auto;
+    min-width: 13rem;
+  }
+  .app .wedding-support .wedding-footer { align-items: stretch; }
+  .app .wedding-support .wedding-lighter { align-self: flex-start; }
+}
