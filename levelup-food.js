@@ -95,5 +95,14 @@ function pantryMeals(recipes,stock,preferences,core){
   })
   .sort((a,b)=>a.missing.length-b.missing.length||Number(b.liked)-Number(a.liked)||a.pairing.length-b.pairing.length||Number(a.check)-Number(b.check));
 }
-return {norm,stockList,priceSummary,pantryMeals,resolvePantrySwap};
+function todayDinner(rows, plannedId, recentIds){
+ const planned=rows.find(row=>row.recipe.id===plannedId);
+ if(planned)return planned;
+ // Prefer verified stock before variety when meals have the same shopping burden.
+ return [...rows].sort((a,b)=>a.missing.length-b.missing.length||
+  Number(a.check)-Number(b.check)||Number(b.liked)-Number(a.liked)||
+  a.pairing.length-b.pairing.length||
+  Number(recentIds.has(a.recipe.id))-Number(recentIds.has(b.recipe.id)))[0];
+}
+return {norm,stockList,priceSummary,pantryMeals,resolvePantrySwap,todayDinner};
 });

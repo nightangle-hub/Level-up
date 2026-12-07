@@ -1,0 +1,78 @@
+/* Run with node tests/journey-preview.cjs. Each launch uses a fresh loopback origin. */
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const Q = require('../wedding-quest.js');
+const root = path.resolve(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const recipe = {
+  id: 'preview-tofu', title: 'Garlic tofu bowl', servings: '2 servings', artworkId: 'garlic-tofu-bowl',
+  ingredients: ['200 g firm tofu', '100 g broccoli', '150 g cooked rice'],
+  steps: ['Pan-fry the tofu until golden. Serve with rice and broccoli.'],
+  notes: '', createdAt: '2026-12-05T00:00:00Z'
+};
+const stock = [
+  {id:'tofu', name:'firm tofu', amount:200, unit:'g', precision:'exact'},
+  {id:'broccoli', name:'broccoli', amount:100, unit:'g', precision:'exact'},
+  {id:'rice', name:'cooked rice', amount:150, unit:'g', precision:'exact'}
+];
+const scenes = {
+  ready: {time:'2026-12-10T18:00:00', stock, theme:'light'},
+  shopping: {time:'2026-12-10T18:00:00', stock:stock.slice(0,1), theme:'dark'},
+  returning: {time:'2026-12-10T13:00:00', stock, theme:'dark'},
+  archived: {time:'2027-01-02T18:00:00', stock, theme:'light'}
+};
+const types = {'.js':'text/javascript', '.css':'text/css', '.png':'image/png', '.webp':'image/webp',
+  '.svg':'image/svg+xml', '.webmanifest':'application/manifest+json', '.wasm':'application/wasm'};
+function render(scene, fixture) {
+  const weddingQuest = {...Q.fresh(), joined:true, habits:true};
+  for (const key of ['morning','meals','recovery','focus']) Q.editDay(weddingQuest, Q.START, key, true);
+  const seed = {schemaVersion:3, theme:fixture.theme, page:'today', welcomeSeen:true,
+    stockItems:fixture.stock, userRecipes:[recipe], weddingQuest};
+  const weekly = {weeks:{'2026-12-07':{days:{'2026-12-10':{id:recipe.id,title:recipe.title}}}}};
+  // Keep the scenario on its original device-local day during the interaction.
+  const setup = `<script>
+    (() => {
+      const OriginalDate = Date;
+      const start = OriginalDate.parse(${JSON.stringify(fixture.time)});
+      const elapsed = performance.now();
+      window.Date = class extends OriginalDate {
+        constructor(...args) { super(...(args.length ? args : [Date.now()])); }
+        static now() { return start + performance.now() - elapsed; }
+      };
+      if (localStorage.getItem('raikiba-preview-scene') !== ${JSON.stringify(scene)}) {
+        localStorage.clear();
+        localStorage.setItem('bloom-zen-v1', ${JSON.stringify(JSON.stringify(seed))});
+        localStorage.setItem('levelup-mealplan-v1', ${JSON.stringify(JSON.stringify(weekly))});
+        localStorage.setItem('raikiba-day-entry-v1', '{"day":"2026-12-06","minute":600}');
+        localStorage.setItem('raikiba-preview-scene', ${JSON.stringify(scene)});
+      }
+      window.RAIKIBA_SYNC_CONFIG = {url:'https://preview.invalid', key:'synthetic'};
+    })();
+  </script>`;
+  return html.replace('<head>', '<head>' + setup);
+}
+const server = http.createServer((req, res) => {
+  const url = new URL(req.url, 'http://localhost');
+  res.setHeader('Content-Security-Policy', "connect-src 'self'; frame-src 'self'; form-action 'self'; worker-src 'self' blob:");
+  res.setHeader('Cache-Control', 'no-store');
+  if (url.pathname === '/') {
+    const candidate = url.searchParams.get('scene');
+    const scene = Object.hasOwn(scenes, candidate) ? candidate : 'ready';
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    return res.end(render(scene, scenes[scene]));
+  }
+  // Serve only app scripts, styles and assets. The preview does not install a service worker.
+  const file = path.resolve(root, '.' + url.pathname);
+  if (!file.startsWith(root + path.sep) || file === path.join(root, 'service-worker.js') ||
+      !types[path.extname(file)] || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+    res.writeHead(404);
+    return res.end();
+  }
+  res.setHeader('Content-Type', types[path.extname(file)]);
+  fs.createReadStream(file).pipe(res);
+});
+server.listen(0, '127.0.0.1', () => {
+  const port = server.address().port;
+  for (const scene of Object.keys(scenes)) console.log(scene + '  http://127.0.0.1:' + port + '/?scene=' + scene);
+});

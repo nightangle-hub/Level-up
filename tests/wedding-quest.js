@@ -307,9 +307,10 @@ async function focusedCooking(browser, url) {
     await at('15:00');
     await quest.locator('[data-view="wedding-focus"]').waitFor();
     await at('18:00');
-    await quest.getByRole('button', {name:'Start cooking'}).waitFor();
+    await quest.getByRole('button', {name:'Review recipe'}).waitFor();
+    assert.match(await quest.innerText(), /Still needed:/);
     assert.match(await quest.innerText(), /200 g firm tofu.*Pan-fry.*100 g cauliflower/s);
-    await quest.getByRole('button', {name:'Start cooking'}).click();
+    await quest.getByRole('button', {name:'Review recipe'}).click();
     assert.match(await page.locator('#content').innerText(), /200 g firm tofu.*100 g cauliflower.*Pan-fry/s);
     await page.getByRole('button',{name:'Use cauliflower',exact:true}).click();
     await page.getByRole('button',{name:'Use original ingredient',exact:true}).waitFor();
@@ -322,11 +323,11 @@ async function focusedCooking(browser, url) {
       await page.reload();
     };
     await updateAmount(60);
-    await quest.getByRole('button',{name:'Start cooking'}).click();
+    await quest.getByRole('button',{name:'Review recipe'}).click();
     await page.getByText('Your recipe or stock changed. Remove this swap to see available choices.',{exact:true}).waitFor();
     assert.equal((await record(page)).cookedMeals.length,0);
     await updateAmount(150);
-    await quest.getByRole('button',{name:'Start cooking'}).click();
+    await quest.getByRole('button',{name:'Review recipe'}).click();
     await page.getByRole('button',{name:'Use original ingredient',exact:true}).waitFor();
     await page.getByText(/^Still needed ·/).click();
     await page.getByRole('button',{name:'Review shopping',exact:true}).click();
@@ -339,7 +340,7 @@ async function focusedCooking(browser, url) {
     assert(shopped.shoppingItems.includes('Tea'));
     assert.equal(shopped.stockItems[0].amount,150);
     await today(page);
-    await quest.getByRole('button',{name:'Start cooking'}).click();
+    await quest.getByRole('button',{name:'Review recipe'}).click();
     await page.getByRole('button', {name:'Log meal as cooked'}).click();
     const meals = (await record(page)).cookedMeals.filter(meal => meal.recipeId === recipe.id);
     assert.equal(meals.length, 1);
@@ -776,6 +777,13 @@ async function run() {
   assert.equal(food.resolvePantrySwap(swapRecipe,[{...substitute,amount:250,precision:'approximate'}],[],Core,selection),null);
   assert.deepEqual(food.resolvePantrySwap(swapRecipe,[{...substitute,amount:250}],[],Core,selection).recipe.ingredients,
     ['100 g cauliflower','100 g cauliflower']);
+  const unverified={recipe:{id:'uncertain'},missing:[],check:true,liked:true,pairing:[]};
+  const ready={recipe:{id:'ready'},missing:[],check:false,liked:false,pairing:[]};
+  const alternate={...ready,recipe:{id:'alternate'}};
+  assert.equal(food.todayDinner([unverified,ready],null,new Set()),ready);
+  assert.equal(food.todayDinner([unverified,ready],'uncertain',new Set()),unverified);
+  assert.equal(food.todayDinner([ready,alternate],null,new Set(['ready'])),alternate);
+  assert.equal(food.todayDinner([],null,new Set()),undefined);
   assert.equal(Q.daysLeft(Q.START), 27);
   assert.equal(Q.daysLeft(Q.END), 1);
   assert.equal(Q.daysLeft('2027-01-02'), 0);

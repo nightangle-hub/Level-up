@@ -2571,7 +2571,7 @@ if(window.WeddingQuestUI){
   const {missing,check,pairing}=window.LevelUpFood.pantryMeals([plan.recipe],stock,[],C)[0];
   const gaps=missing.map(item=>item.suggested||item.name);
   const list=items=>items.map(item=>`<li>${escape(item)}</li>`).join('');
-  return header(recipe.title,recipe.servings||'')+
+  return header(recipe.title,recipe.servings||'')+recipePicture(recipe,true)+
    `<section class="detail wedding-cook">
     <h2>Ingredients</h2><ul>${list(plan.recipe.ingredients)}</ul>
     ${recipeSwapPanel(recipe,plan)}
@@ -2628,21 +2628,22 @@ if(window.WeddingQuestUI){
   if(key==='meals'){
    const plan=window.LevelUpPlan?.dinnerFor(day);
    const rows=pantryMealChoices();
-   const planned=plan&&rows.find(row=>row.recipe.id===plan.id);
    const daytime=new Set(BloomRecipeDrafts.everyday.filter(item=>/breakfast|lunch/.test(item.occasion)).map(item=>item.key));
-   const dinnerRows=rows.filter(row=>!daytime.has(row.recipe.draftKey||row.recipe.key));
-   const closest=dinnerRows[0];
+   const dinnerRows=rows.filter(row=>row.recipe.id===plan?.id||!daytime.has(row.recipe.draftKey||row.recipe.key));
    const recent=new Set(state.cookedMeals.slice(-3).map(meal=>meal.recipeId));
-   const varied=closest&&dinnerRows.find(row=>row.missing.length===closest.missing.length&&
-    row.liked===closest.liked&&row.pairing.length<=closest.pairing.length&&!recent.has(row.recipe.id));
-   const featured=planned||varied||closest;
+   const featured=window.LevelUpFood.todayDinner(dinnerRows,plan?.id,recent);
    if(featured){
     const {recipe,swaps}=featured;
     const mealPlan=mealPantryPlan(recipe);
     const swap=mealPlan.swap||swaps.find(item=>item.quantityKnown);
     const first=recipe.steps[0]||'';
-    return {title:recipe.title,artwork:recipePicture(recipe),label:'Start cooking',
-     view:pantryRecipeView(recipe),copy:recipe.servings||'',
+    const {missing,check}=window.LevelUpFood.pantryMeals([mealPlan.recipe],state.stockItems,foodPreferencesForSuggestions(),C)[0];
+    const names=missing.slice(0,2).map(item=>item.suggested||item.name).join(', ');
+    const extra=missing.length-2;
+    const pantryCue=missing.length?`Still needed: ${names}${extra>0?` + ${extra} more`:''}`:
+     check?'Check pantry quantities':'Recorded stock covers this meal';
+    return {title:recipe.title,artwork:recipePicture(recipe),label:missing.length||check?'Review recipe':'Start cooking',
+     view:pantryRecipeView(recipe),copy:[recipe.servings,pantryCue].filter(Boolean).join(' · '),
      cooking:{ingredients:mealPlan.recipe.ingredients.slice(0,3).join(' · '),firstStep:first.length>160?first.slice(0,157).replace(/\s+\S*$/,'')+'…':first,
       swap:swap?`${swap.amount} g ${swap.substitute} for ${swap.name}`:''}};
    }
