@@ -94,7 +94,9 @@ async function run(){
                   const rect=selector=>{const el=document.querySelector(selector);if(!el)return null;const r=el.getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(Math.round)};
                   return {heading:document.querySelector('#content h1,.wedding-quest h2')?.innerText,overflow:document.documentElement.scrollWidth-innerWidth,
                     header:rect('.header'),card:rect('.wedding-next'),nav:rect('nav.bottom'),
-                    moss:rect('#bloomCompanion'),main:rect('#content'),theme:document.querySelector('#app').classList.contains('dark')?'dark':'light'};
+                    moss:rect('#bloomCompanion'),main:rect('#content'), workout:rect('.wx3-card .wx3-go'),
+                    routineAction:rect('.routine-completion [data-action="appearance-bulk"]'),
+                    theme:document.querySelector('#app').classList.contains('dark')?'dark':'light'};
                 });
                 const stem=[stage,width,theme,name].join('-');
                 await page.screenshot({path:path.join(output,stem+'.png'),animations:'disabled'});
@@ -109,6 +111,11 @@ async function run(){
                   assert.deepEqual(errors,[]);
                   assert.deepEqual(brokenAssets,[]);
                   assert(info.nav[2]>=220,'navigation width');
+                  if(name==='train'&&width>=1000)assert(info.workout[2]<=300,'desktop workout action width');
+                  if(name==='morning'||name==='evening'){
+                    assert(info.routineAction[3]>=44,'routine action tap size');
+                    assert(await page.locator('.routine-flow + .routine-completion').count(),'finish directly follows routine steps');
+                  }
                 }
                 results.push({stage,width,theme,name,...info});
               }catch(error){results.push({stage,width,theme,name,error:error.message.split('\n')[0]});}

@@ -52,7 +52,8 @@
   .app #content[data-screen="training"] { max-width: 54rem; }
   .app #content:is([data-screen="settings"],[data-screen="stock"],[data-screen="receipt-scan"]) { max-width: 43rem; }
   .app #content:has(> .appearance-routine) { max-width: 46rem; }
-  .app #content[data-screen="training"] .wx3-hc [data-action="workout-start"] {
+  .app #content[data-screen="training"] .wx3-card .wx3-go {
+    display: inline-flex;
     width: auto;
     min-width: 13rem;
   }
