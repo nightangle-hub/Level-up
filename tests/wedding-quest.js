@@ -393,7 +393,12 @@ async function questResult(browser, url) {
     assert.match(await result.innerText(), /\+25 XP/);
     assert.equal((await stats(page)).total,before.total+25);
     assert.deepEqual((await record(page)).weddingChapterAwards,[Q.START]);
-    assert.match(await page.locator('.wedding-today-count').innerText(),/Today secured/);
+    const tally=page.locator('.wedding-today-count');
+    const chapters=page.locator('.wedding-chapters > summary');
+    assert(await tally.isHidden());
+    await chapters.click();
+    assert.match(await tally.innerText(),/Today secured/);
+    await chapters.click();
     await page.locator('nav.bottom [data-tab="appearance"]').click();
     await page.locator('#content [data-view="appearance-morning"]').click();
     await page.getByRole('button',{name:'Undo last change'}).click();
@@ -813,6 +818,7 @@ async function pwa(browser, url, oldCache, useLegacy) {
     await page.reload();
     await page.locator('#app:not(.intro)').waitFor({ timeout: 10000 });
     assert(await page.locator('#startupFailure').isHidden());
+    await page.locator('.training-camp').waitFor();
     assert.equal((await record(page)).weddingQuest.days[Q.START].recovery, true);
     await home(page);
     await click(page, 'recovery');
