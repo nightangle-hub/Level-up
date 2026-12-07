@@ -2703,8 +2703,8 @@ if(window.WeddingQuestUI){
   const hasStarted=trainingEntries().some(log=>log.kind==='set'&&log.date===day&&homeRoutineFor(home.view)===log.homeRoutine);
   const lighter=campLighterDay===day||lighterDay===day;
   let cue;
-  if(progress.earned)cue={status:'earned',title:'Foundation cleared',copy:'Three sessions earned the Dawn Mark.',label:'View Dawn Mark',view:'training-camp-journey'};
-  else if(progress.days.includes(day))cue={status:'logged',title:'Session complete',copy:'Today’s sets counted. Your next training day brings the next step toward Dawn Mark.'};
+  if(progress.earned&&day<=state.trainingCamp.earnedOn)cue={status:'earned',title:'Foundation cleared',copy:'Three sessions earned the Dawn Mark.',label:'View Dawn Mark',view:'training-camp-journey'};
+  else if(progress.days.includes(day))cue={status:'logged',title:'Session complete',copy:progress.earned?'Today’s sets are saved. Your Dawn Mark is in Journey.':'Today’s sets counted toward the Dawn Mark.'};
   else if(wx3Pause()||kneeActive())cue={status:'recovery',title:'Recovery day',copy:'Keep your earned progress and use your existing recovery plan.',label:'Open recovery',view:wx3Pause()?home.view:'training-knee'};
   else if(lighter||state.weddingQuest?.days[day]?.recovery||localPlan?.lowImpact||!hasStarted&&followStrengthWithEasyMovement()){
    cue={status:'recovery',title:'Recovery day',copy:'Rest or take a short, comfortable walk. Your Camp progress stays saved.',label:'See recovery options',view:'training-camp-recovery',canReturn:campLighterDay===day};

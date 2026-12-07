@@ -190,6 +190,11 @@ async function run() {
         await open();
         await page.getByRole('heading',{name:'Dawn Mark',exact:true}).waitFor();
         await capture('journey-collectible');
+        await today();
+        await setTime('2026-12-20T13:00:00+11:00');
+        await hero.getByRole('heading',{name:'Home B'}).waitFor();
+        assert.equal(await count(),'3');
+        await hero.getByText(/Dawn Mark earned/).waitFor();
         await nav('dinner');
         await capture('food');
         await nav('training');
