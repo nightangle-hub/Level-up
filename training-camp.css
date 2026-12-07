@@ -12,8 +12,8 @@
 .app .camp-support.wedding-next{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:580px;margin:var(--camp-space-2) auto 0;padding:var(--camp-space-1) 0;border:0;border-top:1px solid var(--border);background:none;border-radius:0;box-shadow:none}.app .camp-support>span{font:10px/1.5 system-ui,sans-serif;letter-spacing:.08em;color:var(--muted);white-space:nowrap}.app .camp-support>button{width:auto!important;min-height:44px;margin:0;padding:8px 0 8px 8px;border:0;background:transparent!important;color:var(--text)!important;text-align:right;font-size:13px}
 .app .camp-utilities{display:flex;flex-wrap:wrap;gap:var(--camp-space-1) var(--camp-space-6);border-top:1px solid var(--border);max-width:580px;margin:0 auto;padding:var(--camp-space-1) 0}.app .camp-utilities button{min-height:44px;border:0;background:none;margin:0;padding:8px 0;font-size:12px;color:var(--muted)}
 .app.home-screen:has(.training-camp) #mossScene{opacity:0}.app.home-screen:has(.training-camp){background:var(--bg)}.app.home-screen:has(.training-camp) .header{background:none;border:0;border-radius:0;padding:0;box-shadow:none}
-.app .camp-path,.app .camp-weekly-host{max-width:580px}.app .camp-path-intro{margin:0 0 24px;font-size:14px}.app .camp-path-intro span{color:var(--muted);font-size:12px}.app .camp-next{padding:var(--camp-space-4) 0 var(--camp-space-6);border:0;border-bottom:1px solid var(--border);background:none}.app .camp-next h2{font-size:26px;margin:var(--camp-space-2) 0}.app .camp-next p{margin:var(--camp-space-2) 0;font-size:13px;line-height:1.6}.app .camp-next .micro{font-size:10px;letter-spacing:.1em;color:var(--muted)}
-.app .camp-weekly-host #luToday .lut-card{background:var(--card);border:1px solid var(--border);border-radius:18px}.app .camp-latest{display:flex;gap:16px;align-items:center;border-top:1px solid var(--border);padding:var(--camp-space-6) 0}.app .camp-latest .camp-seal{width:52px;height:52px}.app .camp-latest p{font-size:10px;margin:0}.app .camp-reward h1{font-size:32px;margin:var(--camp-space-2) 0 var(--camp-space-4)}.app .camp-reward details{margin-top:12px;font-size:13px;text-align:left}.app .camp-reward details>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;justify-content:center}.app .camp-reward details p{font-size:12px}
+.app .camp-path,.app .camp-weekly-host{max-width:580px}.app .camp-path-intro{margin:0 0 24px;font-size:14px}.app .camp-path-intro span{color:var(--muted);font-size:12px}
+.app .camp-weekly-host #luToday .lut-card{background:var(--card);border:1px solid var(--border);border-radius:18px}.app .camp-reward h1{font-size:32px;margin:var(--camp-space-2) 0 var(--camp-space-4)}.app .camp-reward details{margin-top:12px;font-size:13px;text-align:left}.app .camp-reward details>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;justify-content:center}.app .camp-reward details p{font-size:12px}
 .app .camp-seal{display:block;width:76px;height:76px;fill:none;stroke:var(--muted);stroke-width:1.3}.app .camp-seal .seal-edge{fill:var(--soft);stroke:var(--border)}.app .camp-seal.is-earned{stroke:#86622c}.app .camp-seal.is-earned .seal-edge{fill:#eddfb5;stroke:#ad883e}.app.dark .camp-seal.is-earned{stroke:#edcf90}.app.dark .camp-seal.is-earned .seal-edge{fill:#3a3828;stroke:#b38d4c}
 .app .camp-chapters{list-style:none;padding:0;margin:var(--camp-space-6) 0 var(--camp-space-4)}.app .camp-chapters>li{position:relative;display:grid;grid-template-columns:64px minmax(0,1fr);gap:var(--camp-space-6);padding:0 0 var(--camp-space-8)}.app .camp-chapters>li:not(:last-child):before{content:'';position:absolute;inset:62px auto 0 29px;border-left:1px solid var(--border)}.app .camp-chapters .camp-seal{width:60px;height:60px}.app .camp-chapters h2{font-size:22px;margin:var(--camp-space-1) 0 var(--camp-space-2);line-height:1.25}.app .camp-chapters p{font-size:12px;margin:4px 0;line-height:1.5}.app .camp-chapters .micro{font-size:10px;letter-spacing:.06em;color:var(--muted)}.app .camp-current .camp-seal .seal-edge{stroke:var(--accent);stroke-width:2}.app .camp-current .micro{color:var(--text)}.app .camp-locked .camp-seal{opacity:.65}
 .app .camp-journey-links{display:flex;flex-wrap:wrap;align-items:center;gap:var(--camp-space-2) var(--camp-space-6);margin-bottom:var(--camp-space-6)}.app .camp-collection-item{display:flex;gap:16px;padding:16px 0;border-bottom:1px solid var(--border)}.app .camp-collection-item h3{margin:0;font-size:18px}.app .camp-collection-item p{font-size:12px;margin:var(--camp-space-2) 0}.app .camp-collection-item .camp-seal{flex:0 0 58px;width:58px;height:58px}
@@ -29,3 +29,28 @@
 .app .training-camp,.app .camp-path,.app .camp-weekly-host,.app .camp-development,.app .camp-support.wedding-next,.app .camp-utilities{width:100%;margin-inline:0}
 @media(min-width:1000px){.app .camp-world-image{height:270px}}
 @media(prefers-reduced-motion:reduce){.app .camp-celebrate .camp-reveal-medal,.app .camp-reward.camp-celebrate>.camp-seal,.app .camp-reward.camp-celebrate:after{animation:none}.app .camp-reward.camp-celebrate:after{display:none}}
+
+/* Audit: show the current chapter once; reserve optional depth for deliberate expansion. */
+.app .camp-chapters>li:last-child{padding-bottom:var(--camp-space-4)}
+.app .camp-chapters .camp-locked h2{font-size:18px}
+.app .camp-path-note{font-size:12px;line-height:1.5;color:var(--muted);margin:0 0 var(--camp-space-4)}
+.app .camp-collection-item .camp-link{display:block}
+.app .camp-development>p{font-size:13px;color:var(--muted);margin:0 0 var(--camp-space-4)}
+.app .camp-comparison h2{font-size:23px;margin:0 0 var(--camp-space-3)}
+.app .camp-other-records .camp-comparison h2{font-size:19px}
+.app .shell:has(#content>.training-camp){padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+.app .training-set-actions{display:flex;gap:8px;align-items:center;flex-shrink:0}
+.app .training-set-actions button{min-height:44px;min-width:44px;padding:8px 4px;border:0;background:none;color:var(--accent);font:13px/1.4 system-ui,sans-serif}
+.app .training-set-label{display:grid;gap:5px}.app .training-set-label .wx3-dots{justify-content:flex-start}
+.app .wx2-top [aria-label="Previous exercise"]{min-height:44px}
+.app .home-clean .wx2-sethead{gap:8px}
+@media(max-width:360px) and (max-height:720px){.app .home-clean .wx2-art{width:112px;height:112px}.app .home-clean .wx2-sethead{margin-bottom:8px}}
+.app .home-session-review{margin-top:16px;font-size:13px}.app .home-session-review summary{display:flex;align-items:center;min-height:44px;cursor:pointer}
+.app .home-session-review button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:48px;padding:12px 0;border:0;border-top:1px solid var(--border);background:none;color:var(--text);font:13px/1.5 system-ui,sans-serif;text-align:left}
+.app .home-session-review small{color:var(--muted)}.app .wx2-pills i.skipped{background:transparent;border:1px dashed var(--muted)}
+.app .training-replacement{max-width:580px}.app .training-replacement label{display:grid;gap:8px;margin-bottom:16px;font-size:14px}
+.app .training-replacement [hidden]{display:none}.app .training-replacement :is(select,input){width:100%;min-height:44px;padding:10px;border:1px solid var(--border);border-radius:12px;background:var(--bg);color:var(--text);font-size:16px}
+.app .training-replacement .wx2-art{display:block;width:160px;height:160px;margin:16px auto}.app .training-replacement .wx2-art :is(svg,img){width:100%;height:100%;object-fit:contain}
+.app .training-replacement>.wx2-primary{width:100%;min-height:48px}
+.app .training-replacement .training-custom-time{display:flex;align-items:center;gap:8px;min-height:44px}
+.app .training-replacement input[type=checkbox]{width:20px;min-height:20px;margin:0;accent-color:var(--accent)}

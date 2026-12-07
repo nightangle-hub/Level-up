@@ -6,8 +6,11 @@
     if(!hero||!hero.dataset.campReveal)return;
     const receipt=hero.dataset.campReveal+':'+(hero.classList.contains('camp-reward')?'reward':'today');
     try{
-      if(root.sessionStorage.getItem('raikiba-camp-reveal')===receipt)return;
-      root.sessionStorage.setItem('raikiba-camp-reveal',receipt);
+      const saved=JSON.parse(root.sessionStorage.getItem('raikiba-camp-reveal-seen')||'[]');
+      const seen=new Set(Array.isArray(saved)?saved:[]);
+      if(seen.has(receipt))return;
+      seen.add(receipt);
+      root.sessionStorage.setItem('raikiba-camp-reveal-seen',JSON.stringify([...seen].slice(-100)));
     }catch{}
     hero.classList.add('camp-celebrate');
   }

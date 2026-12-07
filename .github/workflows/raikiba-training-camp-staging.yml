@@ -30,6 +30,8 @@ jobs:
           RAIKIBA_BASELINE_APP_ROOT=/tmp/raikiba-live node tests/training-camp-integrated.cjs
           node tests/training-camp-journey.cjs
           node tests/living-story.cjs
+          node tests/training-flex.cjs
+          node tests/ux-audit.cjs
           node tests/creative-review.cjs
           node tests/creative-directions.cjs
       - uses: actions/upload-artifact@v4
@@ -41,8 +43,11 @@ jobs:
             camp-progression-review/
             clean-training-review/
             living-story-review/
+            training-flex-review/
+            ux-audit-review/
             creative-review/
             reports/RaiKiba creative direction.md
+            reports/RaiKiba UX audit.md
   smoke:
     runs-on: ubuntu-24.04
     timeout-minutes: 18
