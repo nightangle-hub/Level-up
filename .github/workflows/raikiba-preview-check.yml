@@ -21,15 +21,8 @@ jobs:
         run: |
           npm install --no-save --no-package-lock playwright@1.57.0
           npx playwright install --with-deps chromium
-      - name: Smoke regression
-        run: node tests/smoke.js
-      - name: Seasonal browser regression and offline upgrade
-        if: success() || failure()
-        run: |
-          git show 7f36e3a0f122160e85a0ba63c60d6728d949d443:service-worker.js > "$RUNNER_TEMP/raikiba-baseline-worker.js"
-          RAIKIBA_BASELINE_WORKER="$RUNNER_TEMP/raikiba-baseline-worker.js" node tests/wedding-quest.js
       - name: Returning player mobile walkthrough
-        if: success() || failure()
+        timeout-minutes: 3
         run: node tests/mobile-walkthrough.cjs
       - name: Save illustrated walkthrough
         if: always()
@@ -37,3 +30,13 @@ jobs:
         with:
           name: raikiba-mobile-walkthrough
           path: walkthrough/
+      - name: Seasonal browser regression and offline upgrade
+        if: success() || failure()
+        timeout-minutes: 5
+        run: |
+          git show 7f36e3a0f122160e85a0ba63c60d6728d949d443:service-worker.js > "$RUNNER_TEMP/raikiba-baseline-worker.js"
+          RAIKIBA_BASELINE_WORKER="$RUNNER_TEMP/raikiba-baseline-worker.js" node tests/wedding-quest.js
+      - name: Smoke regression
+        if: success() || failure()
+        timeout-minutes: 7
+        run: node tests/smoke.js
