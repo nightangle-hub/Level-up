@@ -1,0 +1,61 @@
+const { chromium } = require('playwright')
+const assert = require('node:assert/strict')
+const path = require('node:path')
+const fs = require('node:fs')
+const { pathToFileURL } = require('node:url')
+async function run() {
+  const browser = await chromium.launch()
+  try {
+    fs.mkdirSync('camp-review', {recursive:true})
+    for (const width of [320,390,1440]) {
+      const page = await browser.newPage({ viewport:{width,height:width>600?900:844}, reducedMotion:'reduce' })
+      const errors = []
+      page.on('pageerror', e=>errors.push(e.message))
+      const capture = async name => {
+        await page.screenshot({path:'camp-review/'+width+'-'+name+'.png',fullPage:true})
+        if (width===390 && (name==='training'||name==='reward')) {
+          const frame = await page.screenshot({type:'jpeg',quality:38,fullPage:true})
+          console.log('CAMP_FRAME '+name+' '+frame.toString('base64'))
+        }
+      }
+      const btn = name=>page.getByRole('button',{name,exact:true})
+      const title = () => page.locator('#scene-title').innerText()
+      const layout = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)
+      await page.goto(pathToFileURL(path.resolve('staging/RaiKiba-Training-Camp.html')).href)
+      assert.equal(await title(),'Ready for one set?')
+      assert(await layout())
+      assert(await page.locator('.moss').evaluate(img=>img.complete&&img.naturalWidth>0))
+      assert(await btn('Start first set').evaluate(el=>el.getBoundingClientRect().bottom<innerHeight))
+      await capture('training')
+      await btn('Start first set').click()
+      assert.equal(await title(),'One set. Your pace.')
+      await btn('Log a set').click()
+      assert.equal(await title(),'Dawn Mark unlocked.')
+      assert.equal(await page.locator('#chapter-count').innerText(),'3 / 3 sessions')
+      assert.equal(await btn('Log a set').count(),0)
+      await capture('reward')
+      await btn('See your reward').click()
+      const dialog = page.getByRole('dialog')
+      assert(await dialog.isVisible())
+      assert.equal(await dialog.locator('#reward-title').innerText(),'Dawn Mark · earned')
+      await page.keyboard.press('Escape')
+      assert(!(await dialog.isVisible()))
+      await btn('Training day').click()
+      await btn('Go lighter').click()
+      await capture('lighter')
+      await btn('Record recovery').click()
+      assert.equal(await title(),'Rest is part of it.')
+      assert.equal(await page.locator('#chapter-count').innerText(),'2 / 3 sessions')
+      await btn('Late arrival').click()
+      assert.equal(await title(),'Wind down.')
+      assert.equal(await btn('Start first set').count(),0)
+      await btn('Finish for tonight').click()
+      assert.equal(await title(),'See you next time.')
+      assert(await layout())
+      assert.deepEqual(errors,[])
+      await page.close()
+      console.log('PASS '+width+' px training, reward, recovery, late arrival and keyboard dismissal')
+    }
+  } finally { await browser.close() }
+}
+run().catch(e=>{console.error(e);process.exitCode=1})
