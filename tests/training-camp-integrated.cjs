@@ -16,36 +16,71 @@ assert.throws(() => Core.validate({...legacy,trainingCamp:{...progress,earnedOn:
 const storage = {getItem: () => null};
 assert.deepEqual(Backup.prepare(Backup.encode({...legacy,trainingCamp:progress},storage),storage).record.trainingCamp,progress);
 
+function fixture(appRoot) {
+  const child = spawn(process.execPath, [path.join(__dirname,'journey-preview.cjs')], {
+    cwd:root,
+    env:{...process.env, RAIKIBA_FIXTURE_APP_ROOT:appRoot}
+  });
+  const url = new Promise((resolve, reject) => {
+    let output = '';
+    child.stdout.on('data', chunk => {
+      output += chunk;
+      const address = output.match(/http:\/\/127\.0\.0\.1:\d+\//)?.[0];
+      if (address) resolve(address);
+    });
+    child.on('error', reject);
+    child.on('exit', code => reject(Error('Fixture exited: ' + code)));
+  });
+  return { child, url };
+}
+
+async function seedTheme(page, url, theme) {
+  await page.goto(url+'?scene=focus');
+  await page.evaluate(theme => {
+    const record = JSON.parse(localStorage.getItem('bloom-zen-v1'));
+    localStorage.setItem('bloom-zen-v1', JSON.stringify({...record, theme}));
+  },theme);
+  await page.reload();
+  await page.locator('#app.home-screen').waitFor();
+}
+
+async function baseline(browser, url, options, theme, name) {
+  const context = await browser.newContext(options);
+  try {
+    const page = await context.newPage();
+    await context.route('**/*', route => route.request().url().startsWith(url)?route.continue():route.abort());
+    await seedTheme(page,url,theme);
+    await page.screenshot({path:path.join(out,name+'-before-today.png'),animations:'disabled'});
+    for (const [view,tab] of [['dinner','food'],['training','train'],['beauty','looks']]) {
+      await page.locator('nav.bottom [data-view="' + view + '"]').click();
+      await page.screenshot({path:path.join(out,name+'-before-'+tab+'.png'),animations:'disabled'});
+    }
+  } finally {
+    await context.close();
+  }
+}
+
 async function run() {
-  const demo = spawn(process.execPath, [path.join(__dirname,'journey-preview.cjs')], {cwd:root});
+  const demo = fixture(root);
+  const before = process.env.RAIKIBA_BASELINE_APP_ROOT && fixture(process.env.RAIKIBA_BASELINE_APP_ROOT);
   let browser;
   try {
-    const url = await new Promise((resolve, reject) => {
-      let output = '';
-      demo.stdout.on('data', chunk => {
-        output += chunk;
-        const address = output.match(/http:\/\/127\.0\.0\.1:\d+\//)?.[0];
-        if (address) resolve(address);
-      });
-      demo.on('error', reject);
-      demo.on('exit', code => reject(Error('Fixture exited: ' + code)));
-    });
+    const url = await demo.url;
+    const beforeUrl = await before?.url;
     browser = await chromium.launch();
     fs.mkdirSync(out, {recursive:true});
     for (const [width, height] of [[320,650], [390,844], [1440,1000]]) {
       for (const theme of ['light','dark']) {
-        const context = await browser.newContext({viewport:{width,height},timezoneId:'Australia/Melbourne',reducedMotion:'reduce'});
+        const options = {viewport:{width,height},timezoneId:'Australia/Melbourne',reducedMotion:'reduce'};
+        const runName = width + '-' + theme;
+        if (beforeUrl) await baseline(browser,beforeUrl,options,theme,runName);
+        const context = await browser.newContext(options);
         const page = await context.newPage();
+        page.setDefaultTimeout(9000);
         const errors = [];
         page.on('pageerror', e => errors.push(e.message));
         await context.route('**/*', route => route.request().url().startsWith(url)?route.continue():route.abort());
-        await page.goto(url+'?scene=focus');
-        // Reuse the returning fixture and replace its clock with one that supports crossing days.
-        await page.evaluate(theme => {
-          const record = JSON.parse(localStorage.getItem('bloom-zen-v1'));
-          localStorage.setItem('bloom-zen-v1', JSON.stringify({...record, theme}));
-        },theme);
-        await page.reload();
+        await seedTheme(page,url,theme);
         await page.locator('.training-camp[data-camp-state="train"]').waitFor();
         await page.evaluate(() => {
           const Prior = Date;
@@ -63,7 +98,6 @@ async function run() {
         const hero = page.locator('.training-camp');
         const state = () => page.evaluate(() => JSON.parse(localStorage.getItem('bloom-zen-v1')));
         const count = () => hero.locator('progress').getAttribute('value');
-        const runName = width + '-' + theme;
         const capture = async name => {
           assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'horizontal overflow at ' + runName + '/' + name);
           await page.evaluate(() => scrollTo(0,0));
@@ -85,7 +119,7 @@ async function run() {
           await saveSet();
           await saveSet();
           await page.locator('[data-home-complete]').waitFor();
-          await page.getByRole('button',{name:'Back to Today',exact:true}).click();
+          await page.getByRole('button',{name:'View Camp progress',exact:true}).click();
           assert.equal(await count(),String(expectedCount));
         };
         assert.equal(await count(),'0');
@@ -134,6 +168,21 @@ async function run() {
         await hero.getByRole('heading',{name:'Home A'}).waitFor();
         await train(3);
         const earned = await state();
+        const distinct = await page.evaluate(({logs, progress}) => {
+          const routines = {
+            a: {moves: [['Dead bug'],['Incline push-up'],['Glute bridge']]},
+            b: {moves: [['One-arm dumbbell row'],['Side kicks'],['Dead bug']]}
+          };
+          const duplicate = logs.filter(log => log.date === '2026-12-18')
+            .map((log, index) => ({...log, id: 'duplicate-' + index}));
+          const future = duplicate.map(log => ({...log, date:'2026-12-19'}));
+          const first = logs.find(log => log.date === '2026-12-10');
+          const dayCount = records => RaiKibaTrainingCamp.completedDays(records,routines,progress.startedOn,'2026-12-18');
+          return {dayCount:dayCount([...logs,...duplicate,...future]),
+            corrected:dayCount(logs.map(log => log.id === first.id ? {...log, voided:true} : log))};
+        },{logs:earned.trainingLogs,progress:earned.trainingCamp});
+        assert.deepEqual(distinct.dayCount,['2026-12-10','2026-12-15','2026-12-18']);
+        assert.deepEqual(distinct.corrected,['2026-12-15','2026-12-18']);
         assert.equal(earned.trainingCamp.earnedOn,'2026-12-18');
         assert.equal(earned.trainingLogs.length,9);
         assert.deepEqual(earned.weddingChapterAwards || [],[]);
@@ -164,7 +213,8 @@ async function run() {
     }
   } finally {
     await browser?.close();
-    demo.kill();
+    demo.child.kill();
+    before?.child.kill();
   }
 }
 

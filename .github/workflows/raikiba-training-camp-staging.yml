@@ -22,7 +22,9 @@ jobs:
       - name: Verify shipped artwork and privacy assets
         run: git diff --exit-code 7a07354603224564e6bf16b0ff7b41d0451f370b -- assets photos prizes raikiba-private.js raikiba-sync.js
       - name: Integrated walkthrough and screenshots
-        run: node tests/training-camp-integrated.cjs
+        run: |
+          git worktree add --detach /tmp/raikiba-live 7a07354603224564e6bf16b0ff7b41d0451f370b
+          RAIKIBA_BASELINE_APP_ROOT=/tmp/raikiba-live node tests/training-camp-integrated.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

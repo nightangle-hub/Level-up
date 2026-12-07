@@ -2939,7 +2939,7 @@ if(window.WeddingQuestUI){
   return header(home.title,home.focus)+`<section class="detail"><h2>Start here</h2>${warmup}</section>`+
    (trainingFeedback?`<p class="small" role="status">${escape(trainingFeedback)}</p>`:'')+
    (!nextMove?'<p class="small" data-home-complete tabindex="-1">Home sets recorded for today.</p>'+
-    (Camp&&state.trainingCamp?'<button type="button" class="subtle-button camp-back" data-page="today">Back to Today</button>':''):'')+
+    (Camp&&state.trainingCamp?'<button type="button" class="subtle-button camp-back" data-page="today">View Camp progress</button>':''):'')+
    home.moves.map(([name,start,capped,side])=>{
     const guide=trainingGuide(name);
     const sets=logs.filter(log=>log.exercise===name&&(log.load==null||log.homeRoutine));
