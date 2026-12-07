@@ -2,6 +2,7 @@ name: RaiKiba Training Camp staging
 on:
   push:
     branches: [training-camp-staging]
+    paths: ['index.html', '*.js', '*.css', 'tests/**', '.github/workflows/raikiba-training-camp-staging.yml']
 permissions:
   contents: read
 jobs:
@@ -24,12 +25,16 @@ jobs:
       - name: Integrated walkthrough and screenshots
         run: |
           git worktree add --detach /tmp/raikiba-live 7a07354603224564e6bf16b0ff7b41d0451f370b
+          node tests/training-camp-progression.cjs
           RAIKIBA_BASELINE_APP_ROOT=/tmp/raikiba-live node tests/training-camp-integrated.cjs
+          node tests/training-camp-journey.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: raikiba-training-camp-integrated
-          path: camp-integrated-review/
+          path: |
+            camp-integrated-review/
+            camp-progression-review/
   smoke:
     runs-on: ubuntu-24.04
     timeout-minutes: 18

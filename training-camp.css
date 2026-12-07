@@ -49,3 +49,82 @@
 .app .camp-support .wedding-quest-label { color: var(--muted); }
 .app .camp-back { margin-top: 12px; }
 .app .training-camp[data-camp-state="earned"] .camp-sun { z-index: 1; display: grid; place-items: center; color: #293a2f; font: 650 clamp(15px, 3vw, 26px)/1 var(--font-display); }
+
+/* A quiet studio grows with the player. Scenes are immediate and reduced-motion safe. */
+.app .camp-scene { background: linear-gradient(135deg,#142620,#294438 75%,#756143); }
+.app .camp-window { position:absolute; right:5%; top:15%; width:28%; height:58%; border:5px solid #7c755c; border-bottom-width:8px; border-radius:48% 48% 3px 3px; background:linear-gradient(#617d70,#e4b77d); box-shadow:0 0 0 7px #1b3028,0 30px 55px #edcb8055; }
+.app .camp-window::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,transparent 48%,#6d7259 48%,#6d7259 52%,transparent 52%),linear-gradient(transparent 47%,#6d7259 47%,#6d7259 51%,transparent 51%); }
+.app .camp-sun { width:clamp(36px,10%,75px); top:27%; right:14%; box-shadow:none; }
+.app .camp-ridge { inset:50% 5% 25% 67%; }
+.app .camp-ridge-near { inset:60% 5% 25% 67%; }
+.app .camp-scene::before { content:''; position:absolute; inset:76% 0 0; background:repeating-linear-gradient(95deg,#9d845024 0 1px,transparent 1px 80px),linear-gradient(#334236,#15251f); border-top:1px solid #ad90513d; transform:perspective(180px) rotateX(15deg); }
+.app .camp-scene::after { background:linear-gradient(90deg,#142620 9%,#142620f2 55%,#14262088 82%); }
+.app .training-camp[data-camp-scene="lantern"] .camp-window { background:linear-gradient(#596b70,#bf9a6e); }
+.app .training-camp[data-camp-scene="starlight"] .camp-window { background:radial-gradient(circle at 25% 20%,#f7e5af 0 1px,transparent 2px),radial-gradient(circle at 65% 37%,#f7e5af 0 1px,transparent 2px),linear-gradient(#243d59,#7e7a89); }
+.app .camp-lantern { display:none; position:absolute; right:38%; top:17%; width:22px; height:32px; border-radius:7px; border:2px solid #b58d4a; background:#f3cd83; box-shadow:0 0 35px 8px #f2bf6355; }
+.app .camp-lantern::before { content:''; position:absolute; height:70px; width:1px; background:#b58d4a; bottom:100%; left:50%; }
+.app .training-camp:is([data-camp-scene="lantern"],[data-camp-scene="starlight"]) .camp-lantern { display:block; }
+.app .training-camp[data-camp-state="earned"] { border-color:#d0ae70; box-shadow:inset 0 0 0 1px #d0ae7033; }
+.app .training-camp[data-camp-state="earned"] .camp-sun { box-shadow:0 0 35px #f9cc807d; }
+.app .camp-progress { width:min(100%,390px); }
+.app .camp-progress { position:relative; z-index:1; }
+.app .camp-progress > div { max-width:330px; }
+.app .camp-progress progress { max-width:330px; }
+.app #camp-title { font-size:clamp(25px,4vw,36px); max-width:78%; }
+.app .camp-copy { max-width:min(86%,43ch); }
+.app .camp-kicker { flex-wrap:wrap; gap:4px 10px; }
+.app .camp-kicker span { font-weight:400; letter-spacing:.06em; }
+.app .camp-content { padding:clamp(15px,3vw,28px); }
+.app .camp-growth { padding:8px 0; margin:0 0 8px; font-size:13px; color:var(--text); }
+.app .camp-growth button { display:inline; margin:0 0 0 6px; padding:7px 0; min-height:44px; background:none; border:0; text-decoration:underline; color:var(--accent); }
+.app .camp-growth { padding:10px 12px; border-radius:12px; background:var(--card); border:1px solid var(--border); }
+.app.scene-on:has(.training-camp) .header { background:color-mix(in srgb,var(--bg) 94%,transparent); border-radius:16px; padding:10px 12px; margin-block-end:12px; }
+.app.scene-on:has(.training-camp) .wedding-quest { background:color-mix(in srgb,var(--bg) 96%,transparent); border:1px solid var(--border); border-radius:16px; padding:12px; }
+.app.scene-on:has(.training-camp) .wedding-morning { background:var(--bg); border-radius:8px; padding:8px 12px; }
+.app.scene-on:has(.training-camp) { background:var(--bg); }
+.app .camp-path { max-width:48rem; }
+.app .camp-chapters { padding:0; list-style:none; }
+.app .camp-earned { display:flex; gap:16px; align-items:flex-start; }
+.app .camp-earned .camp-medal { flex:0 0 60px; }
+.app .camp-earned h2 { margin:0 0 8px; }
+.app .camp-earned p { margin:0 0 8px; }
+.app .camp-next { border-inline-start:3px solid var(--accent); }
+.app .camp-next button { min-height:44px; }
+.app .camp-comparison { padding-block:10px; border-top:1px solid var(--border); }
+.app .camp-comparison h3 { font-size:17px; margin:0 0 6px; }
+.app .camp-comparison p { margin:4px 0; }
+.app .camp-development { max-width:45rem; }
+
+/* Native guidance stays illustrated without a poster between the player and the set. */
+.app #content:has(.home-exercise) { max-width:48rem; }
+.app .camp-warmup { margin-block:8px 12px; }
+.app .camp-warmup > summary { min-height:44px; display:list-item; }
+.app .camp-move-guide .wedding-home-art,
+.app .camp-move-guide .exercise-soft-art { display:block; width:100%; max-width:180px; height:120px; object-fit:contain; margin:8px auto; }
+.app .camp-move-guide .exercise-soft-art :is(img,svg) { display:block; width:100%; height:120px; object-fit:contain; }
+.app .camp-move-guide figcaption { display:none; }
+.app .camp-move-guide ol { margin-block:8px; padding-inline-start:20px; font-size:14px; line-height:1.45; }
+.app .home-exercise > p { font-size:13px; line-height:1.4; margin:8px 0; }
+.app .home-set-form input { font-size:16px; }
+.app .home-set-form button { min-height:44px; }
+
+/* Everyday support has a clear secondary weight beside the active chapter. */
+.app .wedding-quest:has(.wedding-next) .wedding-next,
+.app .camp-support .wedding-next { background:var(--soft); color:var(--text); border:1px solid var(--border); padding:15px; }
+.app .wedding-quest:has(.wedding-next) .wedding-next :is(h3,p,li),
+.app .camp-support .wedding-next :is(h3,p,li) { color:var(--text); }
+.app .wedding-quest .wedding-next .wedding-quest-label,
+.app .camp-support .wedding-next .wedding-quest-label { color:var(--muted); font-size:10px; }
+.app .wedding-quest .wedding-next h3,.app .camp-support .wedding-next h3 { font-size:23px; }
+.app .wedding-quest .wedding-next button,.app .camp-support .wedding-next button { background:var(--accent); color:var(--bg); width:auto; min-height:44px; }
+@media(min-width:600px){
+  .app .camp-move-guide { display:grid; grid-template-columns:160px minmax(0,1fr); align-items:center; gap:18px; }
+  .app .camp-move-guide > p { grid-column:1/-1; }
+}
+@media(max-width:360px){
+  .app .camp-copy { max-width:100%; }
+  .app .camp-window { opacity:.55; }
+  .app #camp-title { max-width:100%; }
+  .app .camp-actions { gap:6px; }
+  .app .camp-actions button { font-size:12px; padding-inline:8px; }
+}

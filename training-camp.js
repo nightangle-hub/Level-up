@@ -1,57 +1,83 @@
-(function campModule(root) {
+/* Data-driven chapters; evidence comes exclusively from the native training log. */
+(function(root,factory){const api=factory();if(typeof module==='object')module.exports=api;else root.RaiKibaTrainingCamp=api;})(globalThis,function(){
   'use strict';
-
-  const target = 3;
-
-  function completedDays(logs, routines, start, today) {
-    const setsByDay = new Map();
-    for (const log of logs) {
-      const moves = Object.hasOwn(routines, log.homeRoutine) && routines[log.homeRoutine].moves;
-      if (!moves || log.voided || log.kind !== 'set' || log.date < start || log.date > today) continue;
-      const key = `${log.date}/${log.homeRoutine}`;
-      if (!setsByDay.has(key)) setsByDay.set(key, { date: log.date, moves, sets: new Set() });
-      setsByDay.get(key).sets.add(log.exercise);
+  const target=3;
+  const chapters=[
+    {id:'dawn',name:'First light',target:3,variety:1,reward:'Dawn Mark',title:'Foundation',scene:'dawn',story:'You brought the practice room to life. A new door opens: Control, a quieter session using familiar movements.'},
+    {id:'lantern',name:'Find your balance',target:6,variety:3,reward:'Lantern Studio',title:'Wayfinder',scene:'lantern',story:'Push, pull and control now belong to your practice. The lanterns stay lit for the days you return.'},
+    {id:'starlight',name:'Make it yours',target:9,variety:3,reward:'Starlit Studio',title:'Steady Flame',scene:'starlight',story:'Nine training days, at your own pace. Your records tell your story; the next practice arc is already waiting.'}
+  ];
+  function chapterAt(index){return chapters[index]||{id:'practice-'+(index-2),name:'Practice arc '+(index-2),target:9+6*(index-2),variety:2,reward:'Practice crest '+(index-2),title:'Pathkeeper '+(index-2),scene:'starlight',story:'Another six training days belong to you. Revisit your baselines, choose a comfortable session and begin the next arc.'};}
+  function completedSessions(logs,routines,start,today){
+    const grouped=new Map();
+    for(const log of logs){
+      const moves=Object.hasOwn(routines,log.homeRoutine)&&routines[log.homeRoutine].moves;
+      if(!moves||log.voided||log.kind!=='set'||log.date<start||log.date>today)continue;
+      const key=log.date+'/'+log.homeRoutine;
+      if(!grouped.has(key))grouped.set(key,{date:log.date,routine:log.homeRoutine,moves,sets:new Set()});
+      grouped.get(key).sets.add(log.exercise);
     }
-    return [...new Set([...setsByDay.values()].filter(({ moves, sets }) =>
-      moves.every(([exercise]) => sets.has(exercise))
-    ).map(({ date }) => date))].sort();
+    return [...grouped.values()].filter(s=>s.moves.every(([name])=>s.sets.has(name))).map(({date,routine})=>({date,routine})).sort((a,b)=>a.date.localeCompare(b.date)||a.routine.localeCompare(b.routine));
   }
-
-  const escape = value => String(value).replace(/[&<>"']/g, ch => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  })[ch]);
-
-  function button(label, view, primary = false) {
-    return `<button type="button" class="${primary ? 'camp-primary' : 'camp-link'}" data-action="open" data-view="${escape(view)}">${escape(label)}</button>`;
+  function completedDays(logs,routines,start,today){return [...new Set(completedSessions(logs,routines,start,today).map(s=>s.date))];}
+  function receipts(camp){const awards=[...(camp?.awards||[])];if(camp?.earnedOn&&!awards.some(a=>a.id==='dawn'))awards.unshift({id:'dawn',earnedOn:camp.earnedOn});return awards;}
+  function progress(record,routines,today){
+    const sessions=record.trainingCamp?completedSessions(record.trainingLogs||[],routines,record.trainingCamp.startedOn,today):[];
+    const days=[...new Set(sessions.map(s=>s.date))],awards=receipts(record.trainingCamp);
+    let index=0;while(awards.some(a=>a.id===chapterAt(index).id))index++;
+    const chapter=chapterAt(index),previous=index?chapterAt(index-1):null,last=previous&&awards.find(a=>a.id===previous.id);
+    const recent=sessions.filter(s=>!last||s.date>last.earnedOn);
+    const variety=new Set(recent.map(s=>s.routine)).size;
+    const count=Math.min(chapter.target-(previous?.target||0),new Set(recent.map(s=>s.date)).size);
+    const revealed=awards.findLast(a=>a.earnedOn===today);
+    return {days,sessions,awards,index,chapter,previous,count,goal:chapter.target-(previous?.target||0),variety,
+      earned:awards.some(a=>a.id==='dawn'),revealed:revealed?{...chapterAt(awards.findIndex(a=>a.id===revealed.id)),...revealed}:null,
+      last,scene:previous?.scene||'dawn',title:previous?.title||'New arrival',startedOn:record.trainingCamp?.startedOn};
   }
-
-  function hero({ count, earned, status, title, copy, view, label, canLighten, canReturn }) {
-    return `<section class="training-camp" data-camp-state="${escape(status)}" aria-labelledby="camp-title">
-      <div class="camp-scene" aria-hidden="true"><i class="camp-sun"${earned ? ' lang="ko">새벽' : '>'}</i><i class="camp-ridge"></i><i class="camp-ridge camp-ridge-near"></i></div>
-      <div class="camp-content">
-        <p class="camp-kicker"><span>TRAINING CAMP</span><span lang="ko">연습실</span></p>
-        <h1 id="camp-title" tabindex="-1">${escape(title)}</h1>
-        <p class="camp-copy">${escape(copy)}</p>
-        <div class="camp-progress">
-          <div><strong>Camp progress</strong><span>${count} / ${target} sessions</span></div>
-          <progress max="${target}" value="${count}" aria-label="Foundation chapter sessions"></progress>
-          <p>${earned ? '<span lang="ko">새벽</span> · Dawn Mark earned' : 'Next unlock · Dawn Mark'}</p>
-        </div>
-        <div class="camp-actions">${view ? button(label, view, true) : ''}
-          ${canLighten || canReturn ? `<button class="camp-link" type="button" data-camp-lighter>${canReturn ? 'Usual session' : 'Go lighter'}</button>` : ''}
-          ${view !== 'training-camp-journey' ? button('Journey', 'training-camp-journey') : ''}</div>
-      </div>
-    </section>`;
+  function reconcile(record,routines,today){
+    if(!record.trainingCamp)return false;
+    const camp=record.trainingCamp;let changed=false;
+    for(let i=0;i<200;i++){
+      const p=progress(record,routines,today);
+      if(p.count<p.goal||p.variety<p.chapter.variety)break;
+      const recent=p.sessions.filter(s=>!p.last||s.date>p.last.earnedOn);
+      const date=[...new Set(recent.map(s=>s.date))][p.goal-1];
+      const earnedOn=recent.find(s=>s.date>=date&&new Set(recent.filter(x=>x.date<=s.date).map(x=>x.routine)).size>=p.chapter.variety)?.date||today;
+      camp.awards=receipts(camp).concat({id:p.chapter.id,earnedOn});
+      if(p.chapter.id==='dawn')camp.earnedOn=earnedOn;
+      changed=true;
+    }
+    return changed;
   }
-
-  function journey({ count, earned }) {
-    return `<section class="detail camp-journey" aria-labelledby="camp-chapter">
-      <div class="camp-medal${earned ? ' camp-medal-earned' : ''}" aria-hidden="true" lang="ko">새벽</div>
-      <div><h2 id="camp-chapter">Dawn Mark</h2><p><strong>${earned ? 'Earned · Foundation cleared' : `${count} / ${target} sessions`}</strong></p></div>
-      <p>The practice room light comes on one session at a time. Finish Home A or Home B on three different days to earn this mark.</p>
-      <p>Log one set of each exercise in the same home session. The routine’s starter reps count. Recovery and individual sets keep their usual records and rewards.</p>
-    </section>`;
+  function development(logs,routines,start,today){
+    const rows=logs.filter(l=>l.kind==='set'&&!l.voided&&routines[l.homeRoutine]&&l.date>=start&&l.date<=today).sort((a,b)=>a.date.localeCompare(b.date)||a.createdAt.localeCompare(b.createdAt));
+    const groups=new Map();
+    for(const row of rows){const key=row.homeRoutine+'/'+row.exercise+'/'+row.load;if(!groups.has(key))groups.set(key,[]);if(!groups.get(key).some(r=>r.date===row.date))groups.get(key).push(row);}
+    return [...groups.values()].map(group=>({first:group[0],latest:group.at(-1),samples:group.length,delta:group.at(-1).reps-group[0].reps})).sort((a,b)=>b.delta-a.delta||b.samples-a.samples);
   }
-
-  root.RaiKibaTrainingCamp = { target, completedDays, hero, journey };
-})(window);
+  const escape=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const button=(label,view,primary=false)=>`<button type="button" class="${primary?'camp-primary':'camp-link'}" data-action="open" data-view="${escape(view)}">${escape(label)}</button>`;
+  function hero(p){
+    const {status,title,copy,view,label,canLighten,canReturn,chapter,count,goal,index,revealed,scene}=p;
+    const unlock=p.variety<chapter.variety&&count===goal?'Explore '+chapter.variety+' session types to unlock '+chapter.reward:(goal-count)+' training day'+(goal-count===1?'':'s')+' to '+chapter.reward;
+    return `<section class="training-camp" data-camp-state="${escape(status)}" data-camp-scene="${scene}" aria-labelledby="camp-title">
+      <div class="camp-scene" aria-hidden="true"><i class="camp-window"></i><i class="camp-sun"></i><i class="camp-ridge"></i><i class="camp-ridge camp-ridge-near"></i><i class="camp-lantern"></i></div>
+      <div class="camp-content"><p class="camp-kicker">TRAINING CAMP <span>CHAPTER ${index+1}</span></p>
+      <h1 id="camp-title" tabindex="-1">${escape(title)}</h1><p class="camp-copy">${escape(copy)}</p>
+      <div class="camp-progress"><div><strong>${escape(chapter.name)}</strong><span>${count} / ${goal} days</span></div>
+      <progress max="${goal}" value="${count}" aria-label="${escape(chapter.name)} training days"></progress>
+      <p>${escape(revealed?revealed.reward+' earned · Next: '+chapter.reward:unlock)}</p></div>
+      <div class="camp-actions">${view?button(label,view,true):''}${canLighten||canReturn?'<button class="camp-link" type="button" data-camp-lighter>'+(canReturn?'Usual session':'Go lighter')+'</button>':''}${view!=='training-camp-journey'?button('Journey','training-camp-journey'):''}</div></div></section>`;
+  }
+  function developmentCard(p,logs,routines,today,compact=false){
+    const comparisons=development(logs,routines,p.startedOn||'9999',today),sample=comparisons.find(x=>x.samples>1)||comparisons[0];
+    if(compact)return sample&&sample.samples>1?`<p class="camp-growth"><strong>${escape(sample.first.exercise)}</strong> · ${sample.first.reps} → ${sample.latest.reps} reps at ${sample.latest.load===null?'unrecorded load':sample.latest.load+' kg'}${button('Your development','training-camp-development')}</p>`:'';
+    return `<section class="detail camp-development"><h2>Your development</h2><p>Real records, at your own pace. More reps are optional; comfortable practice still counts.</p>${comparisons.length?comparisons.slice(0,5).map(({first,latest,samples,delta})=>`<div class="camp-comparison"><h3>${escape(first.exercise)}</h3><p><strong>${samples>1?first.reps+' → '+latest.reps+' reps':first.reps+' reps · Baseline'}</strong> · ${latest.load===null?'Load not recorded':latest.load+' kg'}</p><p class="small">${first.date}${samples>1?' → '+latest.date:''} · ${escape(routines[first.homeRoutine].title)}${samples>1&&delta>0?' · '+delta+' more recorded reps':''}</p></div>`).join(''):'<p>Your first home set starts a baseline automatically. No extra check-in.</p>'}<p class="small">Compares the first set on separate days in the same session, exercise and recorded load. Technique, range and unrecorded equipment changes are not measured. This is a record of practice, not a strength assessment.</p></section>`;
+  }
+  function journey(p){
+    return `<section class="camp-path"><p class="micro">${escape(p.title)} · ${p.days.length} recorded training days</p><section class="detail camp-next"><p class="micro">YOUR NEXT CHAPTER</p><h2>${escape(p.chapter.name)}</h2><p>${p.count} of ${p.goal} training days · ${escape(p.chapter.reward)}</p><p>${p.chapter.variety>1?'Explore '+p.chapter.variety+' session types. ':''}One complete home session per day counts. There is no deadline.</p>${button('Your development','training-camp-development',true)}</section>
+      <ol class="camp-chapters">${p.awards.map((award,i)=>{const c=chapterAt(i);return `<li class="detail camp-earned"><div class="camp-medal camp-medal-earned" aria-hidden="true">${i===0?'새벽':i===1?'灯':'✧'}</div><div><p class="micro">EARNED · ${award.earnedOn}</p><h2>${escape(c.reward)}</h2><p>${escape(c.story)}</p></div></li>`}).join('')}${[p.chapter,chapterAt(p.index+1)].map((c,i)=>`<li class="detail"><p class="micro">${i?'UP AHEAD':'IN PROGRESS'}</p><h2>${escape(c.name)}</h2><p>${escape(c.reward)} · ${p.index+i>2?6:3} training days in this chapter${c.variety>1?' · '+c.variety+' session types':''}</p></li>`).join('')}</ol>
+      <details class="detail"><summary>How your progress works</summary><p>Log one set of each exercise in one home session on separate days. Starter reps count. Partial sets and recovery retain their usual records and XP; they do not count as a full Camp day.</p><p>Earned milestones stay yours after corrections or a break. Current chapter progress uses the remaining valid records. There is no extra Camp XP and no reset after absence.</p><p>After Starlit Studio, each six-day practice arc brings a numbered crest and a fresh opportunity to revisit your baselines. New exercises and harder variations are never prescribed automatically.</p></details></section>`;
+  }
+  return {target,chapters,chapterAt,completedSessions,completedDays,progress,reconcile,development,developmentCard,hero,journey};
+});

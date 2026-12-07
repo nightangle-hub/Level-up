@@ -1,0 +1,146 @@
+/* Real native interactions across fifteen synthetic training days; no live services. */
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const {spawn}=require('node:child_process');
+const {once}=require('node:events');
+const {chromium}=require('playwright');
+const Core=require('../bloom-core.js');
+const Backup=require('../prizes/backup.js');
+const output=path.resolve('camp-progression-review');
+async function run(){
+  fs.mkdirSync(output,{recursive:true});
+  const server=spawn(process.execPath,['tests/journey-preview.cjs'],{stdio:['ignore','pipe','inherit']});
+  let browser;
+  const evidence=[];
+  try{
+    const [line]=await once(server.stdout,'data');
+    const url=line.toString().match(/http:\/\/127\.0\.0\.1:\d+\//)[0];
+    browser=await chromium.launch();
+    for(const [width,height]of [[320,650],[390,844],[1440,1000]])for(const theme of ['light','dark']){
+      const context=await browser.newContext({viewport:{width,height},timezoneId:'Australia/Sydney',reducedMotion:'reduce',serviceWorkers:'block'});
+      await context.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+      const page=await context.newPage();page.setDefaultTimeout(9000);
+      const errors=[];page.on('pageerror',e=>errors.push(e.message));
+      page.on('dialog',async dialog=>{errors.push(dialog.message());await dialog.dismiss()});
+      const name=width+'-'+theme;
+      const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('bloom-zen-v1')));
+      const today=()=>page.locator('nav.bottom [data-page="today"]').click();
+      const hero=page.locator('.training-camp');
+      const capture=async(scene,fullPage=false)=>{
+        await page.evaluate(()=>scrollTo(0,0));
+        await page.locator('#content img[src]:not([src=""]):not([data-pfile])').evaluateAll(async images=>{
+          await Promise.all(images.map(async img=>{img.loading='eager';await img.decode()}));
+        });
+        await page.locator('#content svg image').evaluateAll(async images=>{
+          await Promise.all(images.map(node=>new Promise((resolve,reject)=>{const img=new Image();img.onload=resolve;img.onerror=reject;img.src=node.getAttribute('href')})));
+        });
+        await page.evaluate(()=>document.fonts.ready);
+        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name+'/'+scene+' overflow');
+        await page.screenshot({path:path.join(output,name+'-'+scene+'.png'),animations:'disabled',fullPage});
+      };
+      await page.goto(url+'?scene=focus');
+      await page.evaluate(theme=>{const r=JSON.parse(localStorage.getItem('bloom-zen-v1'));r.theme=theme;localStorage.setItem('bloom-zen-v1',JSON.stringify(r));},theme);
+      await page.reload();await hero.waitFor();
+      await page.evaluate(()=>{
+        const Prior=Date;window.campJourneyTime=Prior.now();
+        window.Date=class extends Prior{constructor(...args){super(...(args.length?args:[window.campJourneyTime]))}static now(){return window.campJourneyTime}};
+      });
+      const setDay=async(day,hour=13)=>{
+        const stamp=new Date(Date.UTC(2026,11,10+day*2,hour-11)).toISOString();
+        await page.evaluate(stamp=>{window.campJourneyTime=Date.parse(stamp);window.dispatchEvent(new Event('focus'));},stamp);
+      };
+      await capture('01-first-light');
+      const primary=await hero.locator('.camp-primary').boundingBox();
+      assert(primary.height>=44&&primary.y+primary.height<height-60,'Today action is initially reachable');
+      for(let day=0;day<15;day++){
+        await today();await setDay(day);
+        await hero.locator('.camp-primary').click();
+        await page.locator('.home-exercise[data-home-next]').waitFor();
+        if(day===3){
+          await page.getByRole('heading',{name:'Home C · Control',exact:true}).waitFor();
+          await capture('04-control-unlocked');
+        }
+        for(let move=0;move<3;move++){
+          const form=page.locator('.home-exercise[data-home-next] .home-set-form');
+          const reps=form.locator('input[name="reps"]');
+          // Simulate an editable user record, within the existing comfortable rep range.
+          if(day===6||day===9){const current=Number(await reps.inputValue());await reps.fill(String(Math.min(current+1,8)));}
+          await form.locator('.home-set-actions button').click();
+        }
+        await page.locator('[data-home-complete]').waitFor();
+        await page.getByRole('button',{name:'View Camp progress',exact:true}).click();
+        const record=await save();
+        assert.equal(record.trainingLogs.length,(day+1)*3,'one canonical record per set');
+        if([2,5,8,14].includes(day)){
+          const expected=['dawn','lantern','starlight','practice-1'][[2,5,8,14].indexOf(day)];
+          assert.equal(record.trainingCamp.awards.at(-1).id,expected);
+          const scene={2:'03-dawn-reveal',5:'06-lantern-reveal',8:'09-starlight-reveal',14:'15-practice-crest'}[day];
+          await capture(scene);
+          await hero.locator('.camp-primary').click();
+          await capture(scene+'-journey',true);
+          await page.getByRole('button',{name:'Your development',exact:true}).first().click();
+          await capture(scene+'-development',true);
+          if(day>=8)assert.match(await page.locator('.camp-development').innerText(),/→/,'development uses repeated actual sets');
+          await today();
+        }
+        if(day===3){
+          await setDay(day,18);
+          await page.locator('.wedding-next [data-view^="wedding-cook-"]').waitFor();
+          await capture('05-session-and-dinner');
+          await page.locator('.wedding-next [data-view^="wedding-cook-"]').click();
+          await capture('05-native-recipe');
+          assert(await page.locator('.recipe-picture img').evaluate(img=>img.complete&&img.naturalWidth>0));
+          await today();
+        }
+      }
+      const finished=await save();
+      const xp=await page.evaluate(()=>{const record=JSON.parse(localStorage.getItem('bloom-zen-v1'));const withCamp=BloomCore.trainingXP(record);delete record.trainingCamp;return {withCamp,withoutCamp:BloomCore.trainingXP(record)}});
+      assert.deepEqual(xp.withCamp,xp.withoutCamp,'Camp never adds a second XP source');
+      assert.equal(xp.withCamp.freeSets,45,'native training still counts each recorded exercise once per day');
+      assert.deepEqual(finished.trainingCamp.awards.map(a=>a.id),['dawn','lantern','starlight','practice-1']);
+      assert.deepEqual(Backup.prepare(Backup.encode(finished,{getItem:()=>null}),{getItem:()=>null}).record.trainingCamp,finished.trainingCamp);
+      await hero.locator('.camp-primary').click();
+      await page.getByRole('button',{name:'Your development',exact:true}).first().click();
+      await page.getByRole('button',{name:'Training records and corrections',exact:true}).click();
+      const correction=page.locator('.training-history [data-action="training-remove"]').first();
+      const correctionID=await correction.getAttribute('data-id');
+      await page.locator('details:has(.training-history)').evaluate(panel=>panel.open=true);
+      await correction.click();
+      assert.deepEqual((await save()).trainingCamp,finished.trainingCamp,'native record correction cannot revoke an earned milestone');
+      await page.locator('details:has(.training-history)').evaluate(panel=>panel.open=true);
+      await page.locator('[data-action="training-remove"][data-id="'+correctionID+'"]').click();
+      assert.deepEqual((await save()).trainingCamp,finished.trainingCamp,'restoring a record cannot duplicate a reward');
+      await today();await setDay(16);
+      assert.match(await hero.innerText(),/Practice arc 2/);
+      assert.match(await hero.innerText(),/6 training days to Practice crest 2/);
+      await capture('16-next-practice-arc');
+      await hero.getByRole('button',{name:'Go lighter'}).click();
+      await capture('17-recovery-with-progress');
+      await hero.locator('.camp-primary').click();
+      await page.getByRole('button',{name:'Choose recovery',exact:true}).click();
+      assert.deepEqual((await save()).trainingCamp,finished.trainingCamp);
+      await today();await setDay(21,21);
+      assert.deepEqual((await save()).trainingCamp,finished.trainingCamp,'missed days and seasonal rollover preserve receipts');
+      await capture('18-late-return-and-archive');
+      await page.reload();await hero.waitFor();
+      assert.deepEqual((await save()).trainingCamp,finished.trainingCamp,'reload preserves receipts');
+      await page.locator('nav.bottom [data-view="dinner"]').click();
+      await capture('19-food-artwork');
+      assert(await page.locator('.recipe-picture img').first().evaluate(img=>img.naturalWidth>0));
+      await page.locator('nav.bottom [data-view="beauty"]').click();
+      await capture('20-looks');
+      await page.locator('#content [data-view="appearance-looks"]').click();
+      await page.locator('#luApp #hero img[data-pfile]').waitFor({state:'attached'});
+      await page.waitForFunction(()=>document.querySelector('#luApp #hero img')?.classList.contains('rk-locked'));
+      await capture('21-looks-private-gate');
+      assert.equal(await page.locator('#luApp img[data-pfile][src]').count(),0,'private images remain locked when signed out');
+      assert.deepEqual(errors,[]);
+      evidence.push({viewport:width,theme,trainingDays:15,sets:45,awards:finished.trainingCamp.awards,next:'practice-2',extraCampXP:0,foodImages:'decoded',privateLooks:'sign-in gate preserved'});
+      await context.close();
+      console.log('PASS continuing journey, room unlocks, native records, development, art and recovery:',name);
+    }
+    fs.writeFileSync(path.join(output,'evidence.json'),JSON.stringify(evidence,null,2));
+  }finally{await browser?.close();server.kill()}
+}
+run().catch(error=>{console.error(error);process.exitCode=1});

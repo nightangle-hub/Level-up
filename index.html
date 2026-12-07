@@ -1228,11 +1228,7 @@ app.addEventListener('submit',e=>{
    if(homeRoutine&&window.RaiKibaTrainingCamp){
     if(date===C.date()&&!s.trainingCamp)s.trainingCamp={startedOn:date};
     const camp=s.trainingCamp;
-    if(camp&&!camp.earnedOn){
-     const {completedDays,target}=window.RaiKibaTrainingCamp;
-     const days=completedDays(s.trainingLogs,HOME_ROUTINES,camp.startedOn,C.date());
-     if(days.length>=target)camp.earnedOn=days[target-1];
-    }
+    if(camp)window.RaiKibaTrainingCamp.reconcile(s,HOME_ROUTINES,C.date());
    }
   }))return;
   trainingFeedback=homeRoutine?(date===C.date()?'Set recorded.':'Set recorded for '+date+'.'):'Saved. Your progress uses this record.';
@@ -1687,15 +1683,20 @@ const LEVEL_UP_REVISION='Meals & mobile cleanup · 29 Oct';
 let mealOccasion='any';
 const HOME_ROUTINES={
  a:{title:'Home A',view:'wedding-home',focus:'Push, hips and core',moves:[['Dead bug',4,6,' per side'],['Incline push-up',5,8,''],['Glute bridge',6,10,'']]},
- b:{title:'Home B',view:'training-home-b',focus:'Pull, hips and core',moves:[['One-arm dumbbell row',5,8,' per side'],['Side kicks',5,8,' per side'],['Dead bug',4,6,' per side']]}
+ b:{title:'Home B',view:'training-home-b',focus:'Pull, hips and core',moves:[['One-arm dumbbell row',5,8,' per side'],['Side kicks',5,8,' per side'],['Dead bug',4,6,' per side']]},
+ c:{title:'Home C · Control',view:'training-home-c',focus:'Familiar floor movements · No equipment',moves:[['Side kicks',5,8,' per side'],['Glute bridge',6,10,''],['Dead bug',4,6,' per side']]}
 };
 function homeFirst(day=C.date()){return day>='2027-01-01'}
-function homeRoutineFor(view){return view===HOME_ROUTINES.a.view?'a':view===HOME_ROUTINES.b.view?'b':undefined}
+function homeRoutineFor(view){return Object.keys(HOME_ROUTINES).find(key=>HOME_ROUTINES[key].view===view)}
 function nextHome(day=C.date()){
  const last=trainingEntries().filter(log=>log.kind==='set'&&HOME_ROUTINES[log.homeRoutine]&&log.date<=day)
   .sort((a,b)=>a.date.localeCompare(b.date)||a.createdAt.localeCompare(b.createdAt)).at(-1);
  if(!last)return HOME_ROUTINES.a;
- return HOME_ROUTINES[last.date===day?last.homeRoutine:last.homeRoutine==='a'?'b':'a'];
+ if(last.date===day)return HOME_ROUTINES[last.homeRoutine];
+ const unlocked=!!state.trainingCamp?.earnedOn;
+ if(unlocked&&!trainingEntries().some(log=>log.homeRoutine==='c'&&log.date<=day))return HOME_ROUTINES.c;
+ const sequence=unlocked?['a','b','c']:['a','b'];
+ return HOME_ROUTINES[sequence[(sequence.indexOf(last.homeRoutine)+1)%sequence.length]];
 }
 function nextFoundation(){const d=activeDraft();if(d)return d.plan;const last=trainingEntries().filter(e=>e.kind==='session'&&e.planId==='foundation-v1').sort((a,b)=>a.date.localeCompare(b.date)||a.createdAt.localeCompare(b.createdAt)).at(-1);return last?(last.session+1)%2:0}
 function conceptRow(title,copy,destination){return `<button type="button" class="concept-row" data-action="open" data-view="${destination}"><span><strong>${title}</strong>${copy?`<small>${copy}</small>`:''}</span><span aria-hidden="true">→</span></button>`}
@@ -2692,10 +2693,7 @@ if(window.WeddingQuestUI){
  const Camp=window.RaiKibaTrainingCamp;
  let campLighterDay='';
  function campProgress(day){
-  const camp=state.trainingCamp;
-  const days=camp?Camp.completedDays(state.trainingLogs||[],HOME_ROUTINES,camp.startedOn,day):[];
-  const earned=!!camp?.earnedOn;
-  return {days,earned,count:earned?Camp.target:Math.min(days.length,Camp.target)};
+  return Camp.progress(state,HOME_ROUTINES,day);
  }
  function campHero(day,order){
   const progress=campProgress(day);
@@ -2703,14 +2701,14 @@ if(window.WeddingQuestUI){
   const hasStarted=trainingEntries().some(log=>log.kind==='set'&&log.date===day&&homeRoutineFor(home.view)===log.homeRoutine);
   const lighter=campLighterDay===day||lighterDay===day;
   let cue;
-  if(progress.earned&&day<=state.trainingCamp.earnedOn)cue={status:'earned',title:'Foundation cleared',copy:'Three sessions earned the Dawn Mark.',label:'View Dawn Mark',view:'training-camp-journey'};
-  else if(progress.days.includes(day))cue={status:'logged',title:'Session complete',copy:progress.earned?'Today’s sets are saved. Your Dawn Mark is in Journey.':'Today’s sets counted toward the Dawn Mark.'};
+  if(progress.revealed)cue={status:'earned',title:progress.revealed.reward+' earned',copy:progress.revealed.id==='dawn'?'Control session unlocked. Your next chapter is ready.':progress.revealed.title+' · A new room, and a new chapter.',label:'View your milestone',view:'training-camp-journey'};
+  else if(progress.days.includes(day))cue={status:'logged',title:'Session complete',copy:'Today’s practice is saved. Your next chapter stays in sight.'};
   else if(wx3Pause()||kneeActive())cue={status:'recovery',title:'Recovery day',copy:'Keep your earned progress and use your existing recovery plan.',label:'Open recovery',view:wx3Pause()?home.view:'training-knee'};
   else if(lighter||state.weddingQuest?.days[day]?.recovery||localPlan?.lowImpact||!hasStarted&&followStrengthWithEasyMovement()){
    cue={status:'recovery',title:'Recovery day',copy:'Rest or take a short, comfortable walk. Your Camp progress stays saved.',label:'See recovery options',view:'training-camp-recovery',canReturn:campLighterDay===day};
   }else if(!order.includes('move'))cue={status:'later',title:'The practice room is ready',copy:'Pick up on your next training day. Your progress is here when you return.'};
   else cue={status:'train',title:home.title,copy:home.focus+' · About 10 minutes',label:hasStarted?'Continue session':'Open guided session',view:home.view,canLighten:true};
-  return Camp.hero({...progress,...cue});
+  return Camp.hero({...progress,...cue})+(cue.status==='logged'||cue.status==='earned'?Camp.developmentCard(progress,state.trainingLogs||[],HOME_ROUTINES,day,true):'');
  }
  const beforeWeddingMain=mainView;
  mainView=function(){
@@ -2762,6 +2760,7 @@ if(window.WeddingQuestUI){
  const beforeWeddingDetail=detailView;
  detailView=function(v){
   if(Camp&&v==='training-camp-journey')return header('Training Camp journey')+Camp.journey(campProgress(C.date()));
+  if(Camp&&v==='training-camp-development')return header('Your training story')+Camp.developmentCard(campProgress(C.date()),state.trainingLogs||[],HOME_ROUTINES,C.date())+open('Training records and corrections','wx3-records')+open('Back to your journey','training-camp-journey');
   if(Camp&&v==='training-camp-recovery'){
    const day=C.date(),recovered=!!state.weddingQuest?.days[day]?.recovery;
    const walk=window.LevelUpMissions?.careToday()?.has('walk');
@@ -2912,9 +2911,10 @@ if(window.WeddingQuestUI){
     </form>`+
     open('Open evening skincare','appearance-evening');
   }
-  if(v!==HOME_ROUTINES.a.view&&v!==HOME_ROUTINES.b.view)return beforeWeddingDetail(v);
-  const home=v===HOME_ROUTINES.a.view?HOME_ROUTINES.a:HOME_ROUTINES.b;
-  const alternative=home===HOME_ROUTINES.a?HOME_ROUTINES.b:HOME_ROUTINES.a;
+  if(!homeRoutineFor(v))return beforeWeddingDetail(v);
+  if(v===HOME_ROUTINES.c.view&&!state.trainingCamp?.earnedOn)return header('Control opens after Dawn Mark','Complete your first three home training days to open this session.')+open('Open Home A',HOME_ROUTINES.a.view);
+  const home=HOME_ROUTINES[homeRoutineFor(v)];
+  const alternatives=Object.values(HOME_ROUTINES).filter(item=>item!==home&&(item!==HOME_ROUTINES.c||state.trainingCamp?.earnedOn));
   const day=C.date(),quest=state.weddingQuest;
   const canRecordRecovery=quest?.joined&&day>=Q.START;
   const recovered=!!quest?.days[day]?.recovery;
@@ -2936,7 +2936,7 @@ if(window.WeddingQuestUI){
     `<details${easierDay?' open':''}><summary>Five-minute easy walk</summary><p>Choose a flat route and a pace you can talk at. Turn back halfway. Stop if symptoms increase.</p>
     ${window.LevelUpMissions?.careToday()?.has('walk')?'<p class="small">Walk recorded today.</p>':
      btn('Log walk','care-tap','data-kind="walk" aria-pressed="false"')}</details>`;
-  return header(home.title,home.focus)+`<section class="detail"><h2>Start here</h2>${warmup}</section>`+
+  return header(home.title,home.focus)+`<details class="detail camp-warmup"${kneeActive()||easierDay?' open':''}><summary>Start with two easy minutes${homeRoutineFor(v)==='c'?' · Control session':''}</summary>${warmup}</details>`+
    (trainingFeedback?`<p class="small" role="status">${escape(trainingFeedback)}</p>`:'')+
    (!nextMove?'<p class="small" data-home-complete tabindex="-1">Home sets recorded for today.</p>'+
     (Camp&&state.trainingCamp?'<button type="button" class="subtle-button camp-back" data-page="today">View Camp progress</button>':''):'')+
@@ -2947,15 +2947,15 @@ if(window.WeddingQuestUI){
     const logged=loggedToday(name);
     const reps=last?Math.max(start,Math.min(capped,last.reps)):start;
     return `<details class="detail home-exercise" name="home-exercises"${nextMove?.[0]===name?` data-home-next${!easierDay&&!kneeActive()?' open':''}`:''}><summary>${name} · ${logged?'Logged today':reps+' reps'+side}</summary>
-     ${name==='Dead bug'?'<img class="wedding-home-art" src="assets/training/dead-bug.webp" alt="Dead bug starting position">':softExerciseArt(name)}
+     <div class="camp-move-guide">${name==='Dead bug'?'<img class="wedding-home-art" src="assets/training/dead-bug.webp" alt="Dead bug starting position">':softExerciseArt(name)}
      ${name==='One-arm dumbbell row'?'<p>Use a light dumbbell or a small sealed water bottle. Support your free hand on a fixed counter.</p>':''}
-     <ol>${guide.steps.map(step=>'<li>'+escape(step)+'</li>').join('')}</ol>
+     <ol>${guide.steps.map(step=>'<li>'+escape(step)+'</li>').join('')}</ol></div>
      <p>${escape(guide.cue)}</p>
      <p class="small">${last?'Last time: '+last.reps+' reps'+side+'. ':''}
      ${reps<capped?'If it felt easy and you recovered well, add one rep next time.':'Repeat at a comfortable pace before adding another set.'}</p>
      ${trainingSetForm(name,{reps,side,logged})}</details>`;
    }).join('')+'<p class="small">Follow any clinician restrictions and stop if a movement hurts.</p>'+recovery+
-   `<details class="detail"><summary>Switch home session</summary>${open(alternative.title,alternative.view)}</details>`;
+   `<details class="detail"><summary>Switch home session</summary>${alternatives.map(item=>open(item.title,item.view)).join('')}</details>`;
  };
  app.addEventListener('toggle',e=>{
   const key=e.target.dataset?.weddingDetail;
@@ -3054,9 +3054,9 @@ if(window.WeddingQuestUI){
  render=function(){
   const quest=state.weddingQuest,day=C.date(),awards=state.weddingChapterAwards||[];
   // Both milestones use the same committed records as the native features.
-  if(Camp&&state.trainingCamp&&!state.trainingCamp.earnedOn&&!storageBlocked){
-   const {days}=campProgress(day);
-   if(days.length>=Camp.target)commit(s=>{s.trainingCamp.earnedOn=days[Camp.target-1]});
+  if(Camp&&state.trainingCamp&&!storageBlocked){
+   const candidate=structuredClone(state);
+   if(Camp.reconcile(candidate,HOME_ROUTINES,day))commit(s=>{s.trainingCamp=candidate.trainingCamp});
   }
   // Appearance and walking have their own saves, so check eligibility before rendering any section.
   if(quest?.joined&&day>=Q.START&&!storageBlocked){

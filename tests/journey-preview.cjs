@@ -3,6 +3,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const Q = require('../wedding-quest.js');
+const Camp = require('../training-camp.js');
 const root = process.env.RAIKIBA_FIXTURE_APP_ROOT || path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const recipe = {
@@ -25,6 +26,23 @@ const scenes = {
   returning: {time:'2026-12-10T13:00:00', stock, theme:'dark'},
   archived: {time:'2027-01-02T18:00:00', stock, theme:'light'}
 };
+// Reviewable chapters on a disposable origin, generated from synthetic native records.
+const campRoutines={
+  a:{moves:[['Dead bug',4],['Incline push-up',5],['Glute bridge',6]]},
+  b:{moves:[['One-arm dumbbell row',5],['Side kicks',5],['Dead bug',4]]},
+  c:{moves:[['Side kicks',5],['Glute bridge',6],['Dead bug',4]]}
+};
+for(const [name,count]of [['camp-dawn',3],['camp-lantern',6],['camp-starlight',9],['camp-ongoing',15]]){
+  const record={trainingCamp:{startedOn:'2026-12-10'},trainingLogs:[]};
+  for(let day=0;day<count;day++){
+    const routine=['a','b','a','c','a','b','c','a','b','c','a','b','c','a','b'][day];
+    const date=new Date(Date.UTC(2026,11,10+day*2)).toISOString().slice(0,10);
+    record.trainingLogs.push(...campRoutines[routine].moves.map(([exercise,reps],move)=>({id:'camp-demo-'+day+'-'+move,date,createdAt:date+'T02:00:00Z',kind:'set',homeRoutine:routine,exercise,reps:reps+(day>=6?1:0),load:null})));
+    Camp.reconcile(record,campRoutines,date);
+  }
+  const date=new Date(Date.UTC(2026,11,10+(count-1)*2+(count===15?2:0))).toISOString().slice(0,10);
+  scenes[name]={time:date+'T13:00:00',stock,theme:'dark',...record};
+}
 const types = {'.js':'text/javascript', '.css':'text/css', '.png':'image/png', '.webp':'image/webp',
   '.svg':'image/svg+xml', '.webmanifest':'application/manifest+json', '.wasm':'application/wasm', '.woff2':'font/woff2'};
 function render(scene, fixture) {
@@ -32,6 +50,7 @@ function render(scene, fixture) {
   for (const key of ['morning','meals','recovery','focus']) Q.editDay(weddingQuest, Q.START, key, true);
   const seed = {schemaVersion:3, theme:fixture.theme, page:'today', welcomeSeen:true,
     stockItems:fixture.stock, userRecipes:[recipe], weddingQuest};
+  if(fixture.trainingCamp){seed.trainingCamp=fixture.trainingCamp;seed.trainingLogs=fixture.trainingLogs;}
   const weekly = {weeks:{'2026-12-07':{days:{'2026-12-10':{id:recipe.id,title:recipe.title}}}}};
   // Keep the scenario on its original device-local day during the interaction.
   const setup = `<script>

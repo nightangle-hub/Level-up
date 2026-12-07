@@ -1,4 +1,8 @@
 # RaiKiba | Master product blueprint
+
+## Owner-approved continuing Training Camp (8 Dec 2026)
+Consolidate the product and visual reviews into a continuing Solo Leveling-inspired journey, not only an artwork repair or release audit. Keep the active challenge first on Today, with native activities supplying evidence. Establish reusable chapter definitions, varied training using the existing exercise library, recorded personal-development comparisons and emotionally worthwhile milestones beyond Dawn Mark. Use professional judgment to keep the model small. Preserve artwork, saved progress, privacy, existing rewards and app functionality. Demonstrate the integrated staging experience with actual visual and functional evidence. Production remains unchanged; implementation approval is not deployment approval.
+
 Date: 2026-12-07. Owner-approved direction consolidated from conversations and PROJECT-STATUS.md. This is enduring product intent, not a claim that every capability exists. Read PROJECT-STATUS.md for current evidence, releases and open checks. Where a newer explicit owner decision conflicts with this document, reconcile and update both as appropriate.
 
 ## North star

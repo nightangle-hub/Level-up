@@ -101,6 +101,9 @@ async function run() {
         const capture = async name => {
           assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'horizontal overflow at ' + runName + '/' + name);
           await page.evaluate(() => scrollTo(0,0));
+          await page.locator('#content .recipe-picture img').evaluateAll(async images=>{
+            await Promise.all(images.map(async image=>{image.loading='eager';await image.decode()}));
+          });
           await page.screenshot({path:path.join(out,runName+'-'+name+'.png'),animations:'disabled'});
           if (runName === '390-dark' && ['today-training', 'today-session-and-dinner', 'today-dawn-mark'].includes(name)) {
             const preview = await page.screenshot({type:'jpeg',quality:68,animations:'disabled'});
@@ -120,7 +123,7 @@ async function run() {
           await saveSet();
           await page.locator('[data-home-complete]').waitFor();
           await page.getByRole('button',{name:'View Camp progress',exact:true}).click();
-          assert.equal(await count(),String(expectedCount));
+          assert.equal(await count(),String(expectedCount===3?0:expectedCount));
         };
         assert.equal(await count(),'0');
         const cta = await hero.locator('.camp-primary').boundingBox();
@@ -192,9 +195,9 @@ async function run() {
         await capture('journey-collectible');
         await today();
         await setTime('2026-12-20T13:00:00+11:00');
-        await hero.getByRole('heading',{name:'Home B'}).waitFor();
-        assert.equal(await count(),'3');
-        await hero.getByText(/Dawn Mark earned/).waitFor();
+        await hero.getByRole('heading',{name:'Home C · Control'}).waitFor();
+        assert.equal(await count(),'0');
+        await hero.getByText(/Lantern Studio/).waitFor();
         await nav('dinner');
         await capture('food');
         await nav('training');
@@ -209,7 +212,7 @@ async function run() {
         assert.deepEqual((await state()).trainingLogs,earned.trainingLogs);
         await capture('today-wedding-archive');
         await page.reload();
-        assert.equal(await count(),'3');
+        assert.equal(await count(),'0');
         assert.deepEqual((await state()).trainingCamp,earned.trainingCamp);
         assert.deepEqual(errors,[]);
         await context.close();
