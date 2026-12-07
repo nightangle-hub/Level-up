@@ -12,12 +12,14 @@ const routes = {
   receipt: ['dinner','receipt-scan'], home: ['today','wedding-home'],
   morning: ['today','appearance-morning'], evening: ['today','appearance-evening'],
   settings: ['library','settings'], bedtime: ['today','wedding-wind-down'], focus: ['today','wedding-focus'],
-  rewards: ['library','companion-rewards']
+  rewards: ['library','companion-rewards'], hair: ['beauty','appearance-hair'],
+  lookPicker: ['beauty','appearance-looks'], trainingProgress: ['training','training-progress'],
+  newRecipe: ['dinner','dinner-request'], preferences: ['settings','preferences'], shoppingReview: ['today','wedding-cook-preview-tofu']
 };
-const scene = {home:'morning',morning:'morning',evening:'evening',bedtime:'evening',focus:'focus'};
+const scene = {shoppingReview:'shopping',home:'morning',morning:'morning',evening:'evening',bedtime:'evening',focus:'focus'};
 const output = path.resolve('visual-review');
 async function launch(root) {
-  const child=spawn(process.execPath,['tests/journey-preview.cjs'],{cwd:root,stdio:['ignore','pipe','inherit']});
+  const child=spawn(process.execPath,['tests/journey-preview.cjs'],{env:{...process.env,RAIKIBA_FIXTURE_APP_ROOT:root},stdio:['ignore','pipe','inherit']});
   try {
     const [line]=await once(child.stdout,'data');
     return {child,base:new URL(line.toString().match(/http:\/\/127\.0\.0\.1:\d+\//)[0])};
@@ -39,13 +41,17 @@ async function run(){
           await context.route('**/*',r=>r.request().url().startsWith(base.href)?r.continue():r.abort());
           try{
             for(const [name,[tab,view]] of Object.entries(routes)){
+              if((width===320||width===768)&&!['today','food','train','looks','more','recipe','morning','settings'].includes(name))continue;
               const page=await context.newPage();
               page.setDefaultTimeout(2600);
               const errors=[];
+              const brokenAssets=[];
               page.on('pageerror',e=>errors.push(e.message));
+              page.on('response',r=>{if(r.status()>=400&&/\.(?:woff2|css)$/.test(r.url()))brokenAssets.push(r.url())});
               try{
                 const url=new URL('?scene='+(scene[name]||'ready'),base);
                 await page.addInitScript(theme=>{
+                  localStorage.clear();
                   const set=Storage.prototype.setItem;
                   Storage.prototype.setItem=function(key,value){
                     if(key==='bloom-zen-v1'){
@@ -58,7 +64,12 @@ async function run(){
                 },theme);
                 await page.goto(url.href);
                 await page.locator('#bloomWelcome[aria-hidden="true"]').waitFor({state:'attached'});
-                await page.locator('nav.bottom').locator('[data-page="'+tab+'"],[data-view="'+tab+'"]').first().click();
+                if(tab==='settings'){
+                  await page.locator('nav.bottom [data-page="library"]').click();
+                  await page.locator('#content [data-view="settings"]').click();
+                } else {
+                  await page.locator('nav.bottom').locator('[data-page="'+tab+'"],[data-view="'+tab+'"]').first().click();
+                }
                 if(name==='home'){
                   await page.locator('.wedding-next [data-view="appearance-morning"]').click();
                   await page.getByRole('button',{name:'Finish routine',exact:true}).click();
@@ -68,7 +79,16 @@ async function run(){
                   await page.getByRole('button',{name:'Finish routine',exact:true}).click();
                 }
                 if(view)await page.locator('#content [data-view="'+view+'"]').first().click();
-                await page.evaluate(()=>window.scrollTo(0,0));
+                if(name==='shoppingReview'){
+                  await page.getByText(/^Still needed ·/).click();
+                  await page.getByRole('button',{name:'Review shopping',exact:true}).click();
+                }
+                await page.evaluate(async()=>{
+                  window.scrollTo(0,0);
+                  await document.fonts.ready;
+                  const visible=[...document.images].filter(img=>img.getBoundingClientRect().top<innerHeight&&img.getBoundingClientRect().width>0);
+                  await Promise.all(visible.map(img=>img.decode().catch(()=>{})));
+                });
                 await page.locator('#content').evaluate(el=>el.getBoundingClientRect());
                 const info=await page.evaluate(()=>{
                   const rect=selector=>{const el=document.querySelector(selector);if(!el)return null;const r=el.getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(Math.round)};
@@ -87,6 +107,8 @@ async function run(){
                   assert(info.overflow<=1,'horizontal overflow');
                   assert.equal(info.theme,theme,'rendered theme');
                   assert.deepEqual(errors,[]);
+                  assert.deepEqual(brokenAssets,[]);
+                  assert(info.nav[2]>=220,'navigation width');
                 }
                 results.push({stage,width,theme,name,...info});
               }catch(error){results.push({stage,width,theme,name,error:error.message.split('\n')[0]});}
@@ -100,7 +122,7 @@ async function run(){
   if(process.env.RAIKIBA_VISUAL_COMPARE==='1'){
     const pairBrowser=await chromium.launch();
     try{
-      const names=['today','food','train','looks','more','morning','recipe','stock','settings','rewards'];
+      const names=['today','food','train','looks','more','morning','recipe','stock','settings','rewards','shoppingReview','evening','home','bedtime'];
       for(const [width,height] of sizes.filter(([width])=>width===390||width===1440))for(const theme of ['light','dark']){
         for(const name of names){
           const files=['before','after'].map(stage=>path.join(output,[stage,width,theme,name].join('-')+'.png'));

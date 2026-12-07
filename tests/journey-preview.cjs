@@ -3,7 +3,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const Q = require('../wedding-quest.js');
-const root = path.resolve(__dirname, '..');
+const root = process.env.RAIKIBA_FIXTURE_APP_ROOT || path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const recipe = {
   id: 'preview-tofu', title: 'Garlic tofu bowl', servings: '2 servings', artworkId: 'garlic-tofu-bowl',
@@ -26,7 +26,7 @@ const scenes = {
   archived: {time:'2027-01-02T18:00:00', stock, theme:'light'}
 };
 const types = {'.js':'text/javascript', '.css':'text/css', '.png':'image/png', '.webp':'image/webp',
-  '.svg':'image/svg+xml', '.webmanifest':'application/manifest+json', '.wasm':'application/wasm'};
+  '.svg':'image/svg+xml', '.webmanifest':'application/manifest+json', '.wasm':'application/wasm', '.woff2':'font/woff2'};
 function render(scene, fixture) {
   const weddingQuest = {...Q.fresh(), joined:true, habits:true};
   for (const key of ['morning','meals','recovery','focus']) Q.editDay(weddingQuest, Q.START, key, true);
