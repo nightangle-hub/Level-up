@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 jobs:
-  browser-review:
+  mobile-walkthrough:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -30,6 +30,21 @@ jobs:
         with:
           name: raikiba-mobile-walkthrough
           path: walkthrough/
+  browser-regressions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser test tools
+        run: |
+          npm install --no-save --no-package-lock playwright@1.57.0
+          npx playwright install --with-deps chromium
       - name: Seasonal browser regression and offline upgrade
         if: success() || failure()
         timeout-minutes: 5
