@@ -90,6 +90,7 @@
 .app .camp-earned p { margin:0 0 8px; }
 .app .camp-next { border-inline-start:3px solid var(--accent); }
 .app .camp-next button { min-height:44px; }
+.app .camp-next .camp-primary { padding:10px 14px; border:1px solid var(--accent); border-radius:10px; background:var(--accent); color:var(--bg); font:600 14px/1.4 system-ui,sans-serif; }
 .app .camp-comparison { padding-block:10px; border-top:1px solid var(--border); }
 .app .camp-comparison h3 { font-size:17px; margin:0 0 6px; }
 .app .camp-comparison p { margin:4px 0; }
