@@ -197,7 +197,7 @@ async function run() {
         await setTime('2026-12-20T13:00:00+11:00');
         await hero.getByRole('heading',{name:'Control & balance'}).waitFor();
         assert.equal(await count(),'0');
-        await hero.getByText(/Lantern Studio/).waitFor();
+        await hero.getByText('Lantern Studio',{exact:true}).waitFor();
         await nav('dinner');
         await capture('food');
         await nav('training');
@@ -206,6 +206,7 @@ async function run() {
         await capture('looks');
         await today();
         await setTime('2027-01-02T18:00:00+11:00');
+        await page.locator('.camp-utilities [data-view="camp-seasonal"]').click();
         await page.getByText('Wedding Ready archive',{exact:true}).waitFor();
         await page.waitForFunction(() => JSON.parse(localStorage.getItem('bloom-zen-v1')).weddingQuest.archive);
         assert.deepEqual((await state()).trainingCamp,earned.trainingCamp);

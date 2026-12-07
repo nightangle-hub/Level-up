@@ -1,0 +1,5 @@
+node_modules/
+*-review/
+research_notes/
+walkthrough/
+debug.log

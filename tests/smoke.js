@@ -70,7 +70,7 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
     assert.deepEqual(excludedSwap.swaps,[]);
   });
 
-  const types = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/json' };
+  const types = { '.html': 'text/html', '.js': 'text/javascript', '.css':'text/css', '.webp':'image/webp', '.woff2':'font/woff2', '.svg':'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/json' };
   const srv = http.createServer((q, r) => {
     const f = path.join(root, decodeURIComponent(q.url.split('?')[0]).replace(/^\/$/, '/index.html'));
     if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
@@ -105,20 +105,20 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
   await ok('Today keeps the Level strip and This week card accessible', async () => {
     await page.evaluate(() => document.querySelector('[data-page="today"]').click());
     await page.waitForTimeout(700);
-    const weekly = page.locator('[data-wedding-detail="weekly"] > summary');
-      if (await weekly.isVisible() && !await weekly.locator('..').evaluate(panel=>panel.open)) await weekly.click();
+    await page.locator('.camp-utilities [data-view="camp-care"]').click();
+    await page.locator('#luToday .lut-level').waitFor();
     const o = await page.evaluate(() => { const l = document.querySelector('#luToday .lut-level'); const c = document.querySelector('#luToday .lut-card'); return { strip: l ? l.innerText.replace(/\s+/g, ' ') : '', border: c ? getComputedStyle(c).borderTopWidth : '' }; });
     assert(/LEVEL 1/i.test(o.strip) && /\/ 100 XP/.test(o.strip), 'strip was ' + o.strip);
     assert.strictEqual(o.border, '1px', 'This week card lost its border');
-    if (await weekly.isVisible()) await weekly.click();
   });
   await ok('scenes: none below 150 XP, picker lists 20, choice survives reload', async () => {
     const o = await page.evaluate(() => ({ n: MossScenes.ITEMS.length, low: MossScenes.current(0), at150: MossScenes.current(150).id, top: MossScenes.current(99999).id, pick: (MossScenes.setChoice('s08'), MossScenes.current(400).id), locked: (MossScenes.setChoice('m09'), MossScenes.current(400).id), clean: (MossScenes.setChoice('auto'), MossScenes.choice()) }));
     assert.strictEqual(o.n, 20); assert.strictEqual(o.low, null); assert.strictEqual(o.at150, 's07'); assert.strictEqual(o.top, 'r06'); assert.strictEqual(o.pick, 's08'); assert.strictEqual(o.locked, 's08'); assert.strictEqual(o.clean, 'auto');
   });
-  await ok('Today shows Kind to self chips and offline access, no dinner card', async () => {
+  await ok('Today opens the familiar Kind to self and offline screen in one tap', async () => {
     await page.evaluate(() => document.querySelector('[data-page="today"]').click());
     await page.waitForTimeout(700);
+    await page.locator('.camp-utilities [data-view="camp-care"]').click();
     const o = await page.evaluate(() => {
       const chips = [...document.querySelectorAll('[data-action="care-tap"]')].length;
       const hasOffline = !!document.querySelector('.today-offline, .today-offline-card');
@@ -420,6 +420,7 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
   await ok('training break: Start and Resume update Today and Train without a reload', async () => {
     const snap = await page.evaluate(() => localStorage.getItem('bloom-zen-v1'));
     await page.evaluate(() => document.querySelector('.bottom [data-tab="today"], .bottom [data-page="today"]').click()); await page.waitForTimeout(600);
+    await page.locator('.camp-utilities [data-view="camp-care"]').click();
     await page.evaluate(() => { const d = document.querySelector('.today-offline'); if (d) d.open = true; document.querySelector('[data-lu-pause]').click(); }); await page.waitForTimeout(700);
     assert(await page.evaluate(() => !!document.querySelector('.wx3-toast') && /Training paused/.test(document.querySelector('.wx3-toast').innerText)), 'no confirmation toast');
     assert(await page.evaluate(() => /Training break active/.test(document.querySelector('#content').innerText)), 'Today card did not show the break without a reload');

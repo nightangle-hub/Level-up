@@ -18,7 +18,10 @@ const click = async (page, key) => {
   }
   await page.locator(`[data-wedding="${key}"]`).click();
 };
-const today = page => page.locator('nav.bottom [data-page="today"]').click();
+// Seasonal guidance now has its own screen. Follow the real one-tap route in these regressions.
+const seasonal = async page => {const link=page.locator('.camp-utilities [data-view="camp-seasonal"]');if(await link.count())await link.click();};
+const campToday = page => page.locator('nav.bottom [data-page="today"]').click();
+const today = async page => {await campToday(page);await seasonal(page)};
 const home = async page => {
   await page.locator('nav.bottom [data-view="training"]').click();
   await page.locator('#content [data-view="wedding-home"]').click();
@@ -45,6 +48,7 @@ async function setup(browser, url, options = {}, seed = initial, cloud, launchTi
   }, { seed, mockConfig });
   await page.goto(url);
   await page.locator('#app.home-screen').waitFor();
+  await seasonal(page);
   return { page, context, errors };
 }
 
@@ -60,13 +64,14 @@ async function firstOpen(browser, url) {
   const fail=route=>route.fulfill({status:404,body:'Fixture image missing'});
   try {
     const quest=page.locator('.wedding-quest .wedding-next');
-    const weekly=page.locator('[data-wedding-detail="weekly"]');
     await quest.getByText('Your first quest',{exact:true}).waitFor();
     assert.equal(await quest.getByRole('button').count(),1);
     assert(await quest.getByRole('button',{name:'Join Wedding Ready',exact:true}).isVisible());
+    await campToday(page);await page.locator('[data-view="camp-care"]').first().click();
+    await page.locator('#luToday .lut-level').waitFor();
     assert(await page.locator('#luToday .lut-level').isVisible());
-    await weekly.getByText('This week',{exact:true}).waitFor();
-    await weekly.locator('.today-care').waitFor();
+    await page.locator('#luToday').getByText('This week',{exact:true}).waitFor();
+    await page.locator('.today-care').waitFor();
     await context.route(body,fail);
     await page.reload();
     await waitFor(page,()=>document.querySelector('#bloomCompanion .buddy-fallback')?.naturalWidth>0);
@@ -79,6 +84,7 @@ async function firstOpen(browser, url) {
     await context.unroute(assets,fail);
     await page.reload();
     await waitFor(page,()=>document.querySelector('#bloomCompanion .moss-body img')?.naturalWidth>0);
+    await seasonal(page);
     await quest.getByRole('button',{name:'Join Wedding Ready',exact:true}).click();
     const start=quest.getByRole('button',{name:'Open evening skincare',exact:true});
     await start.waitFor();
@@ -100,6 +106,7 @@ async function todayAndArchive(browser, url) {
     assert.equal(await page.locator('[data-wedding-detail="check-ins"],[data-wedding-choice]').count(), 0);
     assert.equal(await page.locator('.wedding-next button[data-view]').count(), 1);
     const before = await stats(page);
+    await campToday(page);
     await page.getByRole('button', {name:'Go lighter'}).click();
     assert.match(await page.locator('.training-camp').innerText(), /short, comfortable walk/);
     await page.getByRole('button', {name:'See recovery options'}).click();
@@ -109,6 +116,7 @@ async function todayAndArchive(browser, url) {
     await click(page, 'recovery');
     assert.equal((await record(page)).weddingQuest.days[Q.START],undefined);
     await today(page);
+    await campToday(page);
     await page.getByRole('button', {name:'Usual session'}).click();
     await home(page);
     await click(page, 'recovery');
@@ -225,7 +233,7 @@ async function todayAndArchive(browser, url) {
     assert.equal(await page.evaluate(() => window.RaiKibaSync.privateJson('content.json')), null);
     await page.locator('nav.bottom [data-view="dinner"]').click();
     assert.match(await page.locator('#content').innerText(), /Pick a mood/i);
-    await page.locator('nav.bottom [data-page="today"]').click();
+    await today(page);
     await page.clock.setSystemTime(new Date('2026-12-07T12:00:00Z'));
     await page.evaluate(() => window.dispatchEvent(new Event('focus')));
     await waitFor(page, () => document.querySelector('.wedding-quest')?.dataset.day === '2026-12-07');
@@ -299,6 +307,7 @@ async function focusedCooking(browser, url) {
     await quest.locator('[data-view="appearance-morning"]').waitFor();
     await page.reload();
     await quest.locator('[data-view="appearance-morning"]').waitFor();
+    await seasonal(page);
     assert.equal(await page.getByText('Good morning, Boss.',{exact:true}).count(),0);
     const overview=page.locator('.wedding-day-plan');
     await overview.getByText('Day ahead',{exact:true}).click();
@@ -307,9 +316,11 @@ async function focusedCooking(browser, url) {
     assert.match(await overview.innerText(),/30 min career focus.*17:00.*19:00/s);
     await overview.getByText('Day ahead',{exact:true}).click();
     await at('12:00');
+    await campToday(page);
     await page.locator('.training-camp [data-view="wedding-home"]').waitFor();
     assert.equal(await page.getByText('Good morning, Boss.',{exact:true}).count(),0);
     await at('15:00');
+    await seasonal(page);
     await quest.locator('[data-view="wedding-focus"]').waitFor();
     await at('18:00');
     await quest.getByRole('button', {name:'Review recipe'}).waitFor();
@@ -327,6 +338,7 @@ async function focusedCooking(browser, url) {
         localStorage.setItem('bloom-zen-v1',JSON.stringify(state));
       },amount);
       await page.reload();
+      await seasonal(page);
     };
     await updateAmount(60);
     await quest.getByRole('button',{name:'Review recipe'}).click();
@@ -414,6 +426,7 @@ async function questResult(browser, url) {
     assert.deepEqual((await record(page)).weddingChapterAwards,[Q.START]);
     await page.reload();
     assert.equal(await result.count(),0);
+    await seasonal(page);
     assert.equal((await stats(page)).total,before.total+25);
     await page.clock.setSystemTime(new Date('2026-12-12T12:00:00Z'));
     await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
@@ -468,12 +481,14 @@ async function dailySleep(browser, url) {
     await page.reload();
     const quest=page.locator('.wedding-next');
     const finishMorning=async()=>{
+      await seasonal(page);
       await quest.getByRole('button',{name:'Start routine'}).click();
       await page.getByRole('button',{name:'Finish routine'}).click();
       await quest.getByText('Last night’s sleep targets',{exact:true}).waitFor();
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
       assert.equal(await page.evaluate(()=>scrollY),0);
     };
+    await seasonal(page);
     await page.getByRole('heading',{name:'Daily habits',exact:true}).waitFor();
     await finishMorning();
     await quest.getByRole('button',{name:'I met both targets'}).click();
@@ -673,9 +688,11 @@ async function privatePlan(browser,url) {
     assert.match(await page.locator('#content').innerText(),/small coffee or matcha around noon/);
     await page.getByRole('button',{name:'Finish routine'}).click();
     await today(page);
+    await campToday(page);
     assert.match(await page.locator('.training-camp').innerText(),/Recovery day/);
     await page.clock.setSystemTime(new Date('2026-12-06T18:00:00Z'));
     await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+    await seasonal(page);
     await page.getByText('Chicken rice',{exact:true}).waitFor();
     assert.equal(await page.locator('.wedding-next').getByText('Fish rice',{exact:true}).count(),0);
     await page.clock.setSystemTime(new Date('2027-01-05T15:00:00Z'));

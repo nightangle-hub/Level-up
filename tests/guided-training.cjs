@@ -23,11 +23,13 @@ async function run(){
    await page.goto(base+'?scene=focus');
    await page.evaluate(theme=>{const r=JSON.parse(localStorage.getItem('bloom-zen-v1'));r.theme=theme;localStorage.setItem('bloom-zen-v1',JSON.stringify(r));},theme);
    await page.reload();await page.locator('.training-camp').waitFor();
-   const weekly=page.locator('[data-wedding-detail="weekly"]');
-   assert(await weekly.evaluate(panel=>panel.open));assert.equal(await weekly.locator('[data-action="care-tap"]').count(),8);
+   await page.locator('.camp-utilities [data-view="camp-care"]').click();
+   const weekly=page.locator('.camp-weekly-host');
+   assert.equal(await weekly.locator('[data-action="care-tap"]').count(),8);
    await weekly.scrollIntoViewIfNeeded();await capture('01-preferred-care');
    const offline=page.locator('.today-offline').filter({has:page.getByText('Go offline',{exact:true})});
    await offline.locator('summary').click();await offline.scrollIntoViewIfNeeded();await capture('02-go-offline');
+   await page.locator('nav.bottom [data-page="today"]').click();
    await page.locator('.training-camp .camp-primary').click();
    await page.locator('[data-home-clean]').waitFor();
    assert.equal(await page.locator('.home-clean h1').innerText(),'Dead bug');

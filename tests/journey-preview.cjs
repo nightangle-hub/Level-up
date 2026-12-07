@@ -43,7 +43,7 @@ for(const [name,count]of [['camp-dawn',3],['camp-lantern',6],['camp-starlight',9
   const date=new Date(Date.UTC(2026,11,10+(count-1)*2+(count===15?2:0))).toISOString().slice(0,10);
   scenes[name]={time:date+'T13:00:00',stock,theme:'dark',...record};
 }
-const types = {'.js':'text/javascript', '.css':'text/css', '.png':'image/png', '.webp':'image/webp',
+const types = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.png':'image/png', '.webp':'image/webp',
   '.svg':'image/svg+xml', '.webmanifest':'application/manifest+json', '.wasm':'application/wasm', '.woff2':'font/woff2'};
 function render(scene, fixture) {
   const weddingQuest = {...Q.fresh(), joined:true, habits:true};

@@ -1,138 +1,31 @@
-.app .training-camp {
-  --camp-gold: #f1d298;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  margin: 0 0 16px;
-  border: 1px solid #4f6759;
-  border-radius: 20px;
-  background: #142620;
-  color: #f5eddf;
-}
-.app .camp-scene { position: absolute; inset: 0; overflow: hidden; z-index: -1; pointer-events: none;
-  background: linear-gradient(145deg, #152923 24%, #314a40 67%, #665440 100%); }
-.app .camp-scene::after { content: ""; position: absolute; inset: 0;
-  background: linear-gradient(90deg, #142620 12%, #142620e8 45%, transparent 82%); }
-.app .camp-sun { position: absolute; top: 21px; right: 8%; width: clamp(64px, 19%, 140px); aspect-ratio: 1;
-  border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe0a8, #c58a61); box-shadow: 0 0 36px #dcaa7759; }
-.app .camp-ridge { position: absolute; inset: 20% 0 0 32%;
-  background: linear-gradient(172deg, #617768, #1a312a 75%); clip-path: polygon(0 65%, 23% 41%, 40% 56%, 65% 24%, 80% 35%, 100% 5%, 100% 100%, 0 100%); }
-.app .camp-ridge-near { inset: 50% 0 0 43%; background: #223a31; clip-path: polygon(0 66%, 28% 40%, 44% 58%, 81% 15%, 100% 44%, 100% 100%, 0 100%); }
-.app .training-camp[data-camp-state="earned"] .camp-sun { background: radial-gradient(circle at 35% 30%, #fff4ce, #daa85c); box-shadow: 0 0 45px #f9cc807d; }
-.app .training-camp[data-camp-state="earned"] .camp-scene { background: linear-gradient(145deg, #152923 24%, #3b4b3e 60%, #8b6946); }
-.app .camp-content { padding: clamp(15px, 4vw, 28px); }
-.app .camp-kicker { display: flex; gap: 11px; align-items: baseline; margin: 0 0 7px; color: var(--camp-gold); font-size: 11px; font-weight: 650; letter-spacing: .12em; }
-.app .camp-kicker [lang="ko"] { letter-spacing: .03em; }
-.app #camp-title { color: #f5eddf; font-size: clamp(25px, 5vw, 40px); margin: 0 0 6px; max-width: 75%; }
-.app .camp-copy { max-width: min(74%, 38ch); margin: 0; color: #e4e1d1; font-size: 13px; line-height: 1.45; }
-.app .camp-progress { width: min(71%, 330px); margin-top: 15px; font-size: 12px; }
-.app .camp-progress > div { display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
-.app .camp-progress progress { appearance: none; display: block; width: 100%; height: 6px; margin: 6px 0; border: 0; border-radius: 8px; background: #536a5c; color: var(--camp-gold); accent-color: var(--camp-gold); }
-.app .camp-progress progress::-webkit-progress-bar { background: #536a5c; border-radius: 8px; }
-.app .camp-progress progress::-webkit-progress-value { background: #f1d298; border-radius: 8px; }
-.app .camp-progress progress::-moz-progress-bar { background: #f1d298; border-radius: 8px; }
-.app .camp-progress p { margin: 0; color: var(--camp-gold); }
-.app .camp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; margin-top: 12px; }
-.app .camp-actions button { min-height: 44px; margin: 0; padding: 8px 10px; border: 1px solid transparent; border-radius: 9px; font-size: 13px; }
-.app .camp-actions button:focus-visible { outline-color: #fff0b9; }
-.app .camp-actions .camp-primary { background: #f1d298; color: #213126; font-weight: 700; }
-.app .camp-actions .camp-link { background: #142620; color: #f5eddf; border-color: #607767; }
-.app .camp-journey { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 12px; align-items: center; }
-.app .camp-journey > p { grid-column: 1 / -1; margin: 0; }
-.app .camp-journey h2, .app .camp-journey div p { margin: 0 0 4px; }
-.app .camp-medal { display: grid; place-items: center; width: 66px; aspect-ratio: 1; border-radius: 50%;
-  border: 1px solid var(--border); background: var(--soft); color: var(--text); font-family: var(--font-display); }
-.app .camp-medal-earned { border-color: #aa803f; background: radial-gradient(circle at 34% 35%, #fff3c9, #ce9e5b); color: #293a2f; }
-.app .camp-support { margin: 0 0 16px; }
-.app .camp-support .wedding-next { margin: 0; }
-.app .camp-support .wedding-next button { width: auto; }
-.app .camp-support .wedding-quest-label { color: var(--muted); }
-.app .camp-back { margin-top: 12px; }
-.app .training-camp[data-camp-state="earned"] .camp-sun { z-index: 1; display: grid; place-items: center; color: #293a2f; font: 650 clamp(15px, 3vw, 26px)/1 var(--font-display); }
-
-/* A quiet studio grows with the player. Scenes are immediate and reduced-motion safe. */
-.app .camp-scene { background: linear-gradient(135deg,#142620,#294438 75%,#756143); }
-.app .camp-window { position:absolute; right:5%; top:15%; width:28%; height:58%; border:5px solid #7c755c; border-bottom-width:8px; border-radius:48% 48% 3px 3px; background:linear-gradient(#617d70,#e4b77d); box-shadow:0 0 0 7px #1b3028,0 30px 55px #edcb8055; }
-.app .camp-window::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,transparent 48%,#6d7259 48%,#6d7259 52%,transparent 52%),linear-gradient(transparent 47%,#6d7259 47%,#6d7259 51%,transparent 51%); }
-.app .camp-sun { width:clamp(36px,10%,75px); top:27%; right:14%; box-shadow:none; }
-.app .camp-ridge { inset:50% 5% 25% 67%; }
-.app .camp-ridge-near { inset:60% 5% 25% 67%; }
-.app .camp-scene::before { content:''; position:absolute; inset:76% 0 0; background:repeating-linear-gradient(95deg,#9d845024 0 1px,transparent 1px 80px),linear-gradient(#334236,#15251f); border-top:1px solid #ad90513d; transform:perspective(180px) rotateX(15deg); }
-.app .camp-scene::after { background:linear-gradient(90deg,#142620 9%,#142620f2 55%,#14262088 82%); }
-.app .training-camp[data-camp-scene="lantern"] .camp-window { background:linear-gradient(#596b70,#bf9a6e); }
-.app .training-camp[data-camp-scene="starlight"] .camp-window { background:radial-gradient(circle at 25% 20%,#f7e5af 0 1px,transparent 2px),radial-gradient(circle at 65% 37%,#f7e5af 0 1px,transparent 2px),linear-gradient(#243d59,#7e7a89); }
-.app .camp-lantern { display:none; position:absolute; right:38%; top:17%; width:22px; height:32px; border-radius:7px; border:2px solid #b58d4a; background:#f3cd83; box-shadow:0 0 35px 8px #f2bf6355; }
-.app .camp-lantern::before { content:''; position:absolute; height:70px; width:1px; background:#b58d4a; bottom:100%; left:50%; }
-.app .training-camp:is([data-camp-scene="lantern"],[data-camp-scene="starlight"]) .camp-lantern { display:block; }
-.app .training-camp[data-camp-state="earned"] { border-color:#d0ae70; box-shadow:inset 0 0 0 1px #d0ae7033; }
-.app .training-camp[data-camp-state="earned"] .camp-sun { box-shadow:0 0 35px #f9cc807d; }
-.app .camp-progress { width:min(100%,390px); }
-.app .camp-progress { position:relative; z-index:1; }
-.app .camp-progress > div { max-width:330px; }
-.app .camp-progress progress { max-width:330px; }
-.app #camp-title { font-size:clamp(25px,4vw,36px); max-width:78%; }
-.app .camp-copy { max-width:min(86%,43ch); }
-.app .camp-kicker { flex-wrap:wrap; gap:4px 10px; }
-.app .camp-kicker span { font-weight:400; letter-spacing:.06em; }
-.app .camp-content { padding:clamp(15px,3vw,28px); }
-.app .camp-growth { padding:8px 0; margin:0 0 8px; font-size:13px; color:var(--text); }
-.app .camp-growth button { display:inline; margin:0 0 0 6px; padding:7px 0; min-height:44px; background:none; border:0; text-decoration:underline; color:var(--accent); }
-.app .camp-growth { padding:10px 12px; border-radius:12px; background:var(--card); border:1px solid var(--border); }
-.app.scene-on:has(.training-camp) .header { background:color-mix(in srgb,var(--bg) 94%,transparent); border-radius:16px; padding:10px 12px; margin-block-end:12px; }
-.app.scene-on:has(.training-camp) .wedding-quest { background:color-mix(in srgb,var(--bg) 96%,transparent); border:1px solid var(--border); border-radius:16px; padding:12px; }
-.app.scene-on:has(.training-camp) .wedding-morning { background:var(--bg); border-radius:8px; padding:8px 12px; }
-.app.scene-on:has(.training-camp) { background:var(--bg); }
-.app .camp-path { max-width:48rem; }
-.app .camp-chapters { padding:0; list-style:none; }
-.app .camp-earned { display:flex; gap:16px; align-items:flex-start; }
-.app .camp-earned .camp-medal { flex:0 0 60px; }
-.app .camp-earned h2 { margin:0 0 8px; }
-.app .camp-earned p { margin:0 0 8px; }
-.app .camp-next { border-inline-start:3px solid var(--accent); }
-.app .camp-next button { min-height:44px; }
-.app .camp-next .camp-primary { padding:10px 14px; border:1px solid var(--accent); border-radius:10px; background:var(--accent); color:var(--bg); font:600 14px/1.4 system-ui,sans-serif; }
-.app .camp-comparison { padding-block:10px; border-top:1px solid var(--border); }
-.app .camp-comparison h3 { font-size:17px; margin:0 0 6px; }
-.app .camp-comparison p { margin:4px 0; }
-.app .camp-development { max-width:45rem; }
-
-/* Everyday support has a clear secondary weight beside the active chapter. */
-.app .wedding-quest:has(.wedding-next) .wedding-next,
-.app .camp-support .wedding-next { background:var(--soft); color:var(--text); border:1px solid var(--border); padding:15px; }
-.app .wedding-quest:has(.wedding-next) .wedding-next :is(h3,p,li),
-.app .camp-support .wedding-next :is(h3,p,li) { color:var(--text); }
-.app .wedding-quest .wedding-next .wedding-quest-label,
-.app .camp-support .wedding-next .wedding-quest-label { color:var(--muted); font-size:10px; }
-.app .wedding-quest .wedding-next h3,.app .camp-support .wedding-next h3 { font-size:23px; }
-.app .wedding-quest .wedding-next button,.app .camp-support .wedding-next button { background:var(--accent); color:var(--bg); width:auto; min-height:44px; }
-@media(min-width:600px){
-  .app .camp-move-guide { display:grid; grid-template-columns:160px minmax(0,1fr); align-items:center; gap:18px; }
-  .app .camp-move-guide > p { grid-column:1/-1; }
-}
-@media(max-width:360px){
-  .app .camp-copy { max-width:100%; }
-  .app .camp-window { opacity:.55; }
-  .app #camp-title { max-width:100%; }
-  .app .camp-actions { gap:6px; }
-  .app .camp-actions button { font-size:12px; padding-inline:8px; }
-}
-
-.app .camp-reveal-medal { float:right; display:grid; place-items:center; width:54px; height:54px; margin:0 0 8px 10px; border:2px solid #cfaa60; border-radius:50%; background:radial-gradient(circle at 35% 30%,#fff1c7,#c78e46); color:#213126; font-size:30px; }
-.app .camp-celebrate .camp-reveal-medal { animation:camp-medal-arrive 1.4s ease-out both; }
-.app .camp-celebrate .camp-sun { animation:camp-dawn-rise 1.6s ease-out both; }
-@keyframes camp-medal-arrive { 0% { opacity:0; transform:scale(.55) rotate(-15deg); } 65% { opacity:1; transform:scale(1.08) rotate(3deg); } 100% { opacity:1; transform:scale(1) rotate(0); } }
-@keyframes camp-dawn-rise { 0% { opacity:.3; transform:translateY(20px); } 100% { opacity:1; transform:translateY(0); } }
-@media(prefers-reduced-motion:reduce){
-  .app .camp-celebrate .camp-reveal-medal,.app .camp-celebrate .camp-sun { animation:none; }
-}
-.app .private-look-status { padding:16px; margin:0 0 16px; background:var(--soft); border:1px solid var(--border); border-radius:12px; }
-.app .private-look-status p { margin:8px 0; font-size:14px; line-height:1.45; }
-.app .private-look-status :is(button,a) { display:inline-block; min-height:44px; padding:10px 14px; margin:4px 0; background:var(--accent); color:var(--bg); border:1px solid var(--accent); border-radius:10px; text-decoration:none; font:600 14px/1.4 system-ui,sans-serif; }
-.app .private-reference-locked { position:relative; display:block; background:var(--soft); }
-.app .private-reference-locked::after { content:'Private reference · Sign in above'; position:absolute; inset:0; display:grid; place-items:center; padding:12px; color:var(--muted); font:13px/1.4 system-ui,sans-serif; text-align:center; }
-.app .private-reference-locked img { visibility:hidden; }
-@media(max-width:360px){
-  .app .wx2.home-clean .wx2-hero { padding:12px; }
-  .app .wx2.home-clean .wx2-set { padding:12px; margin-top:10px; }
-  .app .wx2.home-clean .wx2-top { margin-bottom:6px; }
-}
+/* Living story: existing artwork, paper surfaces, one focal action.
+   Shared 4/8/12/16/24/32 spacing rhythm; native feature layouts retain their own controls. */
+.app{--camp-space-1:4px;--camp-space-2:8px;--camp-space-3:12px;--camp-space-4:16px;--camp-space-6:24px;--camp-space-8:32px}
+.app .training-camp{--camp-gold:#a67c2f;--camp-light:#d3b166;max-width:580px;margin:0 auto;color:var(--text)}
+.app .camp-level{display:flex;position:relative;align-items:center;justify-content:space-between;gap:var(--camp-space-4);width:100%;padding:var(--camp-space-1) 0 var(--camp-space-4);margin:0 0 16px;border:0;background:none;color:var(--text);font:11px/1.4 system-ui,sans-serif;letter-spacing:.06em;text-align:left;min-height:44px}
+.app .camp-level>span:last-of-type{white-space:nowrap;letter-spacing:0}.app .camp-level i{position:absolute;bottom:0;left:0;right:0;height:4px;background:var(--soft);border-radius:5px;overflow:hidden}.app .camp-level i:after{content:'';display:block;width:var(--xp);height:100%;background:var(--accent)}
+.app .camp-world{position:relative;margin:0 0 var(--camp-space-6)}.app .camp-world-image{display:block;width:100%;height:clamp(145px,23svh,190px);object-fit:cover;object-position:50% 54%;border-radius:96px 96px 12px 12px;background:var(--soft)}.app .camp-world figcaption{margin-top:8px;font:11px/1.5 system-ui,sans-serif;letter-spacing:.03em;color:var(--muted)}.app .camp-world-sigil{display:grid;place-items:center;height:144px;background:radial-gradient(ellipse,var(--soft),transparent 70%)}.app .camp-world-sigil .camp-seal{width:100px;height:100px}
+.app .camp-content{padding:0}.app .camp-kicker{margin:0 0 var(--camp-space-2);font:11px/1.5 system-ui,sans-serif;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}.app #camp-title{font:400 clamp(25px,6.8vw,35px)/1.16 var(--font-display,Georgia,serif);margin:0 0 8px;color:var(--text);letter-spacing:-.025em}.app .camp-copy{margin:0;font-size:13px;line-height:1.5;color:var(--muted)}
+.app .camp-actions{margin:var(--camp-space-4) 0 var(--camp-space-3)}.app .camp-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:var(--camp-space-3) var(--camp-space-4);border:1px solid var(--accent);border-radius:12px;background:var(--accent);color:var(--bg);font:600 14px/1.4 system-ui,sans-serif;cursor:pointer}.app .camp-actions .camp-primary{width:100%;margin:0}.app .camp-link{min-height:44px;padding:var(--camp-space-2) 0;border:0;background:none;color:var(--text);font:13px/1.5 system-ui,sans-serif;text-align:left;cursor:pointer}
+.app .camp-progress{font-size:11px;line-height:1.5}.app .camp-progress>div{display:flex;justify-content:space-between;gap:12px}.app .camp-progress progress,.app .camp-current progress{appearance:none;display:block;width:100%;height:4px;margin:8px 0 0;border:0;border-radius:6px;overflow:hidden;background:var(--soft);color:var(--accent);accent-color:var(--accent)}.app .camp-progress progress::-webkit-progress-bar,.app .camp-current progress::-webkit-progress-bar{background:var(--soft)}.app .camp-progress progress::-webkit-progress-value,.app .camp-current progress::-webkit-progress-value{background:var(--accent)}.app .camp-progress progress::-moz-progress-bar,.app .camp-current progress::-moz-progress-bar{background:var(--accent)}
+.app .camp-secondary{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:var(--camp-space-1) 0 0}.app .camp-kept{font-size:11px;color:var(--muted)}
+.app .camp-support.wedding-next{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:580px;margin:var(--camp-space-2) auto 0;padding:var(--camp-space-1) 0;border:0;border-top:1px solid var(--border);background:none;border-radius:0;box-shadow:none}.app .camp-support>span{font:10px/1.5 system-ui,sans-serif;letter-spacing:.08em;color:var(--muted);white-space:nowrap}.app .camp-support>button{width:auto!important;min-height:44px;margin:0;padding:8px 0 8px 8px;border:0;background:transparent!important;color:var(--text)!important;text-align:right;font-size:13px}
+.app .camp-utilities{display:flex;flex-wrap:wrap;gap:var(--camp-space-1) var(--camp-space-6);border-top:1px solid var(--border);max-width:580px;margin:0 auto;padding:var(--camp-space-1) 0}.app .camp-utilities button{min-height:44px;border:0;background:none;margin:0;padding:8px 0;font-size:12px;color:var(--muted)}
+.app.home-screen:has(.training-camp) #mossScene{opacity:0}.app.home-screen:has(.training-camp){background:var(--bg)}.app.home-screen:has(.training-camp) .header{background:none;border:0;border-radius:0;padding:0;box-shadow:none}
+.app .camp-path,.app .camp-weekly-host{max-width:580px}.app .camp-path-intro{margin:0 0 24px;font-size:14px}.app .camp-path-intro span{color:var(--muted);font-size:12px}.app .camp-next{padding:var(--camp-space-4) 0 var(--camp-space-6);border:0;border-bottom:1px solid var(--border);background:none}.app .camp-next h2{font-size:26px;margin:var(--camp-space-2) 0}.app .camp-next p{margin:var(--camp-space-2) 0;font-size:13px;line-height:1.6}.app .camp-next .micro{font-size:10px;letter-spacing:.1em;color:var(--muted)}
+.app .camp-weekly-host #luToday .lut-card{background:var(--card);border:1px solid var(--border);border-radius:18px}.app .camp-latest{display:flex;gap:16px;align-items:center;border-top:1px solid var(--border);padding:var(--camp-space-6) 0}.app .camp-latest .camp-seal{width:52px;height:52px}.app .camp-latest p{font-size:10px;margin:0}.app .camp-reward h1{font-size:32px;margin:var(--camp-space-2) 0 var(--camp-space-4)}.app .camp-reward details{margin-top:12px;font-size:13px;text-align:left}.app .camp-reward details>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;justify-content:center}.app .camp-reward details p{font-size:12px}
+.app .camp-seal{display:block;width:76px;height:76px;fill:none;stroke:var(--muted);stroke-width:1.3}.app .camp-seal .seal-edge{fill:var(--soft);stroke:var(--border)}.app .camp-seal.is-earned{stroke:#86622c}.app .camp-seal.is-earned .seal-edge{fill:#eddfb5;stroke:#ad883e}.app.dark .camp-seal.is-earned{stroke:#edcf90}.app.dark .camp-seal.is-earned .seal-edge{fill:#3a3828;stroke:#b38d4c}
+.app .camp-chapters{list-style:none;padding:0;margin:var(--camp-space-6) 0 var(--camp-space-4)}.app .camp-chapters>li{position:relative;display:grid;grid-template-columns:64px minmax(0,1fr);gap:var(--camp-space-6);padding:0 0 var(--camp-space-8)}.app .camp-chapters>li:not(:last-child):before{content:'';position:absolute;inset:62px auto 0 29px;border-left:1px solid var(--border)}.app .camp-chapters .camp-seal{width:60px;height:60px}.app .camp-chapters h2{font-size:22px;margin:var(--camp-space-1) 0 var(--camp-space-2);line-height:1.25}.app .camp-chapters p{font-size:12px;margin:4px 0;line-height:1.5}.app .camp-chapters .micro{font-size:10px;letter-spacing:.06em;color:var(--muted)}.app .camp-current .camp-seal .seal-edge{stroke:var(--accent);stroke-width:2}.app .camp-current .micro{color:var(--text)}.app .camp-locked .camp-seal{opacity:.65}
+.app .camp-journey-links{display:flex;flex-wrap:wrap;align-items:center;gap:var(--camp-space-2) var(--camp-space-6);margin-bottom:var(--camp-space-6)}.app .camp-collection-item{display:flex;gap:16px;padding:16px 0;border-bottom:1px solid var(--border)}.app .camp-collection-item h3{margin:0;font-size:18px}.app .camp-collection-item p{font-size:12px;margin:var(--camp-space-2) 0}.app .camp-collection-item .camp-seal{flex:0 0 58px;width:58px;height:58px}
+.app .camp-reward{position:relative;isolation:isolate;text-align:center;overflow:hidden;padding:var(--camp-space-8) var(--camp-space-6);margin:0 0 24px;border:1px solid var(--border);border-radius:112px 112px 16px 16px;background:radial-gradient(ellipse at 50% 5%,#d9bd6c44,transparent 65%),var(--card)}.app .camp-reward>.camp-seal{width:100px;height:100px;margin:0 auto var(--camp-space-6);filter:drop-shadow(0 5px 14px #a8863a33)}.app .camp-reward h2{font-size:31px;margin:var(--camp-space-2) 0 var(--camp-space-4)}.app .camp-reward p{font-size:13px;line-height:1.65;max-width:40ch;margin:var(--camp-space-2) auto}.app .camp-reward .micro{font-size:10px;letter-spacing:.15em;color:var(--muted)}.app .camp-reward .camp-reward-title{font-style:italic;margin-bottom:var(--camp-space-6)}.app .camp-reward .camp-link{display:block;margin:var(--camp-space-1) auto;text-align:center}.app .camp-reward [aria-pressed=true]{outline:2px solid var(--camp-gold,#ad883e);outline-offset:3px}
+.app [data-camp-scene=lantern]{--camp-gold:#ac783d;--camp-light:#e4b86d}.app [data-camp-scene=starlight]{--camp-gold:#8a86aa;--camp-light:#b8b9dc}.app .training-camp[data-camp-scene=lantern] .camp-world-image{box-shadow:0 0 28px #d6a55d33}.app .training-camp[data-camp-scene=starlight] .camp-world-image{box-shadow:0 0 28px #9d9fc755}.app .training-camp:is([data-camp-scene=lantern],[data-camp-scene=starlight]) .camp-world:after{content:'';position:absolute;inset:0 0 23px;border-radius:96px 96px 12px 12px;pointer-events:none;box-shadow:inset 0 0 50px color-mix(in srgb,var(--camp-light) 25%,transparent)}.app .camp-reward[data-camp-scene=lantern]{background:radial-gradient(ellipse at 50% 5%,#e6ae5944,transparent 70%),var(--card)}.app .camp-reward[data-camp-scene=starlight]{background:radial-gradient(ellipse at 50% 5%,#a1a8d944,transparent 70%),var(--card)}
+.app .camp-reveal-medal{position:absolute;right:16px;bottom:38px;width:68px;height:68px;filter:drop-shadow(0 3px 8px #0008)}.app .camp-reveal-medal .camp-seal{width:68px;height:68px}.app .camp-celebrate .camp-reveal-medal,.app .camp-reward.camp-celebrate>.camp-seal{animation:camp-seal-arrive 1.4s cubic-bezier(.2,.8,.2,1) both}.app .camp-reward.camp-celebrate:after{content:'✦  ·  ✧  ·  ✦';position:absolute;inset:0;z-index:-1;color:var(--camp-light,#c7a65d);font-size:40px;word-spacing:25px;animation:camp-stars 2.2s ease-out both;pointer-events:none}
+@keyframes camp-seal-arrive{0%{opacity:0;transform:translateY(24px) scale(.65) rotate(-15deg)}65%{opacity:1;transform:translateY(0) scale(1.08) rotate(3deg)}100%{transform:scale(1)}}@keyframes camp-stars{0%{opacity:0;transform:translateY(180px) scale(.5)}35%{opacity:.9}100%{opacity:0;transform:translateY(10px) scale(1.3)}}
+.app .camp-comparison{padding:16px 0;border-top:1px solid var(--border)}.app .camp-comparison h3{font-size:19px;margin:0 0 8px}.app .camp-comparison p{margin:var(--camp-space-2) 0}.app .camp-development{max-width:580px}
+.app .private-look-status{padding:16px;margin:0 0 16px;background:var(--soft);border:1px solid var(--border);border-radius:12px}.app .private-look-status p{margin:8px 0;font-size:14px;line-height:1.45}.app .private-look-status :is(button,a){display:inline-block;min-height:44px;padding:10px 14px;margin:4px 0;background:var(--accent);color:var(--bg);border:1px solid var(--accent);border-radius:10px;text-decoration:none;font:600 14px/1.4 system-ui,sans-serif}.app .private-reference-locked{position:relative;display:block;background:var(--soft)}.app .private-reference-locked:after{content:'Private reference · Sign in above';position:absolute;inset:0;display:grid;place-items:center;padding:12px;color:var(--muted);font:13px/1.4 system-ui,sans-serif;text-align:center}.app .private-reference-locked img{visibility:hidden}
+@media(max-height:720px) and (max-width:599px){.app .camp-world-image{height:144px}.app .camp-world{margin-bottom:var(--camp-space-3)}.app .camp-level{margin-bottom:12px}.app .camp-actions{margin:var(--camp-space-3) 0}}
+@media(max-width:360px){.app .camp-level{font-size:10px}.app .camp-kicker{font-size:10px}.app .camp-copy{font-size:12px}.app .wx2.home-clean .wx2-hero{padding:12px}.app .wx2.home-clean .wx2-set{padding:12px;margin-top:10px}.app .wx2.home-clean .wx2-top{margin-bottom:6px}}
+.app #content:has(>.training-camp,>.camp-path,>.camp-reward,>.camp-weekly-host,>.camp-development){display:block;width:100%;max-width:580px}
+.app .training-camp,.app .camp-path,.app .camp-weekly-host,.app .camp-development,.app .camp-support.wedding-next,.app .camp-utilities{width:100%;margin-inline:0}
+@media(min-width:1000px){.app .camp-world-image{height:270px}}
+@media(prefers-reduced-motion:reduce){.app .camp-celebrate .camp-reveal-medal,.app .camp-reward.camp-celebrate>.camp-seal,.app .camp-reward.camp-celebrate:after{animation:none}.app .camp-reward.camp-celebrate:after{display:none}}

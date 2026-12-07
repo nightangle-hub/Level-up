@@ -91,6 +91,8 @@ async function run(){
           const scene={2:'03-dawn-reveal',5:'06-lantern-reveal',8:'09-starlight-reveal',14:'15-practice-crest'}[day];
           await capture(scene);
           await openHero();
+          await capture(scene+'-celebration');
+          await page.getByRole('button',{name:'Continue your journey',exact:true}).click();
           await capture(scene+'-journey',true);
           await page.getByRole('button',{name:'Your development',exact:true}).first().click();
           await capture(scene+'-development',true);
@@ -114,6 +116,7 @@ async function run(){
       assert.deepEqual(finished.trainingCamp.awards.map(a=>a.id),['dawn','lantern','starlight','practice-1']);
       assert.deepEqual(Backup.prepare(Backup.encode(finished,{getItem:()=>null}),{getItem:()=>null}).record.trainingCamp,finished.trainingCamp);
       await openHero();
+      await page.getByRole('button',{name:'Continue your journey',exact:true}).click();
       await page.getByRole('button',{name:'Your development',exact:true}).first().click();
       await page.getByRole('button',{name:'Training records and corrections',exact:true}).click();
       const correction=page.locator('.training-history [data-action="training-remove"]').first();
@@ -125,7 +128,7 @@ async function run(){
       await page.locator('[data-action="training-remove"][data-id="'+correctionID+'"]').click();
       assert.deepEqual((await save()).trainingCamp,finished.trainingCamp,'restoring a record cannot duplicate a reward');
       await today();await setDay(16);
-      assert.match(await hero.innerText(),/Practice arc 2/);
+      assert.match(await hero.innerText(),/Practice arc 2/i);
       assert.match(await hero.innerText(),/6 training days to Practice crest 2/);
       await capture('16-next-practice-arc');
       await hero.getByRole('button',{name:'Go lighter'}).click();
