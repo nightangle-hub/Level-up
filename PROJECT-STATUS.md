@@ -263,3 +263,20 @@ Reviewed app revision `9fb04f0` against the master blueprint on a 390 px mobile 
 - **Changes.** Saved players now enter Today without the full-screen first-use animation. First-use and manual replay retain the existing welcome. Dinner keeps the stock, ingredient and swap cues. The first cooking instruction appears when the card offers Start cooking. The focus button opens the plan, which has its own timer start. Existing recipes, logs, artwork, privacy and awards use their existing records.
 - **Verification.** The 390 px walkthrough, focused dinner tests and both Chromium regression suites passed on a supported Ubuntu runner. The seasonal suite exercised backup and restore, mocked sync and offline upgrades from the prior production worker. The preview fixture used synthetic data and blocked external requests. Physical iPhone, representative receipt OCR and live account/private-media isolation remain open.
 - **Rollback.** Revert the splash and copy changes on the preview branch and issue a fresh worker cache name so installed copies can replace the shell. Keep saved data. Release still requires explicit approval.
+
+## Visual design review, 7 December 2026
+
+Compared `f7dd14a` against app revision `e3534cc` with the same synthetic records and app navigation. [Before and after screenshots and CI evidence](https://github.com/nightangle-hub/Level-up/actions/runs/47747776016#artifacts).
+
+| Area | Review and decision |
+| --- | --- |
+| Today and progression | At 390 px the gap from the shared header to the content fell from 26 to 16 px. The dinner card began at y=157 instead of y=169 in the matched fixture. The level chip aligns with the chapter heading, and the 320 px layout gives the lighter-quest control its own line. The dedicated quest card remains the focal point. |
+| Food and stock | Retained the mood chips, recipe photography and shopping handoff that read well in the phone renders. The quest thumbnail aligns with the meal heading. Stock and receipt forms use a narrower desktop column. |
+| Train | Cap the desktop training column and keep Start or Resume aligned with the workout details. The desktop action is capped at 288 px. Phone workout actions remain full width. |
+| Looks and routines | Tighter numbered steps and one filled Finish routine action immediately after the list. Existing safety guidance stays visible. In the 390 × 844 fixture the 44 px finish button ends at y=735, with the bottom bar beginning at y=771. |
+| More and settings | Desktop settings use a 43 rem reading width and group the two shortcuts. Existing data and sync controls retain their order. Settings and quick-stock inputs use at least 16 px type. |
+| Themes, artwork and navigation | Checked light and dark at each width. The existing Moss dock, illustration, palette, XP feedback and mobile tab and desktop rail patterns remain in use. Sampled text contrast for Finish routine is 5.30:1 in light and 8.70:1 in dark. Mobile safe-area insets and focus restoration remain in the existing layout. Physical iPhone safe areas and keyboard behavior were not verified in this session. |
+
+The visual job passed at 320, 390, 768 and 1440 px. It generated 240 captures including both revisions and 56 side-by-side comparisons. Full mobile and desktop review covered Today, Food, Train, Looks and More, plus recipe, shopping and shopping review, stock, receipt, workout guide and progress, morning and evening routines, hair, look picker, focus, bedtime, rewards, new recipe, preferences and settings. Mid-width and narrow checks focused on the five tabs and key actions. Assertions covered both themes, horizontal overflow, CSS and font loads, completion-action order and size, and desktop workout-button width.
+
+The mobile walkthrough, dinner rules and Chromium smoke and seasonal regression suites passed. The seasonal suite exercised offline upgrade and saved data. These changes affect layout and presentation only. Roll back the visual commit on the preview branch and issue a fresh cache name if needed. Release still requires explicit approval.
