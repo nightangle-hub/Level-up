@@ -27,13 +27,13 @@
 
   function hero({ count, earned, status, title, copy, view, label, canLighten, canReturn }) {
     return `<section class="training-camp" data-camp-state="${escape(status)}" aria-labelledby="camp-title">
-      <div class="camp-scene" aria-hidden="true"><i class="camp-sun"${earned ? ' lang="ko">새벽' : '>'}</i><i class="camp-ridge"></i><img src="assets/companion/${earned ? 'happy' : 'awake'}.webp" alt="" width="92" height="92"></div>
+      <div class="camp-scene" aria-hidden="true"><i class="camp-sun"${earned ? ' lang="ko">새벽' : '>'}</i><i class="camp-ridge"></i><i class="camp-ridge camp-ridge-near"></i></div>
       <div class="camp-content">
         <p class="camp-kicker"><span>TRAINING CAMP</span><span lang="ko">연습실</span></p>
         <h1 id="camp-title" tabindex="-1">${escape(title)}</h1>
         <p class="camp-copy">${escape(copy)}</p>
         <div class="camp-progress">
-          <div><strong>Foundation</strong><span>${count} / ${target} sessions</span></div>
+          <div><strong>Camp progress</strong><span>${count} / ${target} sessions</span></div>
           <progress max="${target}" value="${count}" aria-label="Foundation chapter sessions"></progress>
           <p>${earned ? '<span lang="ko">새벽</span> · Dawn Mark earned' : 'Next unlock · Dawn Mark'}</p>
         </div>

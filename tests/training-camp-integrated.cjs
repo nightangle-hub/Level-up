@@ -102,7 +102,7 @@ async function run() {
           assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'horizontal overflow at ' + runName + '/' + name);
           await page.evaluate(() => scrollTo(0,0));
           await page.screenshot({path:path.join(out,runName+'-'+name+'.png'),animations:'disabled'});
-          if (runName === '390-dark' && ['today-training', 'today-dawn-mark'].includes(name)) {
+          if (runName === '390-dark' && ['today-training', 'today-session-and-dinner', 'today-dawn-mark'].includes(name)) {
             const preview = await page.screenshot({type:'jpeg',quality:68,animations:'disabled'});
             console.log('CAMP_REVIEW_FRAME',name,preview.toString('base64'));
           }
@@ -125,7 +125,7 @@ async function run() {
         assert.equal(await count(),'0');
         const cta = await hero.locator('.camp-primary').boundingBox();
         assert(cta && cta.height >= 44 && cta.y + cta.height < height - 60, 'primary action leaves initial phone screen');
-        await page.waitForFunction(() => document.querySelector('.camp-scene img')?.naturalWidth > 0);
+        await page.waitForFunction(() => document.querySelector('#bloomCompanion .moss-body img')?.naturalWidth > 0);
         await capture('today-training');
         await hero.getByRole('button',{name:'Go lighter'}).click();
         await hero.locator('[data-camp-lighter]').waitFor();

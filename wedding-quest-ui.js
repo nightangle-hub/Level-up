@@ -137,8 +137,10 @@
       <span><strong>${chapter.name}</strong><span>${chapter.count >= chapter.target ? 'Cleared' : `${chapter.count} of ${chapter.target} days`}</span></span>
       <progress max="${chapter.target}" value="${Math.min(chapter.count, chapter.target)}" aria-label="${chapter.name} chapter progress"></progress>
     </span>` : 'Wedding Ready archive';
+    const todayStatus = active ? `<p class="small wedding-today-count">${actionTotal >= 4 ? 'Today secured' : `${actionTotal} of 4 actions today`}</p>` : '';
     const archive = `<details class="wedding-chapters" data-wedding-detail="chapters"${details.has('chapters') ? ' open' : ''}>
       <summary>${chapterSummary}</summary>
+      ${camp ? todayStatus : ''}
       <div class="wedding-achievement"><img src="assets/companion/happy.webp" alt="" width="52" height="52">
       <p><strong>${earned ? 'Consistency achievement earned' : 'Consistency achievement'}</strong><br>
       <span class="small">Any four activities earn a chapter day. Morning care, a cooked meal, movement or recovery, evening care, sleep targets, career focus and wedding prep all count.</span></p></div>
@@ -151,13 +153,12 @@
     const result = feedback ? `<div class="wedding-result${feedback.celebrate ? ' wedding-result-clear' : ''}" role="status" tabindex="-1">
       ${feedback.celebrate ? '<img src="assets/companion/happy.webp" alt="" width="40" height="40">' : ''}
       <div><strong>${escape(feedback.title)}</strong>${feedback.detail ? `<span>${escape(feedback.detail)}</span>` : ''}</div></div>` : '';
-    const todayStatus = active ? `<p class="small wedding-today-count">${actionTotal >= 4 ? 'Today secured' : `${actionTotal} of 4 actions today`}</p>` : '';
     return section(header(active ? 'Wedding Ready' : 'Daily habits', active
       ? `Chapter ${summaries.indexOf(chapter) + 1} of ${summaries.length} · ${Q.daysLeft(day)} day${Q.daysLeft(day) === 1 ? '' : 's'} left`
       : 'Keep the routines that help you.') +
       `<div class="wedding-layout">${(active || progress.habits) ? `<div class="wedding-current">${result}${recommendation}
       ${bedtimeCue ? `<p class="small wedding-bedtime-cue">${escape(bedtimeCue)}</p>` : ''}</div>` : ''}
-      <div class="wedding-support"><div class="wedding-footer">${archive}${lighterControl}</div>${todayStatus}${overview}</div></div>`);
+      <div class="wedding-support"><div class="wedding-footer">${archive}${lighterControl}</div>${camp ? '' : todayStatus}${overview}</div></div>`);
 
   }
 

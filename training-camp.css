@@ -17,7 +17,7 @@
   border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe0a8, #c58a61); box-shadow: 0 0 36px #dcaa7759; }
 .app .camp-ridge { position: absolute; inset: 20% 0 0 32%;
   background: linear-gradient(172deg, #617768, #1a312a 75%); clip-path: polygon(0 65%, 23% 41%, 40% 56%, 65% 24%, 80% 35%, 100% 5%, 100% 100%, 0 100%); }
-.app .camp-scene img { position: absolute; z-index: 1; inset: auto 5% 17% auto; width: clamp(62px, 22%, 128px); height: auto; }
+.app .camp-ridge-near { inset: 50% 0 0 43%; background: #223a31; clip-path: polygon(0 66%, 28% 40%, 44% 58%, 81% 15%, 100% 44%, 100% 100%, 0 100%); }
 .app .training-camp[data-camp-state="earned"] .camp-sun { background: radial-gradient(circle at 35% 30%, #fff4ce, #daa85c); box-shadow: 0 0 45px #f9cc807d; }
 .app .training-camp[data-camp-state="earned"] .camp-scene { background: linear-gradient(145deg, #152923 24%, #3b4b3e 60%, #8b6946); }
 .app .camp-content { padding: clamp(15px, 4vw, 28px); }
