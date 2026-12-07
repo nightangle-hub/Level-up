@@ -68,7 +68,7 @@ async function run(){
    assert.deepEqual(errors,[]);await context.close();
    console.log('PASS original one-screen workout, initial CTA, original ring timer, XP, undo, reload and canonical Camp progress:',name);
   }
-  await privateLooks(browser,base);await recordDemo(browser,base);
+  await privateLooks(browser,base);await recoveryCue(browser,base);await recordDemo(browser,base);
  }finally{await browser?.close();server.kill()}
 }
 async function recordDemo(browser,base){
@@ -82,6 +82,19 @@ async function recordDemo(browser,base){
  await page.locator('[data-home-complete]').waitFor();await page.waitForTimeout(1400);
  const video=page.video();await context.close();await video.saveAs(path.join(out,'restored-workout-demo.webm'));
  console.log('PASS real-time original workout, ring timer, XP and happy completion demo recorded');
+}
+async function recoveryCue(browser,base){
+ const context=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Australia/Sydney'});
+ await context.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());const page=await context.newPage();
+ try{
+  await page.goto(base+'?scene=focus');
+  await page.evaluate(()=>{const state=JSON.parse(localStorage.getItem('bloom-zen-v1'));state.physioPlan={status:'active',startedOn:'2026-12-10'};localStorage.setItem('bloom-zen-v1',JSON.stringify(state));});
+  await page.reload();await page.locator('nav.bottom [data-view="training"]').click();await page.locator('#content [data-view="wedding-home"]').first().click();
+  assert.match(await page.locator('.home-clean .wx2-safe').innerText(),/prescribed rehab first/);
+  await page.locator('.home-clean .wx3-opts > summary').click();
+  assert(await page.locator('.home-clean [data-view="training-knee"]').isVisible());
+  console.log('PASS existing prescribed recovery cue and rehab entry preserved in the clean screen');
+ }finally{await context.close()}
 }
 async function privateLooks(browser,base){
  const context=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Australia/Sydney'});
