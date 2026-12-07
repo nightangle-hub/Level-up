@@ -17,6 +17,9 @@ const stock = [
   {id:'rice', name:'cooked rice', amount:150, unit:'g', precision:'exact'}
 ];
 const scenes = {
+  morning: {time:'2026-12-10T09:00:00', stock, theme:'light'},
+  focus: {time:'2026-12-10T15:00:00', stock, theme:'light'},
+  evening: {time:'2026-12-10T21:00:00', stock, theme:'dark'},
   ready: {time:'2026-12-10T18:00:00', stock, theme:'light'},
   shopping: {time:'2026-12-10T18:00:00', stock:stock.slice(0,1), theme:'dark'},
   returning: {time:'2026-12-10T13:00:00', stock, theme:'dark'},
@@ -46,6 +49,9 @@ function render(scene, fixture) {
         localStorage.setItem('levelup-mealplan-v1', ${JSON.stringify(JSON.stringify(weekly))});
         localStorage.setItem('raikiba-day-entry-v1', '{"day":"2026-12-06","minute":600}');
         localStorage.setItem('raikiba-preview-scene', ${JSON.stringify(scene)});
+      }
+      if (${JSON.stringify(scene)} === 'evening') {
+        localStorage.setItem('raikiba-wedding-schedule-v1', '{"start":"2026-12-06","bedtime":90,"duration":480}');
       }
       window.RAIKIBA_SYNC_CONFIG = {url:'https://preview.invalid', key:'synthetic'};
     })();

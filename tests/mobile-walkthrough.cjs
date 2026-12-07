@@ -13,12 +13,14 @@ async function run() {
     const base = new URL(line.toString().match(/http:\/\/127\.0\.0\.1:\d+\//)[0]);
     fs.mkdirSync('walkthrough', {recursive:true});
     browser = await chromium.launch();
-    for (const scene of ['returning','ready','shopping','archived']) {
+    const failures = [];
+    for (const scene of ['morning','focus','returning','ready','shopping','evening','archived']) {
       const context = await browser.newContext({...devices['iPhone 13'], defaultBrowserType:undefined,
         timezoneId:'Australia/Sydney', serviceWorkers:'block'});
       try {
         await context.route('**/*', route => route.request().url().startsWith(base.href) ? route.continue() : route.abort());
         const page = await context.newPage();
+        page.setDefaultTimeout(8000);
         const issues = [];
         page.on('pageerror', error => issues.push(error.message));
         await page.goto(new URL('?scene=' + scene, base).href);
@@ -32,7 +34,31 @@ async function run() {
         const clickQuest = name => quest.getByRole('button',{name,exact:true}).click();
         const label = await quest.innerText();
         console.log(scene + ': ' + label.replace(/\n+/g, ' | '));
-        if (scene === 'returning') {
+        if (scene === 'morning') {
+          await capture('10-morning-next-action');
+          await clickQuest('Start routine');
+          await page.locator('.flow-steps').waitFor();
+          await capture('11-quick-morning-care');
+          await page.getByRole('button',{name:'Finish routine',exact:true}).click();
+          await page.locator('.wedding-result').waitFor();
+          await capture('12-routine-progress-and-next-action');
+          await quest.locator('[data-view="wedding-home"]').click();
+          await page.locator('.home-exercise').first().waitFor();
+          await capture('13-home-movement-guide');
+        } else if (scene === 'focus') {
+          const focus = quest.locator('[data-view="wedding-focus"]');
+          await focus.click();
+          await page.getByRole('button',{name:'Start 30 minutes',exact:true}).waitFor();
+          await capture('14-career-focus-plan');
+        } else if (scene === 'evening') {
+          await quest.locator('[data-view="appearance-evening"]').click();
+          await page.locator('.flow-steps').waitFor();
+          await capture('15-quick-evening-care');
+          await page.getByRole('button',{name:'Finish routine',exact:true}).click();
+          await quest.locator('[data-view="wedding-wind-down"]').click();
+          await page.getByText(/Stop gaming at|Start winding down at/).first().waitFor();
+          await capture('16-bedtime-plan');
+        } else if (scene === 'returning') {
           await page.getByText('Welcome back, Boss. Start here.',{exact:true}).waitFor();
           await capture('01-return-after-missed-days');
           await page.locator('[data-wedding-lighter]').click();
@@ -65,8 +91,12 @@ async function run() {
           await capture('09-everyday-habits-after-wedding');
         }
         assert.deepEqual(issues, []);
+      } catch(error) {
+        failures.push(new Error(scene + ': ' + error.message, {cause:error}));
+        console.error(scene, error);
       } finally { await context.close(); }
     }
+    if (failures.length) throw new AggregateError(failures, 'Some mobile journeys did not finish');
   } finally {
     await browser?.close();
     server.kill();
