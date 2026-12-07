@@ -13,18 +13,25 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: 2.67.1
-      - name: Verify isolated Supabase startup
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify save and media isolation on a disposable Supabase stack
         run: |
           docker info --format '{{.ServerVersion}}'
           scratch="$(mktemp -d)"
           cd "$scratch"
           supabase init
+          sed -i 's/^project_id = .*/project_id = "raikiba-isolation-ci"/' supabase/config.toml
           trap 'supabase stop --no-backup > /dev/null 2>&1 || true' EXIT
-          supabase start -x studio,imgproxy,inbucket,kong,realtime,analytics,vector,supavisor,edge-runtime,logflare,pgadmin-schema-diff > "$RUNNER_TEMP/supabase-start.log" 2>&1 || {
+          supabase start -x studio,imgproxy,inbucket,realtime,analytics,vector,supavisor,edge-runtime > "$RUNNER_TEMP/supabase-start.log" 2>&1 || {
             tail -20 "$RUNNER_TEMP/supabase-start.log"
             exit 1
           }
-          echo 'PASS isolated Supabase startup'
+          node "$GITHUB_WORKSPACE/tests/supabase-isolation.cjs"
   visual-review:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
