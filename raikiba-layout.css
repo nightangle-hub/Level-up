@@ -20,6 +20,7 @@
 .app .appearance-routine .lazy-toggle { min-height: 44px; margin-block: 0 6px; font-size: 14px; color: var(--text); }
 .app .appearance-routine .flow-steps > li { padding: 11px 12px 11px 43px; }
 .app .appearance-routine .flow-steps > li::before { inset: 12px auto auto 12px; }
+.app .appearance-routine .lazy-toggle:has(input:checked) + .routine-intro:empty { display: none; }
 .app .appearance-routine .flow-detail { line-height: 1.5; max-width: 60ch; }
 .app .routine-completion { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
 .app .routine-completion .appearance-save:empty { display: none; }
@@ -52,10 +53,9 @@
   .app #content[data-screen="training"] { max-width: 54rem; }
   .app #content:is([data-screen="settings"],[data-screen="stock"],[data-screen="receipt-scan"]) { max-width: 43rem; }
   .app #content:has(> .appearance-routine) { max-width: 46rem; }
-  .app #content[data-screen="training"] .wx3-card .wx3-go {
-    display: inline-flex;
-    width: auto;
-    min-width: 13rem;
+  .app #content[data-screen="training"] button.wx3-go {
+    max-width: min(100%, 18rem);
+    justify-self: start;
   }
   .app .wedding-support .wedding-footer { align-items: stretch; }
   .app .wedding-support .wedding-lighter { align-self: flex-start; }

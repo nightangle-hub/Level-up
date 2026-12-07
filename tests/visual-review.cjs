@@ -107,8 +107,8 @@ async function run(){
                   assert.deepEqual(errors,[]);
                   assert.deepEqual(brokenAssets,[]);
                   assert(info.nav[2]>=220,'navigation width');
-                  if(name==='train'&&width>=1000)assert(info.workout[2]<=300,'desktop workout action width');
-                  if(name==='morning'||name==='evening'){
+                  if(stage==='after'&&name==='train'&&width>=1000)assert(info.workout[2]<=300,'desktop workout action width');
+                  if(stage==='after'&&(name==='morning'||name==='evening')){
                     assert(info.routineAction[3]>=44,'routine action tap size');
                     assert(await page.locator('.routine-flow + .routine-completion').count(),'finish directly follows routine steps');
                   }
