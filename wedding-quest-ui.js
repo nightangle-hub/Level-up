@@ -103,7 +103,8 @@
         ${next?.artwork || ''}
       </div>
       ${next?.cooking && !joining ? `<div class="wedding-first-step">
-      <p>${escape(next.cooking.ingredients)}</p><p><strong>Start</strong> · ${escape(next.cooking.firstStep)}</p>
+      <p>${escape(next.cooking.ingredients)}</p>
+      ${next.cooking.firstStep ? `<p><strong>Start</strong> · ${escape(next.cooking.firstStep)}</p>` : ''}
       ${next.cooking.swap ? `<p><strong>Swap</strong> · ${escape(next.cooking.swap)}</p>` : ''}</div>` : ''}
       ${next?.canSkipSleep ? `<div class="wedding-sleep-actions">${action}<button class="wedding-sleep-skip" type="button"
         data-wedding-sleep-skip>Continue with today</button></div>` : action}

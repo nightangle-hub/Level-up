@@ -196,7 +196,7 @@ async function todayAndArchive(browser, url) {
     await page.getByRole('button',{name:'Finish routine'}).click();
     await page.clock.setSystemTime(new Date('2026-12-06T09:00:00Z'));
     await today(page);
-    await page.getByRole('button',{name:'Start a 30-minute block'}).click();
+    await page.getByRole('button',{name:'Open focus plan'}).click();
     await page.getByRole('button',{name:'Start 30 minutes'}).click();
     assert(await page.getByRole('button',{name:'Save completed block'}).isDisabled());
     await page.clock.fastForward(20*60000);
@@ -309,7 +309,8 @@ async function focusedCooking(browser, url) {
     await at('18:00');
     await quest.getByRole('button', {name:'Review recipe'}).waitFor();
     assert.match(await quest.innerText(), /Still needed:/);
-    assert.match(await quest.innerText(), /200 g firm tofu.*Pan-fry.*100 g cauliflower/s);
+    assert.match(await quest.innerText(), /200 g firm tofu.*100 g cauliflower/s);
+    assert.doesNotMatch(await quest.innerText(), /Start ·/);
     await quest.getByRole('button', {name:'Review recipe'}).click();
     assert.match(await page.locator('#content').innerText(), /200 g firm tofu.*100 g cauliflower.*Pan-fry/s);
     await page.getByRole('button',{name:'Use cauliflower',exact:true}).click();

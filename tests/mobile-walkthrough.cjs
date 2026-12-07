@@ -46,8 +46,7 @@ async function run() {
           await page.locator('.home-exercise').first().waitFor();
           await capture('13-home-movement-guide');
         } else if (scene === 'focus') {
-          const focus = quest.locator('[data-view="wedding-focus"]');
-          await focus.click();
+          await clickQuest('Open focus plan');
           await page.getByRole('button',{name:'Start 30 minutes',exact:true}).waitFor();
           await capture('14-career-focus-plan');
         } else if (scene === 'evening') {
@@ -78,6 +77,7 @@ async function run() {
           await capture('06-cooked-meal-recorded');
         } else if (scene === 'shopping') {
           assert.match(label,/Still needed:/);
+          assert.doesNotMatch(label,/Start ·/);
           await capture('07-today-shopping-needed');
           await clickQuest('Review recipe');
           await page.getByText(/^Still needed ·/).click();

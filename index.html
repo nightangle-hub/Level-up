@@ -2621,7 +2621,7 @@ if(window.WeddingQuestUI){
   if(key==='evening')return {label:'Open evening skincare',view:'appearance-evening',title:'Evening skincare',copy:'Gentle cleanse and moisturiser.'};
   if(key==='sleep')return {label:'Open bedtime plan',view:'wedding-wind-down',title:'Wind down tonight',
    copy:sleepPlanAvailable(day)&&!plannedSleep(day)?'Set tonight’s bedtime and gaming cutoff.':windDownSchedule(day)};
-  if(key==='focus')return {label:'Start a 30-minute block',view:'wedding-focus',title:'Career focus',copy:'30 minutes'};
+  if(key==='focus')return {label:'Open focus plan',view:'wedding-focus',title:'Career focus',copy:'30 minutes'};
   if(key==='prep')return tasks.prepView
    ?{title:'Get ready',copy:tasks.prep,view:'wedding-ready-guide',label:'Open guide'}
    :{title:'One wedding task',copy:tasks.prep,report:{key:'prep',label:'I finished this task'}};
@@ -2636,13 +2636,14 @@ if(window.WeddingQuestUI){
     const {recipe,swaps}=featured;
     const mealPlan=mealPantryPlan(recipe);
     const swap=mealPlan.swap||swaps.find(item=>item.quantityKnown);
-    const first=recipe.steps[0]||'';
     const {missing,check}=window.LevelUpFood.pantryMeals([mealPlan.recipe],state.stockItems,foodPreferencesForSuggestions(),C)[0];
+    const review=missing.length>0||check;
+    const first=review?'':recipe.steps[0]||'';
     const names=missing.slice(0,2).map(item=>item.suggested||item.name).join(', ');
     const extra=missing.length-2;
     const pantryCue=missing.length?`Still needed: ${names}${extra>0?` + ${extra} more`:''}`:
      check?'Check pantry quantities':'Recorded stock covers this meal';
-    return {title:recipe.title,artwork:recipePicture(recipe),label:missing.length||check?'Review recipe':'Start cooking',
+    return {title:recipe.title,artwork:recipePicture(recipe),label:review?'Review recipe':'Start cooking',
      view:pantryRecipeView(recipe),copy:[recipe.servings,pantryCue].filter(Boolean).join(' · '),
      cooking:{ingredients:mealPlan.recipe.ingredients.slice(0,3).join(' · '),firstStep:first.length>160?first.slice(0,157).replace(/\s+\S*$/,'')+'…':first,
       swap:swap?`${swap.amount} g ${swap.substitute} for ${swap.name}`:''}};
