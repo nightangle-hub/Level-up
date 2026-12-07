@@ -2743,11 +2743,10 @@ if(window.WeddingQuestUI){
   updateQuestFeedback({day,done,priorNightDone:Q.actions(progress,lastNight(),records),summaries,xp,joined:guided});
   const next=weddingNext(day,done,order,!!Camp);
   const careTools=/<p class="today-sub today-sub-standalone">Kind to self<\/p>(<section class="today-care">[\s\S]*?<\/section>)/;
-  const secondaryCare=guided||Camp&&!Q.seasonal(day);
+  const secondaryCare=guided||(Camp&&!Q.seasonal(day));
   const todayContent=secondaryCare?html.replace(careTools,
    (_,care)=>`<details class="today-offline" data-wedding-detail="care"${details.has('care')?' open':''}><summary>Optional care tools</summary>${care}</details>`)
-   :
-   Q.seasonal(day)?html.replace(careTools,care=>`<details class="today-offline" data-wedding-detail="weekly"
+   :Q.seasonal(day)?html.replace(careTools,care=>`<details class="today-offline" data-wedding-detail="weekly"
     ${details.has('weekly')?' open':''}><summary>Weekly progress and care</summary>${care}</details>`):html;
   const everyday=guided||Camp?todayContent.replace(/<p class="today-sub today-sub-standalone">Training<\/p><section class="today-training">[\s\S]*?<\/section>/,''):todayContent;
   const greeting=firstArrival(day,order);
@@ -2927,7 +2926,7 @@ if(window.WeddingQuestUI){
   const logs=trainingEntries().filter(log=>log.kind==='set'&&log.date<=today);
   const routine=homeRoutineFor(v);
   const loggedToday=name=>logs.some(log=>log.date===today&&log.exercise===name&&
-   (log.homeRoutine===routine||(!log.homeRoutine&&log.load==null&&!log.planId)));
+   (log.homeRoutine===routine||(!Camp&&!log.homeRoutine&&log.load==null&&!log.planId)));
   const nextMove=home.moves.find(([name])=>!loggedToday(name));
   const easierDay=!kneeActive()&&(recovered||!!localPlan?.lowImpact||followStrengthWithEasyMovement());
   const warmup=kneeActive()

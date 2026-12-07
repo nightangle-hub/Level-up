@@ -68,6 +68,10 @@ async function run() {
           assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'horizontal overflow at ' + runName + '/' + name);
           await page.evaluate(() => scrollTo(0,0));
           await page.screenshot({path:path.join(out,runName+'-'+name+'.png'),animations:'disabled'});
+          if (runName === '390-dark' && ['today-training', 'today-dawn-mark'].includes(name)) {
+            const preview = await page.screenshot({type:'jpeg',quality:68,animations:'disabled'});
+            console.log('CAMP_REVIEW_FRAME',name,preview.toString('base64'));
+          }
         };
         const nav = destination => page.locator('nav.bottom [data-view="' + destination + '"]').click();
         const today = () => page.locator('nav.bottom [data-page="today"]').click();

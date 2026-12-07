@@ -9,12 +9,12 @@
       const moves = Object.hasOwn(routines, log.homeRoutine) && routines[log.homeRoutine].moves;
       if (!moves || log.voided || log.kind !== 'set' || log.date < start || log.date > today) continue;
       const key = `${log.date}/${log.homeRoutine}`;
-      if (!setsByDay.has(key)) setsByDay.set(key, new Set());
-      setsByDay.get(key).add(log.exercise);
+      if (!setsByDay.has(key)) setsByDay.set(key, { date: log.date, moves, sets: new Set() });
+      setsByDay.get(key).sets.add(log.exercise);
     }
-    return [...new Set([...setsByDay].filter(([key, sets]) =>
-      routines[key.slice(-1)].moves.every(([exercise]) => sets.has(exercise))
-    ).map(([key]) => key.slice(0, 10)))].sort();
+    return [...new Set([...setsByDay.values()].filter(({ moves, sets }) =>
+      moves.every(([exercise]) => sets.has(exercise))
+    ).map(({ date }) => date))].sort();
   }
 
   const escape = value => String(value).replace(/[&<>"']/g, ch => ({

@@ -84,10 +84,11 @@
     const action = joining ? control('join', 'Join Wedding Ready') : next ? (next.recovery ? control('recovery', 'Choose recovery', 'data-value="true"') :
       next.report ? control(escape(next.report.key), escape(next.report.label), 'data-value="true"') :
       next.view ? link(escape(next.view), escape(next.label)) : '') : '';
-    return next || joining ? `<section class="wedding-next" aria-labelledby="wedding-next-heading"${next?.report?.day ? ` data-day="${escape(next.report.day)}"` : ''}>
+    const headingId = joining ? 'wedding-join-heading' : 'wedding-next-heading';
+    return next || joining ? `<section class="wedding-next" aria-labelledby="${headingId}"${next?.report?.day ? ` data-day="${escape(next.report.day)}"` : ''}>
       <div class="wedding-brief">
         <div><p class="wedding-quest-label">${joining ? 'Your first quest' : camp ? 'Today’s support' : 'Today’s quest'}</p>
-        <h3 id="wedding-next-heading" tabindex="-1">${escape(next?.title || next?.label || 'Ready when you are')}</h3>
+        <h3 id="${headingId}" tabindex="-1">${escape(next?.title || next?.label || 'Ready when you are')}</h3>
         ${next?.copy ? `<p class="wedding-quest-copy">${escape(next.copy)}</p>` : ''}</div>
         ${next?.artwork || ''}
       </div>

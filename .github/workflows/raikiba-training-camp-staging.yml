@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 jobs:
-  review:
+  walkthrough:
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
@@ -20,25 +20,45 @@ jobs:
           npm install --no-save --no-package-lock playwright@1.57.0
           npx playwright install --with-deps chromium
       - name: Verify shipped artwork and privacy assets
-        run: |
-          baseline=7a07354603224564e6bf16b0ff7b41d0451f370b
-          git diff --exit-code "$baseline" -- assets photos prizes raikiba-private.js raikiba-sync.js
-          git show "$baseline:service-worker.js" > /tmp/raikiba-live-worker.js
+        run: git diff --exit-code 7a07354603224564e6bf16b0ff7b41d0451f370b -- assets photos prizes raikiba-private.js raikiba-sync.js
       - name: Integrated walkthrough and screenshots
         run: node tests/training-camp-integrated.cjs
-      - name: Dinner rules
-        if: always()
-        run: node tests/today-dinner.cjs
-      - name: Application smoke
-        if: always()
-        run: node tests/smoke.js
-      - name: Seasonal, privacy and offline upgrade regressions
-        if: always()
-        env:
-          RAIKIBA_BASELINE_WORKER: /tmp/raikiba-live-worker.js
-        run: node tests/wedding-quest.js
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: raikiba-training-camp-integrated
           path: camp-integrated-review/
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --no-package-lock playwright@1.57.0
+          npx playwright install --with-deps chromium
+      - run: node tests/today-dinner.cjs
+      - run: node tests/smoke.js
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --no-package-lock playwright@1.57.0
+          npx playwright install --with-deps chromium
+      - name: Seasonal, privacy and offline upgrade regressions
+        run: |
+          git show 7a07354603224564e6bf16b0ff7b41d0451f370b:service-worker.js > /tmp/raikiba-live-worker.js
+          RAIKIBA_BASELINE_WORKER=/tmp/raikiba-live-worker.js node tests/wedding-quest.js
