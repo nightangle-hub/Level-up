@@ -86,7 +86,10 @@
     });
   }
 
+  let sessionGeneration = 0;
+
   async function http(path, opts, authed) {
+    const generation = sessionGeneration;
     opts = opts || {};
     const headers = Object.assign({ apikey: CFG.key, 'Content-Type': 'application/json' }, opts.headers || {});
     if (authed !== false && meta.session) headers.Authorization = 'Bearer ' + meta.session.access_token;
@@ -94,15 +97,31 @@
     const res = await root.fetch(CFG.url + path, { method: opts.method || 'GET', headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
     let json = null;
     try { json = await res.json(); } catch (e) { json = null; }
+    if (authed !== false && generation !== sessionGeneration) throw new Error('signed-out');
     return { ok: res.ok, status: res.status, json };
   }
+  function clearSession() {
+    sessionGeneration++;
+    for (const path of Object.keys(signed)) delete signed[path];
+    meta.session = null;
+    meta.baseVersion = null;
+    meta.lastHash = null;
+    meta.lastSyncedAt = null;
+    writeMeta(meta);
+    ui.conflict = null;
+    ui.versions = null;
+    root.document?.dispatchEvent(new root.CustomEvent('raikiba-signed-out'));
+  }
+
   async function ensureToken() {
+    const generation = sessionGeneration;
     const s = meta.session;
     if (!s) throw new Error('not signed in');
     if (s.expires_at - Date.now() / 1000 > 90) return;
     const r = await http('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: s.refresh_token } }, false);
+    if (generation !== sessionGeneration) throw new Error('signed-out');
     if (!r.ok || !r.json || !r.json.access_token) {
-      if (r.status === 400 || r.status === 401) { meta.session = null; writeMeta(meta); throw new Error('signed-out'); }
+      if (r.status === 400 || r.status === 401) { clearSession(); throw new Error('signed-out'); }
       throw new Error('auth-unavailable');
     }
     meta.session = { access_token: r.json.access_token, refresh_token: r.json.refresh_token, expires_at: Math.floor(Date.now() / 1000) + (r.json.expires_in || 3600), email: s.email };
@@ -112,10 +131,10 @@
   // Private media and notes live in your private storage, readable only when signed in.
   const signed = {};
   async function privateUrls(paths) {
+    if (!meta.session) return {};
     const now = Date.now(), out = {}, need = [];
     for (const p of paths) { const c = signed[p]; if (c && c.until > now) out[p] = c.url; else need.push(p); }
     if (!need.length) return out;
-    if (!meta.session) return out;
     await ensureToken();
     for (let i = 0; i < need.length; i += 100) {
       const r = await http('/storage/v1/object/sign/private', { method: 'POST', body: { expiresIn: 3600, paths: need.slice(i, i + 100) } });
@@ -146,7 +165,9 @@
     return { ok: false, conflict: true };
   }
   async function applyEnvelope(env, version) {
+    const generation = sessionGeneration;
     await saveSafety(envelope());
+    if (generation !== sessionGeneration) throw new Error('signed-out');
     applying = true;
     try {
       for (const k of TRACKED) {
@@ -163,6 +184,7 @@
   async function sync(reason) {
     if (!meta.session) { setStatus('signedout'); return; }
     if (busy) { queued = true; return; }
+    const generation = sessionGeneration;
     busy = true; setStatus('syncing');
     try {
       await ensureToken();
@@ -192,6 +214,7 @@
         }
       }
     } catch (e) {
+      if (generation !== sessionGeneration && meta.session) return;
       const offline = (root.navigator && root.navigator.onLine === false) || e instanceof TypeError;
       if (e.message === 'signed-out') setStatus('signedout', 'Please sign in again.');
       else if (offline) setStatus('offline', 'Saved on this device. It will sync when you are back online.');
@@ -219,10 +242,14 @@
   async function signIn(email, password) {
     email = String(email || '').trim().toLowerCase();
     if (!/^\S+@\S+\.\S+$/.test(email) || !password) { ui.message = 'Enter your email and password.'; mount(); return; }
+    if (meta.session || ui.working) return;
+    const generation = sessionGeneration;
     ui.working = true; ui.email = email; ui.message = ''; mount();
     try {
       const r = await http('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } }, false);
+      if (generation !== sessionGeneration) return;
       if (r.ok && r.json && r.json.access_token) {
+        sessionGeneration++;
         meta.session = { access_token: r.json.access_token, refresh_token: r.json.refresh_token, expires_at: Math.floor(Date.now() / 1000) + (r.json.expires_in || 3600), email };
         writeMeta(meta); ui.password = ''; ui.working = false; try { root.document.dispatchEvent(new root.CustomEvent('raikiba-signed-in')); } catch (e) {} await sync('signin'); return;
       }
@@ -231,9 +258,11 @@
     ui.working = false; mount();
   }
   async function signOut() {
-    try { if (meta.session) await http('/auth/v1/logout', { method: 'POST' }); } catch (e) { /* ignore */ }
-    meta.session = null; meta.baseVersion = null; meta.lastHash = null; meta.lastSyncedAt = null; writeMeta(meta);
-    ui.conflict = null; ui.versions = null; setStatus('signedout');
+    const logout = meta.session ? http('/auth/v1/logout', { method: 'POST' }).catch(() => {}) : null;
+    clearSession();
+    ui.working = false;
+    setStatus('signedout');
+    await logout;
   }
   async function loadVersions() {
     ui.working = true; mount();

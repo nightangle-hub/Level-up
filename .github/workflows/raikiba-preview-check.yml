@@ -6,6 +6,25 @@ on:
 permissions:
   contents: read
 jobs:
+  supabase-sandbox:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.67.1
+      - name: Verify isolated Supabase startup
+        run: |
+          docker info --format '{{.ServerVersion}}'
+          scratch="$(mktemp -d)"
+          cd "$scratch"
+          supabase init
+          trap 'supabase stop --no-backup > /dev/null 2>&1 || true' EXIT
+          supabase start -x studio,imgproxy,inbucket,kong,realtime,analytics,vector,supavisor,edge-runtime,logflare,pgadmin-schema-diff > "$RUNNER_TEMP/supabase-start.log" 2>&1 || {
+            tail -20 "$RUNNER_TEMP/supabase-start.log"
+            exit 1
+          }
+          echo 'PASS isolated Supabase startup'
   visual-review:
     runs-on: ubuntu-24.04
     timeout-minutes: 12

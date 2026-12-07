@@ -3019,6 +3019,7 @@ if(window.WeddingQuestUI){
  document.addEventListener('visibilitychange',refreshWeddingDate);
  setInterval(refreshWeddingDate,30000);
 }
+document.addEventListener('raikiba-signed-out',()=>queueMicrotask(()=>render()));
 render();requestAnimationFrame(()=>{animate();window.LevelUpStartup.ready()});if('serviceWorker'in navigator&&['https:','http:'].includes(location.protocol)){navigator.serviceWorker.register('./service-worker.js').catch(()=>{})}
 })();
 </script><script src="levelup-plan.js"></script><script src="levelup-today.js"></script><script src="levelup-path.js?v=4"></script><script src="levelup-ai-receipt.js"></script><script src="levelup-ai-recipe.js"></script><script src="levelup-picture-prompt.js"></script><script src="raikiba-sync.js"></script><script src="raikiba-private.js"></script></body></html>

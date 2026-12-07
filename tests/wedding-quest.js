@@ -734,6 +734,57 @@ async function sync(browser, url) {
   } finally { await a.context.close(); await b.context.close(); }
 }
 
+async function privateSignOut(browser, url) {
+  let finishLate, finishLogout, receivedLate;
+  const late = new Promise(resolve => { finishLate = resolve; });
+  const logout = new Promise(resolve => { finishLogout = resolve; });
+  const started = new Promise(resolve => { receivedLate = resolve; });
+  async function cloud(route) {
+    const request = route.request();
+    const endpoint = new URL(request.url()).pathname;
+    const reply = json => route.fulfill({ json });
+    if (endpoint === '/auth/v1/token') return reply({ access_token: 'demo', refresh_token: 'demo', expires_in: 3600 });
+    if (endpoint === '/auth/v1/logout') { await logout; return reply({}); }
+    if (endpoint.endsWith('/content.json')) return reply({ vault: { syntheticPrivate: 'test-only' } });
+    if (endpoint.endsWith('/late.json')) { receivedLate(); await late; return reply({ syntheticPrivate: true }); }
+    if (endpoint.endsWith('/object/sign/private')) {
+      return reply([{ path: 'synthetic.png', signedURL: '/object/sign/private/synthetic.png?token=fixture' }]);
+    }
+    if (endpoint.endsWith('/saves')) return reply([]);
+    return reply({ ok: true, version: 1 });
+  }
+  const { page, context } = await setup(browser, url, {}, initial, cloud);
+  try {
+    await page.evaluate(() => RaiKibaSync._signIn('test@example.invalid', 'fixture'));
+    await waitFor(page, () => window.RK_VAULT.syntheticPrivate === 'test-only');
+    const urls = await page.evaluate(() => RaiKibaSync.privateUrls(['synthetic.png']));
+    assert(urls['synthetic.png']);
+    await page.evaluate(() => {
+      const image = document.createElement('img');
+      image.dataset.pfile = 'synthetic.png';
+      image.id = 'synthetic-private-image';
+      image.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+      document.body.append(image);
+      window.latePrivate = RaiKibaSync.privateJson('late.json').then(value => ({value}), error => ({error:error.message}));
+    });
+    await started;
+    await page.locator('nav.bottom [data-page="library"]').click();
+    await page.locator('#content [data-view="settings"]').click();
+    const saved = await record(page);
+    await page.locator('[data-sync="signout"]').click();
+    assert.deepEqual(await page.evaluate(async () => ({
+      signedIn: RaiKibaSync.signedIn(), privateData: !!window.RK_PRIVATE,
+      vaultData: Object.hasOwn(RK_VAULT, 'syntheticPrivate'),
+      image: document.querySelector('#synthetic-private-image').hasAttribute('src'),
+      links: await RaiKibaSync.privateUrls(['synthetic.png'])
+    })), { signedIn:false, privateData:false, vaultData:false, image:false, links:{} });
+    assert.deepEqual(await record(page), saved);
+    finishLate();
+    assert.deepEqual(await page.evaluate(() => window.latePrivate), {error:'signed-out'});
+    console.log('PASS sign-out clears synthetic private notes, image and cached links while offline logout is pending');
+  } finally { finishLate(); finishLogout(); await context.close(); }
+}
+
 async function pwa(browser, url, oldCache, useLegacy) {
   useLegacy(true);
   const { page, context, errors } = await setup(browser, url, { serviceWorkers: 'allow' });
@@ -750,10 +801,11 @@ async function pwa(browser, url, oldCache, useLegacy) {
       await (await navigator.serviceWorker.ready).update();
     });
     await waitFor(page, () => window.workerChanged === true);
-    await page.waitForFunction(async oldCache => {
+    const nextCache = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8').match(/const CACHE='([^']+)'/)[1];
+    await page.waitForFunction(async ({oldCache,nextCache}) => {
       const keys = await caches.keys();
-      return keys.includes('bloom-zen-v1-wedding-quest-20261206w') && !keys.includes(oldCache);
-    }, oldCache, { timeout: 10000 }).catch(async error => {
+      return keys.includes(nextCache) && !keys.includes(oldCache);
+    }, {oldCache,nextCache}, { timeout: 10000 }).catch(async error => {
       throw Error(`Worker cache state: ${await page.evaluate(() => caches.keys())}`, { cause: error });
     });
     await context.setOffline(true);
@@ -862,6 +914,7 @@ async function run() {
     await januaryTraining(browser, url);
     await privatePlan(browser, url);
     await sync(browser, url);
+    await privateSignOut(browser, url);
     await pwa(browser, url, oldCache, enabled => { legacy = enabled; });
   } finally {
     await browser?.close();
