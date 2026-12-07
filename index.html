@@ -1743,7 +1743,7 @@ app.addEventListener('submit',event=>{
  }else{
   const draft=structuredClone(workoutDraft());if(!draft||draft.id!==t.id||[0,1,2].some(j=>draft.done[t.index+'-'+j]))throw Error('Your workout changed. Reopen the exercise.');
   if(wx3Items(draft).some(([n],i)=>i!==t.index&&C.norm(n)===C.norm(name)))throw Error('That exercise is already in this workout. Choose another movement.');
-  draft.replacements??={};draft.replacements[t.index]=name;for(let j=0;j<3;j++)delete draft.values[t.index+'-'+j];if(!commit(s=>s.trainingWorkoutDraft=draft))return;
+  draft.replacements??={};const original=wx3Items({...draft,replacements:undefined})[t.index][0];if(name===original)delete draft.replacements[t.index];else draft.replacements[t.index]=name;if(!Object.keys(draft.replacements).length)delete draft.replacements;for(let j=0;j<3;j++)delete draft.values[t.index+'-'+j];if(!commit(s=>s.trainingWorkoutDraft=draft))return;
  }
  trainingFeedback='';returnFromReplacement(t.returnView);
  }catch(error){document.getElementById('trainingReplacementStatus').textContent=error.message}
