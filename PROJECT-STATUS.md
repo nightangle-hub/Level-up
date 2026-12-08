@@ -6,6 +6,8 @@
 
 The original rounded exercise overview and instructional artwork remain the base. Adding a planned exercise now has its own screen; known movements hide the custom-name field, and an existing movement opens its guide without duplication. Finish appears before optional tools in normal page flow. Actual recorded sets drive counts, including extra sets. Exercise disclosure state no longer expands unrelated review panels. Existing canonical edits, XP allowances, saved records and native controls are preserved. Local synthetic checks cover three widths in both themes; physical-phone acceptance remains open. Production is unchanged.
 
+Verified staging revision `fe8979b` passed all three [CI jobs](https://github.com/nightangle-hub/Level-up/actions/runs/48003196739). Downloaded artifact `16141658183` matched its SHA-256; actual overview, partial completion and chooser phone renders were inspected. [Evidence and rollback](reports/Workout%20review%20composition.md#published-verification-and-rollback). Production main remains `7a07354`.
+
 ## Warm Lantern Studio and editable workout review, 8 December 2026
 
 [Design choice, implementation, XP rules and test evidence](reports/Lantern%20Studio%20and%20workout%20review.md).

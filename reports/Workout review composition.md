@@ -30,3 +30,10 @@ Checks cover open Tips → Review without expanded cardio, back/cancel with pres
 ## Remaining critique
 
 The native exercise selector is efficient and familiar but less discoverable than a searchable library; retain it until real library use demonstrates friction. Long custom sessions naturally scroll. A future compact performed/planned filter could help, but hiding unfinished exercises by default would make this review less trustworthy. Physical iPhone, keyboard and VoiceOver acceptance remain open. No new reward or XP policy is introduced by this refinement. Production is unchanged.
+
+
+## Published verification and rollback
+
+Staging app revision `fe8979b665a38396515291ddaf9cd7aa65817c39` passed all three [GitHub Actions jobs](https://github.com/nightangle-hub/Level-up/actions/runs/48003196739): integrated walkthrough, smoke and privacy/offline regression. Artifact `16141658183` was downloaded and verified against SHA-256 `220ba3d65da0bb6b9fec043c1750164cb1f5ac09fb84aed71543f49e6c11da8e`. Its actual 390 px light partial overview, dark exercise chooser and 320 px dark overview were inspected. The short-phone overview retains normal scrolling; the finish action and chooser controls remain unobscured. A supplementary local six-combination check explicitly verified open exercise Tips → Review does not expand cardio.
+
+A fresh synthetic-only preview is available at `http://127.0.0.1:49489/?scene=focus` while its local process is running. Open Train → Start workout → Options → Review and finish. It cannot connect to the owner's account. Production main was verified unchanged at `7a07354603224564e6bf16b0ff7b41d0451f370b`. To roll back this refinement on staging, revert `fe8979b`; the preceding app is `7010dba`. Production release and physical-phone acceptance remain unapproved/unverified.
