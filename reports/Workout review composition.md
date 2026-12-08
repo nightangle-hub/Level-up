@@ -1,5 +1,15 @@
 # Workout review composition — 8 December 2026
 
+## Optional-set and navigation follow-up
+
+The next priority addresses optional set expectations and the distinction between continuing practice and correcting records. Optional extra rows show actual counts (for example, **1 set recorded**) without a denominator. The native guide shows **Optional extra / Set 2**, without three progress dots or an implied three-set requirement. Prescribed exercises retain their original targets. The guide's existing three recording positions remain; further actual sets can still be added through the canonical record editor. No new target-setting interface, currency, XP policy or data migration is introduced.
+
+Summary rows visibly say Continue and open the original guide. The correction screen is labelled Edit recorded sets and has an explicit Workout summary return. The active summary has its own route. Browser Back/Forward restores the previously selected exercise from an in-memory UI snapshot, without storing private records or form values in browser history. Confirming an exercise choice replaces the transient chooser in history. The first exercise has one summary-return control; later exercises retain Previous alongside a summary return. Opening or navigating awards nothing.
+
+The six-combination composition test now covers extra selection/removal/re-addition, optional counts, guided labels, browser Back/Forward, correction without duplicate records, summary return, Continue later/resume and a single return control on the first exercise. It captures optional-guide and correction-list screens as well as the summary and chooser. The broader smoke check exposed a transition reading controls belonging to an already removed extra; the field reader now ignores removed items, and the focused suite includes that regression. Existing record correction/date/XP checks remain required.
+
+Actual 390 px optional guide and 320 px correction renders were inspected. The layout retains the original hierarchy and tap targets; no new cards or competing progress panels were added. Physical iPhone keyboard, gesture and VoiceOver acceptance remains open. A session XP receipt and repeat-workout feature remain deferred.
+
 ## Owner photographs: retain and improve
 
 Keep the original forest green/parchment palette, serif heading, rounded exercise rows, clear set counts, direct return to an exercise, original instructional illustrations, native rep controls and ring rest timer. The review remains an overview of the workout; the canonical record editor remains the place for correcting performed sets.

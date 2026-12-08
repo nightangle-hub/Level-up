@@ -1,5 +1,9 @@
 # RaiKiba | Shared project status
 
+## Optional sets and predictable review navigation, 8 December 2026
+
+Optional gym extras now show actual recorded-set counts rather than an invented three-set target. The original guided screen labels these as optional and removes the three-dot requirement; prescribed exercises retain their targets. Summary rows explicitly continue an exercise; Edit recorded sets is a distinct correction screen with a labelled return. Browser Back/Forward, chooser confirmation, Continue later/resume and empty-extra removal use the same summary path. Existing artwork, data schema, record IDs and XP rules remain intact. [Implementation, evidence and limits](reports/Workout%20review%20composition.md#optional-set-and-navigation-follow-up). Production is unchanged.
+
 ## Owner-photo workout review refinement, 8 December 2026
 
 [Composition decisions, matched renders, checks and remaining critique](reports/Workout%20review%20composition.md).
