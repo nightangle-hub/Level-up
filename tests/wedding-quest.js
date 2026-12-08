@@ -526,67 +526,16 @@ async function dailySleep(browser, url) {
   }finally{await context.close()}
 }
 
-async function everydayMeals(browser, url) {
-  const stockItems=[['shelled edamame',300,'g'],['broccoli',300,'g'],['rice',500,'g'],['garlic clove',4,'pieces'],['soy sauce',50,'ml'],['olive oil',50,'ml']]
-    .map(([name,amount,unit],i)=>({name,amount,unit,id:'meal-stock-'+i,precision:'exact'}));
-  const oldToast={id:'old-toast',draftKey:'tomato-egg-toast',title:'Tomato eggs on toast',servings:'1 person',
-    ingredients:['2 eggs','100 g tomatoes','2 slices wholemeal bread'],steps:['Cook eggs and tomatoes. Serve with toast.'],
-    createdAt:'2026-12-05T00:00:00Z'};
-  const {page,context,errors}=await setup(browser,url,{}, {...initial,stockItems,userRecipes:[oldToast]});
-  try {
-    await page.locator('nav.bottom [data-view="dinner"]').click();
-    await page.getByRole('button',{name:'Food tools',exact:true}).click();
-    await page.getByRole('button',{name:'Everyday meals',exact:true}).click();
-    assert.equal(await page.locator('.everyday-meal').count(),18);
-    assert.doesNotMatch(await page.locator('.everyday-meal').allTextContents().then(cards=>cards.join(' ')), /\btoast\b/i);
-    assert.match(await page.locator('.everyday-meal').first().innerText(),/Broccoli and edamame rice bowl.*No known stock gaps/s);
-    const filter=page.getByLabel('Show',{exact:true});
-    await filter.selectOption('ready');
-    assert.equal(await page.locator('.everyday-meal').count(),1);
-    assert.match(await page.locator('.everyday-meal').first().innerText(),/Broccoli and edamame/);
-    await filter.selectOption('breakfast');
-    assert.equal(await page.locator('.everyday-meal').count(),3);
-    await page.locator('.everyday-meal').filter({hasText:'Smoky tomato eggs and crispy potatoes'})
-      .getByRole('button',{name:'View recipe'}).click();
-    assert.match(await page.locator('#content').innerText(), /180 g potato.*smoked paprika.*golden/s);
-    await page.getByRole('button',{name:'Back to Everyday meals'}).click();
-    await filter.selectOption('all');
-    const openOats=()=>page.locator('.everyday-meal').filter({hasText:'Apple and yoghurt oats'}).getByRole('button',{name:'View recipe'}).click();
-    await openOats();
-    assert.match(await page.locator('#content').innerText(),/40 g rolled oats/);
-    await page.getByRole('button',{name:'Save and cook'}).click();
-    await page.getByRole('button',{name:'Log meal as cooked'}).waitFor();
-    await page.locator('nav.bottom [data-view="dinner"]').click();
-    await page.getByRole('button',{name:'Food tools',exact:true}).click();
-    await page.getByRole('button',{name:'Everyday meals',exact:true}).click();
-    await openOats();
-    await page.getByRole('button',{name:'Open saved recipe'}).click();
-    const recipes=(await record(page)).userRecipes.filter(recipe=>recipe.draftKey==='apple-yoghurt-oats');
-    assert.equal(recipes.length,1);
-    await page.evaluate(()=>{
-      const state=JSON.parse(localStorage.getItem('bloom-zen-v1'));
-      state.userRecipes.find(recipe=>recipe.draftKey==='apple-yoghurt-oats').ingredients[0]='45 g rolled oats';
-      localStorage.setItem('bloom-zen-v1',JSON.stringify(state));
-    });
-    await page.reload();
-    await page.locator('nav.bottom [data-view="dinner"]').click();
-    await page.getByRole('button',{name:'Food tools',exact:true}).click();
-    await page.getByRole('button',{name:'Everyday meals',exact:true}).click();
-    await openOats();
-    assert.match(await page.locator('#content').innerText(),/45 g rolled oats/);
-    await page.locator('nav.bottom [data-view="dinner"]').click();
-    await page.getByRole('button',{name:'Food tools',exact:true}).click();
-    await page.getByRole('button',{name:'Cook from your pantry',exact:true}).click();
-    assert.doesNotMatch(await page.locator('#content').innerText(), /Tomato eggs on toast/);
-    assert((await record(page)).userRecipes.some(recipe=>recipe.id===oldToast.id));
-    const stocked=page.locator('.wedding-meal').filter({hasText:'Broccoli and edamame rice bowl'});
-    await stocked.getByRole('button',{name:'Open recipe'}).click();
-    await page.getByRole('button',{name:'Save and cook'}).click();
-    await page.getByRole('button',{name:'Log meal as cooked'}).waitFor();
-    assert.deepEqual(errors,[]);
-    console.log('PASS 18 toast-free everyday recipes, stock ranking, saved edits and preserved old recipe');
-  } finally {await context.close()}
+async function everydayMeals(browser,url){
+ const {page,context,errors}=await setup(browser,url,{}, {...initial,stockItems:[],userRecipes:[{id:'old-toast',draftKey:'tomato-egg-toast',title:'Tomato eggs on toast',servings:'1 person',ingredients:['2 eggs','100 g tomatoes','2 slices wholemeal bread'],steps:['Cook eggs and tomatoes. Serve with toast.'],createdAt:'2026-12-05T00:00:00Z'}]});
+ try{
+  await page.locator('nav.bottom [data-view="dinner"]').click();await page.locator('.food-mood-filter>summary').click();await page.getByRole('button',{name:'Everyday meals',exact:true}).click();
+  assert.equal((await record(page)).userRecipes.filter(r=>BloomEverydayKeys.has(r.draftKey)).length,18);
+  await page.locator('#recipeSearch').fill('Apple and yoghurt');await page.locator('.dinner-result').filter({hasText:'Apple and yoghurt oats'}).getByRole('button',{name:'Open recipe',exact:true}).click();assert.match(await page.locator('#content').innerText(),/40 g rolled oats/);assert.equal(await page.locator('.food-recipe-page>.recipe-picture img').count(),1);
+  const recipe=(await record(page)).userRecipes.find(r=>r.draftKey==='apple-yoghurt-oats');await page.evaluate(id=>{const s=JSON.parse(localStorage.getItem('bloom-zen-v1'));s.userRecipes.find(r=>r.id===id).ingredients[0]='45 g rolled oats';localStorage.setItem('bloom-zen-v1',JSON.stringify(s))},recipe.id);await page.reload();await page.locator('nav.bottom [data-view="dinner"]').click();await page.locator('.food-mood-filter>summary').click();await page.locator('#recipeSearch').fill('Apple and yoghurt');await page.locator('.dinner-result').filter({hasText:'Apple and yoghurt oats'}).getByRole('button',{name:'Open recipe',exact:true}).click();assert.match(await page.locator('#content').innerText(),/45 g rolled oats/);assert.equal((await record(page)).userRecipes.filter(r=>r.draftKey==='apple-yoghurt-oats').length,1);assert((await record(page)).userRecipes.some(r=>r.id==='old-toast'));assert.deepEqual(errors,[]);console.log('PASS Everyday recipes integrated once with pictures, saved edits, search and preserved old recipe');
+ }finally{await context.close()}
 }
+const BloomEverydayKeys=new Set(['apple-yoghurt-oats','chickpea-crunch-wrap','ginger-salmon-tray','lentil-spinach-pasta','lemon-chicken-rice','white-bean-tomato-couscous','smoky-tomato-egg-potatoes','banana-peanut-oats','white-bean-cucumber-bowl','egg-cabbage-wrap','ginger-chicken-bok-choy','chickpea-tomato-noodles','tofu-spinach-noodle-soup','chicken-mushroom-pasta','salmon-cucumber-rice','broccoli-edamame-rice','lentil-tomato-potato','cabbage-egg-noodles']);
 
 async function sectionNavigation(browser, url) {
   const {page,context,errors}=await setup(browser,url,{viewport:{width:320,height:650}});
@@ -603,14 +552,14 @@ async function sectionNavigation(browser, url) {
     await nav.locator('[data-tab="food"]').click();
     assert.equal(await page.locator('#content [data-action="back"]').count(),0);
     await page.getByRole('button',{name:'Food tools',exact:true}).click();
-    await page.getByRole('button',{name:'Everyday meals',exact:true}).click();
-    const details=page.locator('.everyday-meal').last().getByRole('button',{name:'View recipe'});
+    await page.getByRole('button',{name:'Cook from your pantry',exact:true}).click();
+    const details=page.locator('.wedding-meal').last().getByRole('button',{name:'Open recipe'});
     await details.scrollIntoViewIfNeeded();
     const y=await page.evaluate(()=>scrollY);
     await details.evaluate(button=>button.click());
     assert.equal(await page.evaluate(()=>scrollY),0);
     assert.equal(await current().getAttribute('data-tab'),'food');
-    await page.getByRole('button',{name:'Back to Everyday meals',exact:true}).click();
+    await page.getByRole('button',{name:'Back to Cook from your pantry',exact:true}).click();
     await page.waitForFunction(start=>Math.abs(scrollY-start)<3,y);
     assert(await details.evaluate(button=>button===document.activeElement));
     assert(Math.abs(await page.evaluate(()=>scrollY)-y)<3);

@@ -1,5 +1,9 @@
 # RaiKiba | Master product blueprint
 
+## Owner Everyday meals integration and similarity correction (9 December 2026)
+
+Everyday meals belong in the main recipe collection, with matching dish artwork and an optional Everyday filter. Use the existing recipe, cooking, shopping and editing paths. Preserve saved edits, uploaded pictures, earned progression and record IDs; never duplicate an existing saved recipe during catalogue integration. Similar built-in dishes should share a collection card with optional variations, rather than crowd the list with near-identical meals. Keep genuinely different dishes distinct, and do not automatically group or overwrite personalised versions. Warn on closely matching new imports; a deliberate separate version remains possible. Preserve deletion choices after the one-time integration. Production remains unchanged.
+
 ## Owner recipe-entry consolidation (9 December 2026)
 
 Use two entry choices: Get meal ideas and Add a recipe. Paste, photo extraction and manual entry share one editable review and the existing save path. Essential fields precede optional pictures, tags, notes and revision destination. Keep drafts in device memory across navigation and clear them on account transitions; do not promise reload persistence. Copy the current request directly, with additional instructions preserved separately. Meal ideas explore broadly by default; recorded stock is opt-in, quantities stay honest, sources need real direct links, and adapted timings need qualification. Preserve historical recipes, art, activity and XP. Warn before duplicate saves and allow an explicit separate version. Do not silently merge personal records. Mocked extraction and format tests must never be described as live AI verification. Production remains unchanged.

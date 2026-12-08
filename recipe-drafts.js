@@ -118,6 +118,8 @@ const everyday=[
  key,title,occasion,schemaVersion:1,servings:'1 person',ingredients,steps,notes,
  source:'RaiKiba everyday meals',artworkId:''
 }));
-const artwork=[...drafts.map(r=>({id:r.key,title:r.title})),{id:'garlic-edamame',title:'Garlic-fried edamame'}];
+const families={'apple-yoghurt-oats':'fruit-oats','banana-peanut-oats':'fruit-oats','lemon-chicken-rice':'chicken-rice','ginger-chicken-bok-choy':'chicken-rice','ginger-salmon-tray':'salmon-rice','salmon-cucumber-rice':'salmon-rice','lentil-spinach-pasta':'tomato-legume-pasta','chickpea-tomato-noodles':'tomato-legume-pasta','white-bean-tomato-couscous':'lemon-bean-bowl','white-bean-cucumber-bowl':'lemon-bean-bowl'};
+for(const r of everyday){r.family=families[r.key]||r.key;r.artworkId=r.key;r.notes='Total time: '+r.occasion.split(' · ')[0]+'. '+r.notes;}
+const artwork=[...everyday.map(r=>({id:r.key,title:r.title,src:'assets/recipes/everyday-'+r.key+'-v1.jpg'})),...drafts.map(r=>({id:r.key,title:r.title})),{id:'garlic-edamame',title:'Garlic-fried edamame'}];
 root.BloomRecipeDrafts={drafts,artwork,provenance,everyday};
 })(window);

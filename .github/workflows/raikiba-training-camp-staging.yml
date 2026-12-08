@@ -104,6 +104,7 @@ jobs:
       - run: RAIKIBA_COMPLETE_FOOD_PREVIEW=1 node tests/iphone.cjs
       - run: node tests/food-focused.cjs
       - run: node tests/recipe-entry.cjs
+      - run: node tests/everyday-library.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -112,3 +113,4 @@ jobs:
             iphone-review/
             food-focused-review/
             recipe-entry-review/
+            everyday-library-review/

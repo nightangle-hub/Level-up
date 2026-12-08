@@ -1,5 +1,9 @@
 # RaiKiba | Shared project status
 
+## Everyday meals in the main collection, 9 December 2026
+
+The owner requested Everyday meals in the shared recipe list, matching pictures and fewer similar recipes. The 18 built-in Everyday dishes now use canonical saved recipes and the same native cooking/editing/shopping path. Five curated pairs share collection cards, giving 13 main Everyday cards; optional Variations retain distinct ingredients and methods. Edited versions stay independently visible. An Everyday filter and existing recipe search sit inside optional filters. Long groups reveal more recipes on demand. The separate Food tools entry is removed. One-time integration skips existing matches and respects subsequent deletion. All 18 new illustrations are additive; original artwork remains unchanged. [Implementation, evidence, art prompts and limitations](reports/Everyday%20recipe%20collection.md). Verification/private preview publication are in progress. Production is unchanged.
+
 ## Unified recipe entry and meal ideas, 9 December 2026
 
 Verified and published: app `140416a` passed all four [CI jobs](https://github.com/nightangle-hub/Level-up/actions/runs/48082457443). All twelve integrated scripts also passed locally after the CI browser installation delay. Downloaded artifact `16175944158` matched SHA-256 `a17b27a4d00debf4e339ecd69db2b4c92bfae701bcfc7b100afb883a9e2b8d7f`; actual filter, Add a recipe and review renders were inspected. The [private iPhone preview](https://raikiba-iphone-staging-20261208.gameropzd.chatgpt.site) now serves hosted source `b942085`, deployment `appgdep_6b181640a0088191a4f34f13c0ecb0c0` succeeded. Exact-package entry, Food/sample preservation, workout correction, Looks privacy and Lantern checks passed. AI response tests are local mocks; live authenticated extraction/OCR and physical iPhone acceptance are not claimed. Production main remains `7a07354`. Rollback: revert `140416a` on staging.

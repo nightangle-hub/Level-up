@@ -108,10 +108,17 @@ function todayDinner(rows, plannedId, recentIds){
 }
 function recipeSignature(r){return JSON.stringify([norm(r.servings),r.ingredients.map(norm).sort(),r.steps.map(norm)])}
 function sameRecipe(a,b){return !!(a?.ingredients?.length&&b?.ingredients?.length&&a?.steps?.length&&b?.steps?.length)&&recipeSignature(a)===recipeSignature(b)}
+function similarRecipe(a,b,core){
+ if(sameRecipe(a,b))return true;
+ const names=r=>new Set((r.ingredients||[]).map(line=>core.parse(line)).filter(i=>!i.optional&&!/^(?:water|salt|pepper|(?:olive |neutral )?oil|garlic|ginger|lemon wedge)\b/i.test(i.name)).map(i=>norm(i.name).replace(/\b(?:cooked|canned|drained|chopped|sliced|fresh|frozen)\b/g,'').replace(/\s+/g,' ').trim()));
+ const aa=names(a),bb=names(b);if(Math.min(aa.size,bb.size)<2)return false;const overlap=[...aa].filter(x=>bb.has(x)).length/new Set([...aa,...bb]).size;if(overlap<.75)return false;
+ const words=r=>new Set((r.steps||[]).join(' ').toLowerCase().match(/[a-z]{4,}/g)||[]),x=words(a),y=words(b),method=[...x].filter(w=>y.has(w)).length/Math.max(1,new Set([...x,...y]).size);
+ return method>=.5||(norm(a.title)===norm(b.title)&&overlap>=.75);
+}
 function mealIdeaPrompt({request='',occasion='any',styles=[],useStock=false,stock=[],preferences=[],extra=''}){
  const rules='Find 3 genuinely different, tasty, low-effort meal ideas matching my request. Vary the main ingredients and format, not just the sauce or cuisine label. Search accessible recipe sources; give a direct recipe URL for each. Do not invent links or claim to have watched inaccessible videos. Social recipes are welcome when verifiable, but do not restrict the search to a platform. Give one short line per idea: dish, appeal, honest total prep + cooking time, and source. State shortcuts such as precooked rice. Quick means at most 10 minutes total; say when a dish needs longer. No full recipes yet; wait for my choice.\n\nAfter I choose, return one complete recipe: Title, Source link, Servings, Total time, Ingredients (quantities), Method (numbered steps), Storage, and brief Changes if adapted. Keep adaptations distinct from the source; do not claim source timings apply to them. Finish with an Image prompt for a matching soft watercolour dish on ivory, without text.';
  const pantry=stock.filter(s=>s.amount!==0).map(s=>s.name+' ('+(typeof s.amount==='number'&&s.unit&&s.unit!=='unknown'?s.amount+' '+s.unit+(s.precision&&s.precision!=='exact'?' · '+s.precision:''):s.descriptor||s.level||'quantity unknown')+')').join('; ');
  return rules+'\n\nMy request: '+(request.trim()||'Something tasty, easy and varied')+'\nMeal: '+occasion+(styles.length?'\nStyle: '+styles.join(', '):'')+'\nPreferences: '+(preferences.length?preferences.map(p=>p.kind+': '+p.value).join('; '):'Low effort; usually seafood, eggs or tofu rather than chicken or beef.')+'\n'+(useStock?(pantry?'Use what I have where useful, but offer varied meals and name any additional ingredients. Recorded stock: '+pantry:'I asked to use my stock, but none is recorded. Ask what I have; do not invent it.'):'Explore freely. Do not anchor every idea to my recorded pantry or impose an arbitrary new-ingredient limit.')+(extra.trim()?'\nAdditional instructions: '+extra.trim():'');
 }
-return {norm,stockList,priceSummary,pantryMeals,resolvePantrySwap,todayDinner,availability,recipeMinutes,recipeSignature,sameRecipe,mealIdeaPrompt};
+return {norm,stockList,priceSummary,pantryMeals,resolvePantrySwap,todayDinner,availability,recipeMinutes,recipeSignature,sameRecipe,similarRecipe,mealIdeaPrompt};
 });
