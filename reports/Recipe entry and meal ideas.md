@@ -28,4 +28,10 @@ What works: one source field, one review/save path, calmer field order and optio
 
 ## Release state
 
-Staging verification/publication pending. Production main remains `7a07354603224564e6bf16b0ff7b41d0451f370b`. Previous app `ad26100`; previous hosted source `37610fb04aa29a19dcd332be233624fa27d2951f`. Roll back the unified entry change on staging to restore the preceding presentation; records remain compatible.
+App `140416ae49a39130c45b4d3b3589a6b5c507cc4c` passed all four [staging CI jobs](https://github.com/nightangle-hub/Level-up/actions/runs/48082457443): integrated walkthrough, iPhone/WebKit, privacy/backup/offline regression and smoke. Browser installation delayed three runners; all twelve integrated walkthrough scripts were also executed locally and passed, alongside local Food, recipe-entry, smoke and privacy checks.
+
+Downloaded iPhone artifact `16175944158` matched SHA-256 `a17b27a4d00debf4e339ecd69db2b4c92bfae701bcfc7b100afb883a9e2b8d7f`. Actual published narrow filter, Add a recipe and review renders were inspected. The six-combination recipe-entry evidence explicitly identifies the AI transport as mocked. The exact static package passed Food/sample preservation, recipe entry/current requests/drafts/metadata, native workout correction, Looks privacy and Lantern checks. Both themes were rendered and inspected.
+
+Published to the [existing owner-only iPhone preview](https://raikiba-iphone-staging-20261208.gameropzd.chatgpt.site) on 9 December 2026 (Sydney), hosted source `b942085099cfe75eeb1d7a4593ae019dac15ed6b`. Deployment `appgdep_6b181640a0088191a4f34f13c0ecb0c0`, version `appgprj_6b17d467fdfc81919bb154db396ed637~appgver_7a72208194f481919c917d6f28083c8a`, succeeded. This remains an account-isolated synthetic preview with no service worker. Live AI/OCR and physical iPhone acceptance remain open.
+
+Production main remains `7a07354603224564e6bf16b0ff7b41d0451f370b`. Previous app `ad26100`; previous hosted source `37610fb04aa29a19dcd332be233624fa27d2951f`. Roll back staging commit `140416a` to restore the preceding presentation; records remain compatible.
