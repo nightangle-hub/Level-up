@@ -8,7 +8,7 @@ Five intentionally curated pairs share cards: apple/banana oats, the chicken ric
 
 ## Data and duplicate protection
 
-`everydayLibraryV1` marks the completed one-time integration. Existing draft keys and matching content are reused; saved edits, photos, history, cooked records and stock are retained. Existing Everyday records without a picture receive their new matching catalogue artwork; uploaded pictures and custom art stay authoritative. Once integrated, deleting a recipe does not cause it to return on the next load. This uses the existing JSON save/backup/sync payload and introduces no database migration or second ledger.
+`everydayLibraryV1` marks the completed one-time integration. Existing draft keys and matching content are reused; saved edits, photos, history, cooked records and stock are retained. Unmodified Everyday records without a picture receive their matching catalogue artwork. Personalised dishes are not assigned a potentially mismatched illustration; uploaded pictures and custom art stay authoritative. Once integrated, deleting a recipe does not cause it to return on the next load. This uses the existing JSON save/backup/sync payload and introduces no database migration or second ledger.
 
 The existing duplicate-save notice now also detects close matches using ingredient identity and method overlap, with conservative thresholds and an explicit separate-version choice. This is a warning, not proof of identity. It never deletes or merges personal records. Catalogue integration reuses close matches instead of adding a second copy. Curated presentation families apply to unmodified built-in recipes; they are not a general automatic classifier for a personal collection.
 
