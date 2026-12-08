@@ -22,6 +22,10 @@ Visual inspection found that the replacement chooser's inherited primary button 
 
 `tests/personal-moments.cjs` captures six width/theme combinations, the three earned reward screens and a normal-motion personal milestone video. Existing guided workout, flexible-workout, integrated, privacy/offline and smoke checks remain required. Recommendation: retain this as a staging experiment. The next owner acceptance is emotional and ergonomic: is the milestone welcome, is a favourite quicker to find, and can the owner leave/revisit screens comfortably?
 
+## Published follow-up evidence
+
+Published revision `ab3992f` passed all three [CI jobs](https://github.com/nightangle-hub/Level-up/actions/runs/47961411816): walkthrough, regression and smoke. Downloaded artifact `16124520972` matches SHA-256 `e949668814cddb0e8188279dd5acd334cf9ad3f5fd14c27c04e46a315ac027b6`; the narrow Dawn, Lantern, personal-milestone and replacement renders were inspected. The first evidence pass caught a screenshot before its decoded art had painted. Capture now waits two animation frames; the regenerated 320 px light-theme Dawn render includes both the earned seal and Moss. This changed the capture timing, not the product artwork. The exact source tree was matched between the local checkout and staging. Production remains at `7a07354603224564e6bf16b0ff7b41d0451f370b`.
+
 ## What works
 
 The original exercise picture, large rep controls, single Done action and ring rest timer remain the strongest part of RaiKiba. They keep the decision and action together. Original paper/forest colours, Lora headings, food photography and interactive Moss still provide a consistent visual base. Native Food and Looks remain independently accessible. Their on-screen Back controls preserve food filters and restore the originating Looks control. Native records, XP limits, undo, backup, earned chapter receipts and privacy boundaries remain authoritative.
