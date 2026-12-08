@@ -12,7 +12,7 @@
     const grouped=new Map();
     for(const log of logs){
       const moves=Object.hasOwn(routines,log.homeRoutine)&&routines[log.homeRoutine].moves;
-      if(!moves||log.homeExtra||log.voided||log.kind!=='set'||log.date<start||log.date>today)continue;
+      if(!moves||log.voided||log.kind!=='set'||log.date<start||log.date>today)continue;
       const key=log.date+'/'+log.homeRoutine;
       if(!grouped.has(key))grouped.set(key,{date:log.date,routine:log.homeRoutine,moves,slots:new Map()});
       const slot=log.homeSlot===undefined?moves.findIndex(([name])=>name===log.exercise):log.homeSlot;
