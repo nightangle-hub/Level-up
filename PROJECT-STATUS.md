@@ -1,5 +1,9 @@
 # RaiKiba | Shared project status
 
+## Unified recipe entry and meal ideas, 9 December 2026
+
+The owner approved proceeding and testing after supplying actual ChatGPT search output showing pantry fixation, repetitive ideas and weak source attribution. Two entry choices now share one recipe review: Get meal ideas and Add a recipe. Copy uses current fields; pantry use is optional and includes quantities. Text, photo AI and manual input share the existing save path, with draft retention across navigation, optional artwork/tags, duplicate warnings and account-transition clearing. Filter spacing and stable action placement are corrected. A known identical sample twin is consolidated only in the synthetic browse presentation; records and references remain intact. [Implementation, evidence and limitations](reports/Recipe%20entry%20and%20meal%20ideas.md). Verification and staging preview publication are in progress. Production is unchanged.
+
 ## Focused Food implementation, 8 December 2026
 
 Verified and published 9 December (Sydney): app `ad26100` passed all four [CI jobs](https://github.com/nightangle-hub/Level-up/actions/runs/48065280712). Downloaded artifact `16168664515` matched SHA-256 `f4372a4386a134e6996096e88ac3fa606748b6d36d11771b74d0a7e92d47e416`; actual recipe, browse and saved-state renders were inspected. The [existing private iPhone preview](https://raikiba-iphone-staging-20261208.gameropzd.chatgpt.site) now serves hosted source `37610fb`, deployment `appgdep_6b18008dece48191806eed2d700d56a8` succeeded. Exact-package Food, workout correction, Looks privacy and Lantern checks passed. The untouched old sample recipe upgrades once with history; edited recipes, stock and training are preserved. Physical iPhone acceptance of this Food change remains open. Production main remains `7a07354`.

@@ -801,7 +801,7 @@ if(e.target.id==='purchaseForm'){
 }
 if(e.target.id==='recipePaste'){
  e.preventDefault();stagedPaste=String(new FormData(e.target).get('json')||'');
- try{const parsed=BloomRecipeResponse.parse(stagedPaste,BloomCore);parsed.importFingerprint=JSON.stringify([parsed.title,parsed.servings,parsed.ingredients,parsed.steps,parsed.notes,parsed.derivedFromRecipeId]);if(state.userRecipes.some(r=>r.importFingerprint===parsed.importFingerprint))throw Error('This exact recipe import was already saved. Open it in your library.');if(parsed.derivedFromRecipeId){if(!state.userRecipes.some(r=>r.id===parsed.derivedFromRecipeId))throw Error('Linked recipe not found; import as a new recipe from the library.');editingId=parsed.derivedFromRecipeId;}
+ try{const parsed=BloomRecipeResponse.parse(stagedPaste,BloomCore);parsed.importFingerprint=JSON.stringify([parsed.title,parsed.servings,parsed.ingredients,parsed.steps,parsed.notes,parsed.derivedFromRecipeId]);if(parsed.derivedFromRecipeId){if(!state.userRecipes.some(r=>r.id===parsed.derivedFromRecipeId))throw Error('Linked recipe not found; import as a new recipe from the library.');editingId=parsed.derivedFromRecipeId;}
  let existing=state.userRecipes.find(x=>x.id===editingId);
  pendingRecipe=parsed;
  view='recipe-editor';render();
@@ -1970,7 +1970,7 @@ render=function(){
   const button=content.querySelector('[data-action="back"]'),previous=mealTrail.at(-1);
   if(button){
    const target=previous?.view||'';
-   const title={dinner:'Food',recipes:'Food',training:'Train',beauty:'Looks','dinner-request':'Recipe request'}[target];
+   const title={dinner:'Food',recipes:'Food',training:'Train',beauty:'Looks','dinner-request':'Get meal ideas'}[target];
    const label=title||(target.startsWith('user-recipe-')?'Recipe':target?(previous.title||'Previous page'):
     state.page==='library'?'More':state.page==='week'?'Week':'Today');
    button.classList.add('section-back');
@@ -2053,7 +2053,7 @@ const stockPrompt='List the visible food in my fridge/pantry photos for RaiKiba.
 function ensureMeals(){
  if(state.mealsReadyV1||storageBlocked)return;
  commit(s=>{
-  const missing=BloomRecipeDrafts.drafts.filter(d=>!s.userRecipes.some(r=>r.draftKey===d.key||C.norm(r.title)===C.norm(d.title)));
+  const missing=BloomRecipeDrafts.drafts.filter(d=>!s.userRecipes.some(r=>r.draftKey===d.key||C.norm(r.title)===C.norm(d.title)||F.sameRecipe(r,d)));
   if(s.userRecipes.length+missing.length>500)throw Error('Recipe limit reached; export a backup before adding the prepared recipes.');
   if(persistedRaw&&!localStorage.getItem(KEY+'-before-meals-v1'))localStorage.setItem(KEY+'-before-meals-v1',persistedRaw);
   for(const d of missing){const r=C.recipe(JSON.stringify(d));s.userRecipes.push({id:C.id(),...r,notes:cookingNotes(r.notes),draftKey:d.key,artworkId:d.key,origin:BloomRecipeDrafts.provenance,source:BloomRecipeDrafts.provenance,history:[],status:'personal recipe'})}
@@ -3296,6 +3296,65 @@ document.addEventListener('click',event=>{
  const back=event.target.closest('[data-food-return]');if(back){event.preventDefault();event.stopImmediatePropagation();const destination=back.dataset.foodReturn;if(!rkNavigationReturn(destination)){view=destination;render()}return}
  const review=event.target.closest('[data-food-stock-review]');if(review){event.preventDefault();event.stopImmediatePropagation();if(cookDraft?.mealId===review.dataset.foodStockReview){view='cook-review';render()}return}
 },true);
+
+/* One entry flow, disposable device-memory drafts, and explicit duplicate review. */
+let foodIdeaUseStock=false,foodIdeaExtra='',foodEntryAccountReset=false;const foodEditorDrafts=new Map();
+function rememberFoodEntry(){
+ if(foodEntryAccountReset)return;
+ const request=document.getElementById('foodIdeaForm');if(request){craving=request.elements.request.value;mealOccasion=request.elements.occasion.value;foodIdeaUseStock=request.elements.useStock.checked;foodIdeaExtra=request.elements.extra.value}
+ const paste=document.getElementById('recipeJSON');if(paste)stagedPaste=paste.value;
+ const form=document.getElementById('recipeForm');if(!form)return;
+ const fd=new FormData(form),key=form.dataset.entryContext||editingId||'new';
+ foodEditorDrafts.set(key,{...(pendingRecipe||{}),title:String(fd.get('title')||''),servings:String(fd.get('servings')||''),ingredients:String(fd.get('ingredients')||'').split('\n'),steps:String(fd.get('steps')||'').split('\n'),notes:String(fd.get('notes')||''),moods:fd.getAll('recipeMood'),artworkId:String(fd.get('artworkId')||''),image:recipeImageForSave()});
+}
+function foodEntryTabs(current){return `<nav class="new-recipe-strip food-entry-tabs" aria-label="Recipe entry"><button type="button" data-food-entry="dinner-request" ${current==='dinner-request'?'aria-current="page"':''}>Get meal ideas</button><button type="button" data-food-entry="recipe-paste" ${current!=='dinner-request'?'aria-current="page"':''}>Add a recipe</button></nav>`}
+makeMealPrompt=function(){return F.mealIdeaPrompt({request:craving,occasion:mealOccasion,styles:[...styleChips],useStock:foodIdeaUseStock,stock:state.stockItems,preferences:state.confirmedPreferences,extra:foodIdeaExtra})};
+dinnerRequestView=function(){return `<section class="food-entry-page">${foodHeader('Get meal ideas')}${foodEntryTabs('dinner-request')}<form id="foodIdeaForm"><label for="foodIdeaRequest">What would you fancy?</label><textarea id="foodIdeaRequest" name="request" rows="3" maxlength="1500" placeholder="Something tasty, lazy and quick">${escape(craving)}</textarea><details class="food-entry-options"><summary>Preferences · optional</summary><label>Meal<select name="occasion">${['any','breakfast','lunch','dinner','snack'].map(x=>`<option ${mealOccasion===x?'selected':''}>${x}</option>`).join('')}</select></label><label class="food-entry-check"><input type="checkbox" name="useStock" ${foodIdeaUseStock?'checked':''}>Use what I have</label><div class="style-chips" role="group" aria-label="Optional style">${STYLE_CHIPS.map(c=>`<button type="button" data-food-style="${escape(c)}" aria-pressed="${styleChips.has(c)}">${escape(c)}</button>`).join('')}</div><label>Anything else?<textarea name="extra" rows="2" maxlength="2000" placeholder="Optional preferences or instructions">${escape(foodIdeaExtra)}</textarea></label></details><button type="submit" class="camp-primary">Copy request for ChatGPT</button><p class="capture-note">Choose an idea in ChatGPT, then bring back its complete recipe.</p><p id="dinnerCopyStatus" role="status">${escape(dinnerCopyStatus)}</p><details class="food-entry-options"><summary>View request</summary><textarea id="dinnerRequestText" rows="8" readonly aria-label="Generated meal request">${escape(makeMealPrompt())}</textarea></details></form></section>`};
+const beforeRecipeEntryDetail=detailView;
+detailView=function(v){
+ if(v==='recipe-paste')return `<section class="food-entry-page">${foodHeader('Add a recipe')}${foodEntryTabs(v)}<form id="recipePaste"><label for="recipeJSON">Paste your recipe</label><textarea id="recipeJSON" name="json" rows="5" maxlength="100000" placeholder="Title, ingredients and method — plain text or JSON" required>${escape(stagedPaste)}</textarea><button type="submit" class="camp-primary">Review recipe</button><p class="capture-note">Nothing is saved until you review it.</p></form><button type="button" class="camp-link" data-food-manual>Enter manually</button></section>`;
+ if(v==='recipe-editor'&&!editingId&&foodEditorDrafts.has('new'))pendingRecipe=foodEditorDrafts.get('new');
+ let html=beforeRecipeEntryDetail(v);const t=document.createElement('template');t.innerHTML=html;
+ if(v==='dinner'){t.content.querySelectorAll('.food-browse-toolbar>[data-view="dinner-request"]').forEach(b=>b.dataset.view='recipe-paste');
+  // Only consolidate the known sample twin in account-isolated previews. All saved records stay intact.
+  if(window.RAIKIBA_SYNC_CONFIG?.url==='https://preview.invalid'){const sample=state.userRecipes.find(r=>r.id==='preview-tofu');if(sample)for(const r of state.userRecipes){if(r.id!==sample.id&&r.draftKey==='garlic-tofu-bowl'&&F.sameRecipe(sample,r)){const card=t.content.querySelector('[data-view="user-recipe-'+CSS.escape(r.id)+'"]')?.closest('.dinner-result');let heading=card?.previousElementSibling;while(heading&&!heading.matches('h2'))heading=heading.previousElementSibling;card?.remove();if(heading){let next=heading.nextElementSibling,count=0;while(next?.matches('.dinner-result')){count++;next=next.nextElementSibling}const badge=heading.querySelector('.dinner-count');if(badge)badge.textContent=String(count)}}}}
+ }
+ if(v==='food-tools')t.content.querySelector('[data-view="dinner-request"]')?.remove();
+ if(v!=='recipe-editor')return t.innerHTML;
+ t.content.querySelector('.new-recipe-strip')?.remove();t.content.querySelector('.micro')?.remove();
+ const h=t.content.querySelector('h1');if(h)h.textContent=editingId?'Edit recipe':'Review recipe';
+ const form=t.content.querySelector('#recipeForm');if(!form)return t.innerHTML;
+ const key=editingId||'new',draft=foodEditorDrafts.get(key);form.dataset.entryContext=key;form.className='recipe-form food-review-form';t.content.querySelectorAll('.notice').forEach(n=>{if(n.textContent.startsWith('Reviewed import:'))n.remove()});
+ if(draft){for(const [name,value]of Object.entries({title:draft.title,servings:draft.servings,ingredients:draft.ingredients.join('\n'),steps:draft.steps.join('\n'),notes:draft.notes})){const field=form.querySelector('[name="'+name+'"]');if(field?.matches('textarea'))field.textContent=value;else field?.setAttribute('value',value)}}
+ const more=document.createElement('details');more.className='food-entry-options food-recipe-extras';more.innerHTML='<summary>Picture, tags and notes · optional</summary>';
+ for(const node of [...form.querySelectorAll(':scope>.recipe-upload,:scope>.recipe-mood-fields,:scope>.recipe-existing-art')])more.append(node);
+ const notes=form.querySelector('#recNotes'),label=form.querySelector('[for="recNotes"]');if(label)more.append(label);if(notes)more.append(notes);
+ const destination=t.content.querySelector('#importTarget')?.closest('label');if(destination)more.append(destination);const actions=form.querySelector(':scope>.action-row');if(actions)actions.before(more);else form.append(more);
+ const hint=t.content.querySelector('p.hint');if(hint)hint.textContent='Check the ingredients and method, then save.';
+ form.insertAdjacentHTML('beforeend','<p id="foodDuplicateNotice" role="status"></p>');return t.innerHTML;
+};
+const beforeRecipeEntryRender=render;
+render=function(){rememberFoodEntry();const saved=view.startsWith('user-recipe-'),key=document.getElementById('recipeForm')?.dataset.entryContext;beforeRecipeEntryRender();if(saved&&key){foodEditorDrafts.delete(key);stagedPaste=''}};
+document.addEventListener('input',e=>{if(e.target.closest('#foodIdeaForm')){rememberFoodEntry();const preview=document.getElementById('dinnerRequestText');if(preview)preview.value=makeMealPrompt()}},true);
+document.addEventListener('change',e=>{if(e.target.closest('#foodIdeaForm')){rememberFoodEntry();const preview=document.getElementById('dinnerRequestText');if(preview)preview.value=makeMealPrompt()}},true);
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||!app.contains(b))return;
+ const manual=b.hasAttribute('data-food-manual'),route=b.dataset.foodEntry||(b.dataset.action==='new-recipe'||b.dataset.action==='dinner-import'?'recipe-paste':b.dataset.action==='open'&&['recipe-paste','dinner-request'].includes(b.dataset.view)?b.dataset.view:'');
+ if(manual||route){e.preventDefault();e.stopImmediatePropagation();rememberFoodEntry();if(route&&['dinner-request','recipe-paste'].includes(view))rkNavReplaceNext=true;editingId=null;if(manual){pendingRecipe=foodEditorDrafts.get('new')||null;view='recipe-editor'}else view=route;render();return}
+ if(b.hasAttribute('data-food-style')){e.preventDefault();e.stopImmediatePropagation();rememberFoodEntry();const s=b.dataset.foodStyle;if(styleChips.has(s))styleChips.delete(s);else styleChips.add(s);b.setAttribute('aria-pressed',String(styleChips.has(s)));document.getElementById('dinnerRequestText').value=makeMealPrompt();return}
+ if(b.hasAttribute('data-food-save-separate')){e.preventDefault();e.stopImmediatePropagation();const form=b.closest('form');form.dataset.allowDuplicate='true';form.requestSubmit()}
+},true);
+document.addEventListener('submit',async e=>{
+ if(e.target.id==='foodIdeaForm'){e.preventDefault();e.stopImmediatePropagation();rememberFoodEntry();dinnerRequest=makeMealPrompt();const status=document.getElementById('dinnerCopyStatus');try{await navigator.clipboard.writeText(dinnerRequest);if(status?.isConnected)status.textContent='Copied. Paste it into ChatGPT.'}catch{if(status?.isConnected)status.textContent='Copy the text under View request.';const d=document.getElementById('dinnerRequestText')?.closest('details');if(d)d.open=true}return}
+ if(e.target.id==='recipePaste'){foodEditorDrafts.delete('new');return}
+ if(e.target.id!=='recipeForm'||e.target.dataset.allowDuplicate==='true')return;
+ const fd=new FormData(e.target),candidate={servings:String(fd.get('servings')||''),ingredients:String(fd.get('ingredients')||'').split('\n').map(x=>x.trim()).filter(Boolean),steps:String(fd.get('steps')||'').split('\n').map(x=>x.trim()).filter(Boolean)},match=state.userRecipes.find(r=>r.id!==editingId&&F.sameRecipe(r,candidate));
+ if(match){e.preventDefault();e.stopImmediatePropagation();const note=document.getElementById('foodDuplicateNotice');note.innerHTML='This matches '+escape(match.title)+'. '+open('Open saved recipe','user-recipe-'+match.id)+'<button type="button" class="camp-link" data-food-save-separate>Save a separate version</button>';note.scrollIntoView({block:'center'});note.setAttribute('tabindex','-1');note.focus({preventScroll:true})}
+},true);
+document.addEventListener('raikiba-recipe-extracted',e=>{if(e.detail?.form!==document.getElementById('recipePaste'))return;try{rememberFoodEntry();pendingRecipe=C.recipe(JSON.stringify(e.detail.recipe));foodEditorDrafts.delete('new');editingId=null;view='recipe-editor';render()}catch(error){const status=document.getElementById('luAiRecipeStatus');if(status)status.textContent=error.message}});
+function clearFoodEntry(){foodEntryAccountReset=true;queueMicrotask(()=>{if(['dinner-request','recipe-paste','recipe-editor'].includes(view)){view='dinner';editingId=null;render()}foodEntryAccountReset=false});foodEditorDrafts.clear();foodIdeaExtra='';foodIdeaUseStock=false;craving='';stagedPaste='';pendingRecipe=null;styleChips.clear();recipeImageDraft={context:null,image:null,modified:false,busy:false,token:recipeImageDraft.token+1}}
+for(const event of ['raikiba-signed-in','raikiba-signed-out'])document.addEventListener(event,clearFoodEntry);
+
 
 let rkNavRestoring=false,rkNavIndex=0,rkNavEnabled=false,rkNavReplaceNext=false;const rkNavPositions=new Map();
 const rkRoute=()=>({page:state.page,view});

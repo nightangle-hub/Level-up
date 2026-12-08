@@ -188,12 +188,12 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
     await page.reload(); await page.waitForTimeout(1200);
     await page.evaluate(() => document.querySelector('nav.bottom [data-view="dinner"]').click()); await page.waitForTimeout(400);
   });
-  await ok('New recipe shows the three way strip and Back returns to Food', async () => {
+  await ok('New recipe has two entry choices and Back returns to Food', async () => {
     await page.evaluate(() => document.querySelector('nav.bottom [data-view="dinner"]').click());
     await page.waitForTimeout(500);
     await page.evaluate(() => [...document.querySelectorAll('#content button')].find(e => e.innerText.trim().startsWith('New recipe')).click());
     await page.waitForTimeout(500);
-    for (const t of ['Paste a recipe', 'Type or AI fill']) {
+    for (const t of ['Get meal ideas', 'Add a recipe']) {
       await page.evaluate(t => [...document.querySelectorAll('#content .new-recipe-strip button')].find(e => e.innerText.trim() === t).click(), t);
       await page.waitForTimeout(400);
     }

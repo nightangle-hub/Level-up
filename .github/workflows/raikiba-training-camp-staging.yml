@@ -103,6 +103,7 @@ jobs:
           npx playwright install --with-deps webkit
       - run: RAIKIBA_COMPLETE_FOOD_PREVIEW=1 node tests/iphone.cjs
       - run: node tests/food-focused.cjs
+      - run: node tests/recipe-entry.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -110,3 +111,4 @@ jobs:
           path: |
             iphone-review/
             food-focused-review/
+            recipe-entry-review/

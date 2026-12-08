@@ -21,7 +21,7 @@ const stock = [
 if(process.env.RAIKIBA_COMPLETE_FOOD_PREVIEW==='1'){
  const catalogue={};require('node:vm').runInNewContext(fs.readFileSync(path.join(root,'recipe-drafts.js'),'utf8'),{window:catalogue});
  const full=catalogue.BloomRecipeDrafts.drafts.find(r=>r.key==='garlic-tofu-bowl');
- Object.assign(recipe,{servings:full.servings,ingredients:[...full.ingredients],steps:[...full.steps],notes:full.notes});
+ Object.assign(recipe,{draftKey:full.key,servings:full.servings,ingredients:[...full.ingredients],steps:[...full.steps],notes:full.notes});
  const core=require('../bloom-core');stock.splice(0,stock.length,...full.ingredients.map(line=>core.parse(line)).filter(r=>!r.optional).map((r,i)=>({id:i===0?'tofu':'food-'+i,name:r.name,amount:['g','ml','pieces','packs'].includes(r.unit)?r.amount:null,unit:['g','ml','pieces','packs'].includes(r.unit)?r.unit:'ml',precision:['g','ml','pieces','packs'].includes(r.unit)?'exact':'presence_only',descriptor:['g','ml','pieces','packs'].includes(r.unit)?'':'Recorded presence; check quantity'})));
 }
 const scenes = {

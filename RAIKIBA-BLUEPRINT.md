@@ -1,5 +1,9 @@
 # RaiKiba | Master product blueprint
 
+## Owner recipe-entry consolidation (9 December 2026)
+
+Use two entry choices: Get meal ideas and Add a recipe. Paste, photo extraction and manual entry share one editable review and the existing save path. Essential fields precede optional pictures, tags, notes and revision destination. Keep drafts in device memory across navigation and clear them on account transitions; do not promise reload persistence. Copy the current request directly, with additional instructions preserved separately. Meal ideas explore broadly by default; recorded stock is opt-in, quantities stay honest, sources need real direct links, and adapted timings need qualification. Preserve historical recipes, art, activity and XP. Warn before duplicate saves and allow an explicit separate version. Do not silently merge personal records. Mocked extraction and format tests must never be described as live AI verification. Production remains unchanged.
+
 ## Owner Food correction: one feature, one screen (8 December 2026)
 
 Food opens on choosing a meal. Filters are optional; food administration has a separate, freely accessible screen. A recipe keeps the original artwork and typography, useful servings/time, plain Ingredients and Method, and one cooking action. Shopping stays secondary beside Ingredients; tags, feedback, edits and revisions live under More. Logging shows a clear saved state on the recipe, with optional record/stock review and a deliberate way to log another meal. Cancel returns to its source. Pantry readiness and future stock-reward qualification must agree with known compatible quantities; unknown amounts must remain unknown. Preserve historical rewards, recipes, illustrations and canonical records. One purpose does not mean squeezing a complete recipe onto one viewport: readable cooking instructions may scroll. Production remains unchanged.
