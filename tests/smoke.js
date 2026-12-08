@@ -296,7 +296,7 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
     await page.evaluate(s => { s === null ? localStorage.removeItem('bloom-zen-v1') : localStorage.setItem('bloom-zen-v1', s); }, snap);
     await page.reload(); await page.waitForTimeout(4500);
   });
-  await ok('Review screen: one "Add an exercise", keeps the walking and cardio panel, and an added exercise with no picture has no empty fold', async () => {
+  await ok('Review screen: one Add action, separate chooser, optional cardio and no empty artwork', async () => {
     const snap = await page.evaluate(() => localStorage.getItem('bloom-zen-v1'));
     await page.evaluate(() => document.querySelector('.bottom [data-tab="train"]').click()); await page.waitForTimeout(500);
     await page.evaluate(() => [...document.querySelectorAll('#content button')].find(b => /^Start workout/.test(b.innerText.trim())).click()); await page.waitForTimeout(800);
@@ -304,11 +304,11 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
     const sums = () => page.evaluate(() => ({ s: [...document.querySelectorAll('#content summary')].map(x => x.innerText.trim()), empty: [...document.querySelectorAll('#content details.workout-guide')].filter(d => !d.querySelector('ol,figure,p,a')).length, h: (document.querySelector('#content h1') || {}).innerText }));
     let r = await sums();
     assert.strictEqual(r.h, 'Review your workout', 'not on the review screen: ' + r.h);
-    assert.strictEqual(r.s.filter(t => t === 'Add an exercise').length, 1, 'Add an exercise should appear once: ' + JSON.stringify(r.s));
+    assert.strictEqual(await page.getByRole('button', {name:'Add an exercise', exact:true}).count(), 1, 'Add should appear once');assert.strictEqual(await page.locator('#workoutAddEx').count(),0,'chooser should be on its own screen');
     assert(r.s.some(t => /Add walking or cardio/.test(t)), 'walking and cardio panel missing: ' + JSON.stringify(r.s));
     const cl = await page.evaluate(() => [...document.querySelectorAll('#content button')].filter(b => b.innerText.trim() === 'Continue later').length);
     assert.strictEqual(cl, 1, 'Continue later should appear once on Review, got ' + cl);
-    await page.evaluate(() => { const d = [...document.querySelectorAll('#content details')].find(d => /Add an exercise/.test(d.querySelector('summary').innerText)); d.open = true; const f = d.querySelector('form'); f.querySelector('select[name="choice"]').value = 's:Hack squat'; f.requestSubmit(); }); await page.waitForTimeout(800);
+    await page.getByRole('button',{name:'Add an exercise',exact:true}).click();await page.getByLabel('Exercise',{exact:true}).selectOption('s:Hack squat');await page.getByRole('button',{name:'Add to workout',exact:true}).click(); await page.waitForTimeout(800);
     r = await sums();
     assert(r.s.filter(t => t === 'Add an exercise').length <= 1, 'Add an exercise duplicated after adding: ' + JSON.stringify(r.s));
     assert.strictEqual(r.empty, 0, 'an exercise with no picture or steps shows an empty fold: ' + JSON.stringify(r.s));
@@ -400,8 +400,8 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
     await tab(); assert(await page.evaluate(() => !document.querySelector('#content [data-view^="foundation-"]')), 'routine tiles still link to old Foundation pages');
     await clickText('#content button', 'Start workout');
     for (let i = 0; i < 4; i++) { await wxExercise(page, 12); await wxNext(page); }
-    assert(await page.evaluate(() => !!document.getElementById('workoutAddEx')), 'Add an exercise form missing on Review');
-    const add = async name => { await page.evaluate(n => { const f = document.getElementById('workoutAddEx'); f.elements.choice.value = 's:' + n; f.requestSubmit(); }, name); await page.waitForTimeout(600); };
+    assert.strictEqual(await page.getByRole('button',{name:'Add an exercise',exact:true}).count(),1,'Add action missing on Review');
+    const add = async name => {await page.getByRole('button',{name:'Add an exercise',exact:true}).click();await page.getByLabel('Exercise',{exact:true}).selectOption('s:'+name);await page.getByRole('button',{name:'Add to workout',exact:true}).click();await page.waitForTimeout(600);};
     await add('Push ups');
     assert.strictEqual(await page.evaluate(() => document.querySelector('#content h1').innerText), 'Push ups', 'should open the added exercise');
     await clickText('#content summary', 'Options'); await clickText('#content button', 'Remove this exercise');

@@ -33,6 +33,7 @@ jobs:
           node tests/training-flex.cjs
           node tests/personal-moments.cjs
           node tests/workout-review.cjs
+          node tests/review-composition.cjs
           node tests/ux-audit.cjs
           node tests/creative-review.cjs
           node tests/creative-directions.cjs
@@ -48,11 +49,13 @@ jobs:
             training-flex-review/
             personal-moments-review/
             workout-review-evidence/
+            review-composition-evidence/
             ux-audit-review/
             creative-review/
             reports/RaiKiba creative direction.md
             reports/RaiKiba UX audit.md
             reports/Lantern Studio and workout review.md
+            reports/Workout review composition.md
   smoke:
     runs-on: ubuntu-24.04
     timeout-minutes: 18

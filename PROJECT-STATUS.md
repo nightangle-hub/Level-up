@@ -1,5 +1,11 @@
 # RaiKiba | Shared project status
 
+## Owner-photo workout review refinement, 8 December 2026
+
+[Composition decisions, matched renders, checks and remaining critique](reports/Workout%20review%20composition.md).
+
+The original rounded exercise overview and instructional artwork remain the base. Adding a planned exercise now has its own screen; known movements hide the custom-name field, and an existing movement opens its guide without duplication. Finish appears before optional tools in normal page flow. Actual recorded sets drive counts, including extra sets. Exercise disclosure state no longer expands unrelated review panels. Existing canonical edits, XP allowances, saved records and native controls are preserved. Local synthetic checks cover three widths in both themes; physical-phone acceptance remains open. Production is unchanged.
+
 ## Warm Lantern Studio and editable workout review, 8 December 2026
 
 [Design choice, implementation, XP rules and test evidence](reports/Lantern%20Studio%20and%20workout%20review.md).
