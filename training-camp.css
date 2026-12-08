@@ -61,6 +61,8 @@
 .app .review-heading p{font:13px/1.5 system-ui,sans-serif;color:var(--muted);margin:12px 0}.app .review-heading strong{font-weight:400;color:var(--text)}
 .app .review-date select{width:100%;min-height:44px;border:1px solid var(--border);border-radius:12px;padding:10px;background:var(--card);color:var(--text);font-size:16px}.app .review-duplicate{font-size:13px;line-height:1.5;border-top:1px solid var(--border);margin-top:16px;padding-top:12px}
 .app .review-xp{margin:12px 0;font-weight:500}.app .review-xp-info{font-size:13px;margin-top:20px}
+.app .review-record.review-movement{display:block;padding:12px 0}.app .review-movement-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.app .review-movement-title h2{margin:0}.app .review-movement-title small{max-width:45%;text-align:right;font-size:11px;line-height:1.5}
+.app .review-set-line{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px}.app .review-set-line p{font-size:14px;margin:0}.app .review-set-line+.review-set-line{border-top:1px solid var(--border)}
 @keyframes studio-arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(max-height:720px) and (max-width:599px){.app .camp-reward.camp-studio{padding:0}.app .camp-studio h1{font-size:28px}.app .camp-studio .studio-subtitle{font-size:16px;margin-bottom:12px}.app .camp-studio .studio-illustration{margin-bottom:12px}.app .camp-studio .studio-illustration img{height:180px}}
 @media(prefers-reduced-motion:reduce){.app .camp-studio.camp-celebrate .studio-illustration{animation:none}}
