@@ -95,6 +95,8 @@ function pantryMeals(recipes,stock,preferences,core){
   })
   .sort((a,b)=>a.missing.length-b.missing.length||Number(b.liked)-Number(a.liked)||a.pairing.length-b.pairing.length||Number(a.check)-Number(b.check));
 }
+function recipeMinutes(recipe){const text=String(recipe.notes||''),match=text.match(/(?:total time|about|ready in|takes)\s*:?\s*(\d+)(?:\s*[–-]\s*(\d+))?\s*(?:minutes?|mins?)/i);return match?Math.max(Number(match[1]),Number(match[2]||match[1])):null}
+function availability(recipe,stock,core){const needs=core.plan([recipe],stock).filter(g=>g.essential),shortages=needs.filter(g=>g.confidence==='exact'&&g.missing>0);return {needs,shortages,ready:needs.length>0&&needs.every(g=>g.stockEnough&&g.confidence==='exact'&&!g.uncertain)}}
 function todayDinner(rows, plannedId, recentIds){
  const planned=rows.find(row=>row.recipe.id===plannedId);
  if(planned)return planned;
@@ -104,5 +106,5 @@ function todayDinner(rows, plannedId, recentIds){
   a.pairing.length-b.pairing.length||
   Number(recentIds.has(a.recipe.id))-Number(recentIds.has(b.recipe.id)))[0];
 }
-return {norm,stockList,priceSummary,pantryMeals,resolvePantrySwap,todayDinner};
+return {norm,stockList,priceSummary,pantryMeals,resolvePantrySwap,todayDinner,availability,recipeMinutes};
 });

@@ -15,7 +15,7 @@
   if(PROTEIN.test(title)||ing.filter(l=>PROTEIN.test(l)).length>=2)found.add('high-protein');
   const time=text.match(/(?:total time|about|ready in|takes)\s*:?\s*(\d+)(?:\s*[–-]\s*(\d+))?\s*(?:minutes?|mins?)/i);
   if(time){const minutes=Math.max(Number(time[1]),Number(time[2]||time[1]));if(minutes<10)found.add('quick');else found.delete('quick')}
-  else if(ing.length&&ing.length<=5)found.add('quick');
+  else found.delete('quick');
   return [...found]}
  return {all,get};
 });

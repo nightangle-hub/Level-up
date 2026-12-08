@@ -1,5 +1,13 @@
 # RaiKiba | Shared project status
 
+## Focused Food implementation, 8 December 2026
+
+The owner approved fixing Food with one feature per screen and the original aesthetic as the base. Food now leads with meal choice, optional filters and a separate Food tools screen. Recipes retain original photography with visible servings/time, plain Ingredients and Method, one cooking action, and optional editing under More. Cooking stays on the recipe with a visible saved state; returning cannot accidentally create another log. Genuine repeat meals remain available through an explicit action. Shopping Cancel returns to its source. Future pantry qualification uses the existing quantity-aware plan; historical earned records remain unchanged. The owner-facing synthetic preview uses the complete existing garlic bowl recipe, without rewriting personal recipes. [Implementation, checks and critique](reports/Focused%20Food.md). Staging verification/publication is in progress. Production remains unchanged.
+
+## Food audit after physical iPhone feedback, 8 December 2026
+
+[Ranked findings, evidence, scope and next correction](reports/Food%20UX%20audit.md). Audited the exact private hosted package in six WebKit size/theme combinations with disposable records. Keep the original artwork and aesthetic. Confirmed issues include hidden servings, dominant editable tags, inadequate preview recipe content, shopping Cancel losing recipe context, ambiguous cooked-meal re-entry, and pantry qualification based on presence despite known quantity shortages. Quantity-aware shopping, unchanged stock until confirmation, repeated list refresh and collapsed More behaved correctly. Hold Food for correction before go-live. No application files, hosted preview or production were changed during the audit.
+
 ## iPhone presentation and interaction, 8 December 2026
 
 Keyboard-aware viewport handling keeps typing fields reachable and temporarily hides the fixed bottom navigation while the software keyboard occupies space. Inputs retain readable sizing and pinch zoom remains available. Safe areas cover header, navigation and the original rest timer, including a landscape timer composition. The timer keeps its original deadline on focus/page return and confines focus while open, then restores the workout control without logging activity. Original narrow-phone gutters, artwork, data and XP remain intact. [Scope, WebKit evidence and device limitations](reports/iPhone%20support.md). Production is unchanged.

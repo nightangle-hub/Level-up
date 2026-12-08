@@ -101,9 +101,12 @@ jobs:
       - run: |
           npm install --no-save --no-package-lock playwright@1.57.0
           npx playwright install --with-deps webkit
-      - run: node tests/iphone.cjs
+      - run: RAIKIBA_COMPLETE_FOOD_PREVIEW=1 node tests/iphone.cjs
+      - run: node tests/food-focused.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: raikiba-iphone-webkit
-          path: iphone-review/
+          path: |
+            iphone-review/
+            food-focused-review/

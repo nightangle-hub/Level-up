@@ -1,5 +1,9 @@
 # RaiKiba | Master product blueprint
 
+## Owner Food correction: one feature, one screen (8 December 2026)
+
+Food opens on choosing a meal. Filters are optional; food administration has a separate, freely accessible screen. A recipe keeps the original artwork and typography, useful servings/time, plain Ingredients and Method, and one cooking action. Shopping stays secondary beside Ingredients; tags, feedback, edits and revisions live under More. Logging shows a clear saved state on the recipe, with optional record/stock review and a deliberate way to log another meal. Cancel returns to its source. Pantry readiness and future stock-reward qualification must agree with known compatible quantities; unknown amounts must remain unknown. Preserve historical rewards, recipes, illustrations and canonical records. One purpose does not mean squeezing a complete recipe onto one viewport: readable cooking instructions may scroll. Production remains unchanged.
+
 ## iPhone support, 8 December 2026
 
 Cater for iPhone while preserving the original aesthetic and native controls. Respect safe areas in portrait and landscape, keep typing fields reachable with the keyboard open, preserve pinch zoom and readable input sizes, and prevent fixed navigation from competing with typing. Retain the ring rest timer, deadline-based elapsed time and canonical logging. Keep the timer's focus contained and return safely to the workout. WebKit device-profile tests and simulated keyboard/safe-area checks are useful evidence, but do not claim physical iPhone, Safari gestures or VoiceOver acceptance from emulation. This remains staging work; production is unchanged.

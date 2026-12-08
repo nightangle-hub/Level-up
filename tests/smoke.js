@@ -41,7 +41,7 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
     const R = (title, ing, x) => Object.assign({ title, ingredients: ing, servings: '2', notes: '' }, x || {});
     assert(M.get(R('Miso tofu soup', ['miso', 'tofu', 'water', 'onion', 'oil', 'soy'])).includes('soupy'));
     assert(M.get(R('Cucumber salad', ['cucumber', 'vinegar', 'oil', 'chilli oil', 'sugar', 'salt'])).includes('light'));
-    assert(M.get(R('Egg rice', ['eggs', 'rice', 'soy'])).includes('quick'));
+    assert(!M.get(R('Egg rice', ['eggs', 'rice', 'soy'])).includes('quick'),'unknown duration is not automatically quick');assert(M.get({...R('Egg rice', ['eggs','rice','soy']),notes:'About 8 minutes.'}).includes('quick'));
     assert.deepStrictEqual(M.get(R('Miso soup', ['a'], { moods: ['spicy'] })), ['spicy']);
   });
 
@@ -178,7 +178,7 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
     await page.evaluate(x => localStorage.setItem('bloom-zen-v1', JSON.stringify({ schemaVersion: 3, theme: 'light', page: 'today', cookedMeals: [], stockItems: x, userRecipes: [] })), names.map(mk));
     await page.reload(); await page.waitForTimeout(1500);
     await page.evaluate(() => document.querySelector('nav.bottom [data-view="dinner"]').click()); await page.waitForTimeout(500);
-    await page.evaluate(() => [...document.querySelectorAll('#content button')].find(e => e.innerText.trim() === 'Stock').click()); await page.waitForTimeout(600);
+    await page.getByRole('button',{name:'Food tools',exact:true}).click();await page.locator('#content [data-view="stock"]').click(); await page.waitForTimeout(600);
     assert.strictEqual(await page.evaluate(() => document.querySelectorAll('.stock-row').length), 10);
     await page.evaluate(() => document.querySelector('.stock-row .stock-chip').click()); await page.waitForTimeout(500);
     assert.strictEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('bloom-zen-v1')).stockItems.filter(x => x.level === 'low').length), 1);
@@ -216,6 +216,7 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
     const L = (n, name, price) => ({ receiptText: n, name, brand: null, count: 1, packAmount: null, packUnit: null, totalAmount: null, totalUnit: null, price, confidence: 'high' });
     await page.route('**/functions/v1/ai-assist', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, parsed: { store: 'Coles', date: null, total: 9.5, lines: [L('TOFU', 'Firm tofu', 4.5), L('OCEAN COMBO', 'Hotpot fish balls', 5)], questions: [] } }) }));
     await page.evaluate(() => document.querySelector('.bottom [data-tab="food"]').click()); await page.waitForTimeout(500);
+    await page.getByRole('button',{name:'Food tools',exact:true}).click();
     for (const t of ['Shopping', 'Add a grocery shop']) { await page.evaluate(t => [...document.querySelectorAll('#content button')].find(e => e.innerText.trim().startsWith(t)).click(), t); await page.waitForTimeout(500); }
     const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
     assert(await page.locator('label[for="receiptPhoto"]').isVisible());
