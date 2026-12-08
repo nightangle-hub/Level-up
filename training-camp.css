@@ -70,5 +70,5 @@
 @keyframes personal-moss-nod{0%{transform:translateY(3px) rotate(-6deg)}50%{transform:translateY(-3px) rotate(4deg)}100%{transform:none}}
 @media(max-height:720px){.app .camp-story-moss{margin-bottom:16px;gap:4px}.app .camp-story-moss img{width:80px;height:80px}.app .camp-story-moss figcaption{font-size:16px}}
 @media(max-height:720px) and (max-width:599px){.app .camp-reward{padding:16px}.app .camp-reward>.camp-seal{width:48px;height:48px}.app .camp-story-moss{margin:4px 0 12px}.app .camp-story-moss img{width:64px;height:64px}.app .camp-story-moss .camp-story-place{width:100%;height:80px}.app .camp-reward h1{font-size:28px;margin:8px 0}.app .camp-reward .camp-reward-title{margin:4px 0 12px}}
-@media(prefers-reduced-motion:reduce){.app .training-personal-moment img{animation:none}}
+@media(prefers-reduced-motion:reduce){.app .training-personal-moment img,.app .training-personal-moment.is-new img{animation:none}}
 @media(max-height:720px) and (max-width:599px){.app .camp-reward{padding:12px 16px}.app .camp-reward p{margin:4px auto}.app .camp-reward h1{margin:4px 0}.app .camp-reward details{margin-top:4px}.app .camp-reward .camp-reward-title{margin:2px 0 8px}.app .camp-story-moss{margin-bottom:8px}}
