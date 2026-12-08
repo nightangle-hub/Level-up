@@ -44,6 +44,8 @@ for(const [name,count]of [['camp-dawn',3],['camp-lantern',6],['camp-starlight',9
   scenes[name]={time:date+'T13:00:00',stock,theme:'dark',...record};
 }
 scenes['personal-best']={time:'2026-12-12T15:00:00',stock,theme:'light',trainingCamp:{startedOn:'2026-12-10'},trainingLogs:[{id:'personal-baseline',date:'2026-12-10',createdAt:'2026-12-10T02:00:00Z',kind:'set',homeRoutine:'a',exercise:'Dead bug',reps:4,load:null},{id:'personal-back',date:'2026-12-10',createdAt:'2026-12-10T03:00:00Z',kind:'set',homeRoutine:'b',exercise:'Side kicks',reps:5,load:null}]};
+scenes['lantern-studio']={...scenes['camp-lantern'],theme:'light'};
+scenes['training-review']={...scenes['personal-best'],trainingLogs:[...scenes['personal-best'].trainingLogs,...campRoutines.a.moves.map(([exercise,reps],homeSlot)=>({id:'review-demo-'+homeSlot,date:'2026-12-12',createdAt:'2026-12-12T02:00:00Z',kind:'set',homeRoutine:'a',homeSlot,exercise,reps,load:null})),{id:'review-extra',date:'2026-12-12',createdAt:'2026-12-12T02:10:00Z',kind:'set',homeRoutine:'a',homeExtra:true,exercise:'Goblet squat',reps:8,load:5}]};
 const types = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.png':'image/png', '.webp':'image/webp',
   '.svg':'image/svg+xml', '.webmanifest':'application/manifest+json', '.wasm':'application/wasm', '.woff2':'font/woff2'};
 function render(scene, fixture) {

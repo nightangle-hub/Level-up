@@ -20,6 +20,7 @@
     if(room){
       try{root.localStorage.setItem('raikiba-camp-room',room.dataset.campRoom)}catch{}
       root.document.querySelectorAll('[data-camp-room]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.campRoom===room.dataset.campRoom));
+      if(room.classList.contains('studio-use'))room.textContent='Atmosphere selected';
       root.document.querySelectorAll('.camp-reward').forEach(node=>node.dataset.campScene=room.dataset.campRoom);
       const status=root.document.querySelector('.camp-room-status');if(status)status.textContent=room.dataset.campRoom[0].toUpperCase()+room.dataset.campRoom.slice(1)+' atmosphere selected.';
     }

@@ -40,6 +40,31 @@
 .app .camp-other-records .camp-comparison h2{font-size:19px}
 .app .shell:has(#content>.training-camp){padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 .app .training-set-actions{display:flex;gap:8px;align-items:center;flex-shrink:0}
+.app .review-links{display:flex;flex-wrap:wrap;gap:8px 20px;margin:8px 0}
+.app .review-links button{min-height:44px;border:0;background:none;color:var(--accent);padding:8px 0;font:13px/1.4 system-ui,sans-serif}
+.app .review-heading h2{font-size:22px;margin:16px 0 4px}.app .review-heading p{font-size:13px;color:var(--muted);margin:0 0 16px}
+.app .review-xp{font-size:14px;margin:12px 0 4px}.app .review-notice{font-size:13px;color:var(--accent)}
+.app .review-record{display:flex;gap:16px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding:16px 0;min-width:0}
+.app .review-record>div{min-width:0}.app .review-record h2{font:400 20px/1.3 var(--serif);margin:0 0 4px;overflow-wrap:anywhere}.app .review-record p{font-size:14px;margin:0 0 4px}.app .review-record small{font-size:11px;color:var(--muted)}
+.app .review-record button{flex-shrink:0;min-height:44px}.app .review-add{width:100%;margin:20px 0 8px}
+.app .review-date,.app .review-editor label{display:grid;gap:8px;font-size:14px;margin:16px 0}.app .review-editor{max-width:580px}
+.app .review-editor :is(input,select),.app .review-date input{width:100%;min-height:44px;border:1px solid var(--border);border-radius:12px;padding:10px;background:var(--card);color:var(--text);font:16px/1.4 system-ui,sans-serif}
+.app .review-editor [hidden]{display:none}.app .review-editor .review-held{display:flex;align-items:center;gap:12px;min-height:44px}.app .review-editor input[type=checkbox]{width:20px;min-height:20px;accent-color:var(--accent)}
+.app .review-editor>.camp-primary{width:100%;margin-top:8px}.app .review-remove{display:block;margin:8px auto}.app .review-editor-art .wx2-art{display:block;width:112px;height:112px;margin:12px auto}.app .review-editor-art .wx2-art :is(svg,img){width:100%;height:100%;object-fit:contain}
+.app .review-history>button{display:flex;width:100%;justify-content:space-between;align-items:center;min-height:72px;border:0;border-bottom:1px solid var(--border);background:none;color:var(--text);padding:16px 0;text-align:left}.app .review-history strong{display:block;font-size:16px}.app .review-history small{display:block;color:var(--muted);margin-top:4px}
+.app .camp-reward.camp-studio{border:0;background:none;border-radius:0;padding:0;margin:0}
+.app .camp-studio h1{font-size:32px;margin:8px 0}.app .camp-studio .studio-subtitle{font:italic 18px/1.4 var(--serif);margin:0 0 16px}
+.app .camp-studio .studio-illustration{display:block;margin:0 0 20px;padding:0;background:none}
+.app .camp-studio .studio-illustration img{display:block;width:100%;height:clamp(180px,32svh,300px);object-fit:cover;object-position:50% 56%;border-radius:64px 64px 12px 12px}
+.app .camp-studio .studio-use{width:100%}.app .camp-studio.camp-celebrate .studio-illustration{animation:studio-arrive 1.2s ease-out both}
+.app .camp-studio .studio-use[aria-pressed=true]{outline:0;box-shadow:none}
+.app .review-heading p{font:13px/1.5 system-ui,sans-serif;color:var(--muted);margin:12px 0}.app .review-heading strong{font-weight:400;color:var(--text)}
+.app .review-date select{width:100%;min-height:44px;border:1px solid var(--border);border-radius:12px;padding:10px;background:var(--card);color:var(--text);font-size:16px}.app .review-duplicate{font-size:13px;line-height:1.5;border-top:1px solid var(--border);margin-top:16px;padding-top:12px}
+.app .review-xp{margin:12px 0;font-weight:500}.app .review-xp-info{font-size:13px;margin-top:20px}
+@keyframes studio-arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-height:720px) and (max-width:599px){.app .camp-reward.camp-studio{padding:0}.app .camp-studio h1{font-size:28px}.app .camp-studio .studio-subtitle{font-size:16px;margin-bottom:12px}.app .camp-studio .studio-illustration{margin-bottom:12px}.app .camp-studio .studio-illustration img{height:180px}}
+@media(prefers-reduced-motion:reduce){.app .camp-studio.camp-celebrate .studio-illustration{animation:none}}
+@media(max-height:720px){.app .review-editor-art .wx2-art{width:80px;height:80px}.app .review-editor label{margin:12px 0}}
 .app .training-set-actions button{min-height:44px;min-width:44px;padding:8px 4px;border:0;background:none;color:var(--accent);font:13px/1.4 system-ui,sans-serif}
 .app .training-set-label{display:grid;gap:5px}.app .training-set-label .wx3-dots{justify-content:flex-start}
 .app .wx2-top [aria-label="Previous exercise"]{min-height:44px}

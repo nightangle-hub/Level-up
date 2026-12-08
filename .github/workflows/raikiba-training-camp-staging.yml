@@ -20,8 +20,8 @@ jobs:
       - run: |
           npm install --no-save --no-package-lock playwright@1.57.0
           npx playwright install --with-deps chromium
-      - name: Verify shipped artwork
-        run: git diff --exit-code 7a07354603224564e6bf16b0ff7b41d0451f370b -- assets photos prizes
+      - name: Verify existing artwork remains unchanged
+        run: git diff --exit-code --diff-filter=CDMRTUXB 7a07354603224564e6bf16b0ff7b41d0451f370b -- assets photos prizes
       - name: Integrated walkthrough and screenshots
         run: |
           git worktree add --detach /tmp/raikiba-live 7a07354603224564e6bf16b0ff7b41d0451f370b
@@ -32,6 +32,7 @@ jobs:
           node tests/living-story.cjs
           node tests/training-flex.cjs
           node tests/personal-moments.cjs
+          node tests/workout-review.cjs
           node tests/ux-audit.cjs
           node tests/creative-review.cjs
           node tests/creative-directions.cjs
@@ -46,10 +47,12 @@ jobs:
             living-story-review/
             training-flex-review/
             personal-moments-review/
+            workout-review-evidence/
             ux-audit-review/
             creative-review/
             reports/RaiKiba creative direction.md
             reports/RaiKiba UX audit.md
+            reports/Lantern Studio and workout review.md
   smoke:
     runs-on: ubuntu-24.04
     timeout-minutes: 18

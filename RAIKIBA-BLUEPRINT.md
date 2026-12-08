@@ -78,3 +78,10 @@ Favourite replacements require an explicit choice, remain removable and never al
 A personal milestone is a comparison of newly logged amounts on different days in the same exercise, session context and recorded load. Unknown load remains labelled. Do not infer strength, technique, medical equivalence or a required increase. Use existing Moss feedback once, without additional XP or a permanent progress panel.
 
 Browser Back/Forward and on-screen Back should agree about screen navigation. Previous remains the within-workout movement control. Keep browser history free of private records and form contents, preserve safe native drafts, and clear in-memory focus/scroll snapshots across account transitions. Physical phone gestures still require device acceptance.
+## Editable practice and the selected studio, 8 December 2026
+
+The owner selected the warm Korean-inspired woodland studio and clean wording. Replace the ambiguous T-like seal with a sprout/flame motif. Lantern Studio earns its own studio illustration through the existing chapter; XP collections remain separate. Add new artwork without replacing preserved assets. Atmosphere selection awards nothing and respects None/reduced-motion preferences.
+
+Use one canonical workout review for home, gym, extras and corrections. Editing retains IDs; an extra performed set creates one record. Keep linked gym draft values and legacy home slots consistent. Extras never stand in for missing prescribed slots implicitly. Show all recorded dates and allow safe date correction. Remove/restore must recalculate active credit and preserve earned chapter receipts.
+
+Retain the current exercise-XP allowances in this iteration. Make the per-workout and shared home/custom buckets understandable in optional details. Show which actual sets receive credit and report correction deltas. Flag cross-session re-entry in the new Add flow rather than copying an existing activity. Do not retroactively lower old XP or introduce extra currencies.

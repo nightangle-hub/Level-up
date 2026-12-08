@@ -1,5 +1,15 @@
 # RaiKiba | Shared project status
 
+## Warm Lantern Studio and editable workout review, 8 December 2026
+
+[Design choice, implementation, XP rules and test evidence](reports/Lantern%20Studio%20and%20workout%20review.md).
+
+- The owner selected the warm Korean-inspired Woodland Atelier over the magical pavilion alternative. The T-like mark is replaced with a sprout/flame. Lantern Studio now has its own earned artwork and an optional Today atmosphere, while original XP scenes and accessories remain separate. Existing art and Looks pictures are preserved; one new illustration is added.
+- Home and gym link to a focused canonical workout review. Add extra movements or sets, edit actual names/reps/seconds/load, correct dates, remove mistaken entries and restore them. All recorded dates are accessible. Active gym draft links and legacy home slot qualification remain consistent. Edits update the existing ID.
+- Existing XP rules are retained and explained: home/custom share the daily exercise allowance; each gym workout has its existing allowance. Extra sets are recorded without duplicate exercise XP. Corrections recalculate totals; credit can move to another performed movement. Cross-session overlap in the new Add flow requires confirmation that another set was performed.
+- Tests use separate synthetic origins. A configuration containing the personal-preview link was rejected by automatic review; it was replaced with a synthetic-only preview. No owner-account workout testing was performed. Production remains unchanged.
+- Six-combination review/studio checks, legacy record/date tests and existing regression suites are required. Published confirmation is pending. Physical-phone acceptance and motivational depth remain open.
+
 ## Personal moments and easier return paths, 8 December 2026
 
 Follow-up to the owner's review of shortcomings and new ideas. The original RaiKiba remains the composition and interaction base. Production is unchanged.
