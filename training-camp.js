@@ -59,9 +59,11 @@
     if(!entry||entry.kind!=='set'||entry.voided||entry.date!==today)return null;
     const context=l=>l.homeRoutine?'home/'+l.homeRoutine:l.planId?'plan/'+l.planId:'free';
     const norm=n=>String(n).trim().toLowerCase().replace(/\s+/g,' ');
-    const comparable=l=>l.kind==='set'&&!l.voided&&l.id!==entry.id&&norm(l.exercise)===norm(entry.exercise)&&l.load===entry.load&&context(l)===context(entry);
+    const matching=l=>l.kind==='set'&&l.id!==entry.id&&norm(l.exercise)===norm(entry.exercise)&&l.load===entry.load&&context(l)===context(entry);
+    const comparable=l=>matching(l)&&!l.voided;
     const previous=logs.filter(l=>comparable(l)&&l.date<today),best=Math.max(0,...previous.map(l=>l.reps));
-    if(!previous.length||entry.reps<=best||logs.some(l=>comparable(l)&&l.date===today&&l.reps>best))return null;
+    // Retained voided sets suppress same-day replays after undo/reload; they never supply a baseline or credit.
+    if(!previous.length||entry.reps<=best||logs.some(l=>matching(l)&&l.date===today&&l.reps>best))return null;
     return {id:entry.id,key:today+'/'+context(entry)+'/'+norm(entry.exercise)+'/'+entry.load,exercise:entry.exercise,previous:best,current:entry.reps,unit:/hold|\(seconds\)/i.test(entry.exercise)?'seconds':'reps',load:entry.load};
   }
   function development(logs,routines,start,today){

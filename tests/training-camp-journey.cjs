@@ -128,7 +128,7 @@ async function run(){
       await page.locator('[data-action="training-remove"][data-id="'+correctionID+'"]').click();
       assert.deepEqual((await save()).trainingCamp,finished.trainingCamp,'restoring a record cannot duplicate a reward');
       await today();await setDay(16);
-      assert.match(await hero.innerText(),/Practice arc 2/i);
+      assert.match(await hero.innerText(),/CHAPTER 05 \/ BALANCE · 2/i);
       assert.match(await hero.innerText(),/6 training days to Practice crest 2/);
       await capture('16-next-practice-arc');
       await hero.getByRole('button',{name:'Go lighter'}).click();

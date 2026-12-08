@@ -7,6 +7,7 @@ const now={...old,id:'new',date:'2026-12-11',reps:5};
 assert.equal(Camp.personalBest(now,[old,now],now.date).previous,4);
 for(const rows of [[],[{...old,voided:true}],[{...old,load:5}],[{...old,homeRoutine:'b'}],[{...old,date:'2026-12-12'}],[old,{...now,id:'another'}]])assert.equal(Camp.personalBest(now,rows,now.date),null);
 assert.equal(Camp.personalBest({...now,reps:4},[old],now.date),null);
+assert.equal(Camp.personalBest(now,[old,{...now,id:'undone',voided:true}],now.date),null,'retained undone record suppresses same-day replay after reload');
 assert.equal(Camp.personalBest({...now,exercise:'Wall sit (seconds)'},[{...old,exercise:'Wall sit (seconds)'}],now.date).unit,'seconds');
 const record={schemaVersion:3,theme:'light',page:'today',trainingFavourites:['Hollow body hold']};Core.validate(record);
 assert.deepEqual(Backup.prepare(Backup.encode(record,{getItem:()=>null}),{getItem:()=>null}).record.trainingFavourites,record.trainingFavourites);

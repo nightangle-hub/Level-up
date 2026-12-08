@@ -3190,7 +3190,7 @@ for(const event of ['raikiba-signed-in','raikiba-signed-out'])document.addEventL
 try{rkNavIndex=history.state?.raikibaRoute===1?history.state.index:0;history.replaceState(rkNavState(rkNavRoute),'');rkNavEnabled=true}catch{}
 render=function(){
  const changed=rkNavRoute.page!==state.page||rkNavRoute.view!==view;
- if(changed&&!rkNavRestoring)rkNavPositions.set(rkNavIndex,{route:rkNavRoute,position:mealPosition(),trail:structuredClone(mealTrail),activeSection,sectionRoot});
+ if(changed&&!rkNavRestoring)rkNavPositions.set(rkNavIndex,{route:rkNavRoute,position:mealPosition(sectionTrigger),trail:structuredClone(mealTrail),activeSection,sectionRoot});
  rkBeforeNavigationRender();
  if(changed&&!rkNavRestoring&&rkNavEnabled){rkNavIndex++;try{history.pushState(rkNavState(rkRoute()),'')}catch{rkNavIndex--;rkNavEnabled=false}}
  rkNavRoute=rkRoute();
