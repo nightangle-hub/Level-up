@@ -232,7 +232,8 @@ async function todayAndArchive(browser, url) {
     assert(await page.locator('#luApp #steps .step').first().isVisible());
     assert.equal(await page.evaluate(() => window.RaiKibaSync.privateJson('content.json')), null);
     await page.locator('nav.bottom [data-view="dinner"]').click();
-    assert.match(await page.locator('#content').innerText(), /Pick a mood/i);
+    assert(await page.locator('.food-browse-toolbar').isVisible());
+    assert.equal(await page.locator('.food-mood-filter').getAttribute('open'),null);
     await today(page);
     await page.clock.setSystemTime(new Date('2026-12-07T12:00:00Z'));
     await page.evaluate(() => window.dispatchEvent(new Event('focus')));
@@ -364,6 +365,8 @@ async function focusedCooking(browser, url) {
     assert.equal(meals.length, 1);
     assert.deepEqual(meals[0].pantrySwap,{name:'broccoli',substitute:'cauliflower',amount:100});
     assert.equal((await record(page)).stockItems[0].amount,150);
+    await page.getByRole('button',{name:'View cooking record',exact:true}).click();
+    await page.getByRole('button',{name:'Review ingredients used · optional',exact:true}).click();
     await page.getByRole('button',{name:'Confirm stock review'}).click();
     const cooked=await record(page);
     assert.equal(cooked.stockItems.find(item=>item.id==='preview-veg').amount,50);
@@ -532,6 +535,7 @@ async function everydayMeals(browser, url) {
   const {page,context,errors}=await setup(browser,url,{}, {...initial,stockItems,userRecipes:[oldToast]});
   try {
     await page.locator('nav.bottom [data-view="dinner"]').click();
+    await page.getByRole('button',{name:'Food tools',exact:true}).click();
     await page.getByRole('button',{name:'Everyday meals',exact:true}).click();
     assert.equal(await page.locator('.everyday-meal').count(),18);
     assert.doesNotMatch(await page.locator('.everyday-meal').allTextContents().then(cards=>cards.join(' ')), /\btoast\b/i);
@@ -553,6 +557,7 @@ async function everydayMeals(browser, url) {
     await page.getByRole('button',{name:'Save and cook'}).click();
     await page.getByRole('button',{name:'Log meal as cooked'}).waitFor();
     await page.locator('nav.bottom [data-view="dinner"]').click();
+    await page.getByRole('button',{name:'Food tools',exact:true}).click();
     await page.getByRole('button',{name:'Everyday meals',exact:true}).click();
     await openOats();
     await page.getByRole('button',{name:'Open saved recipe'}).click();
@@ -565,10 +570,12 @@ async function everydayMeals(browser, url) {
     });
     await page.reload();
     await page.locator('nav.bottom [data-view="dinner"]').click();
+    await page.getByRole('button',{name:'Food tools',exact:true}).click();
     await page.getByRole('button',{name:'Everyday meals',exact:true}).click();
     await openOats();
     assert.match(await page.locator('#content').innerText(),/45 g rolled oats/);
     await page.locator('nav.bottom [data-view="dinner"]').click();
+    await page.getByRole('button',{name:'Food tools',exact:true}).click();
     await page.getByRole('button',{name:'Cook from your pantry',exact:true}).click();
     assert.doesNotMatch(await page.locator('#content').innerText(), /Tomato eggs on toast/);
     assert((await record(page)).userRecipes.some(recipe=>recipe.id===oldToast.id));
@@ -595,6 +602,7 @@ async function sectionNavigation(browser, url) {
     assert(await morning.evaluate(button=>button===document.activeElement));
     await nav.locator('[data-tab="food"]').click();
     assert.equal(await page.locator('#content [data-action="back"]').count(),0);
+    await page.getByRole('button',{name:'Food tools',exact:true}).click();
     await page.getByRole('button',{name:'Everyday meals',exact:true}).click();
     const details=page.locator('.everyday-meal').last().getByRole('button',{name:'View recipe'});
     await details.scrollIntoViewIfNeeded();
