@@ -26,4 +26,10 @@ What works: one collection and one cooking workflow; pictures on cards and recip
 
 ## Release state
 
-Staging verification/private preview publication pending. Production main remains `7a07354603224564e6bf16b0ff7b41d0451f370b`. Previous app `140416a`; previous private preview source `b942085099cfe75eeb1d7a4593ae019dac15ed6b`. Staging rollback restores the previous UI; newly saved recipes remain ordinary compatible records.
+Verified and privately published: app `e812b21a814c8b074058d018ec6a055d962da158` passed all four [CI jobs](https://github.com/nightangle-hub/Level-up/actions/runs/48116353713), including the final personalised-art preservation guard. The iPhone job needed an installer-only retry before its tests ran successfully. The preceding integration also passed all four jobs in run `48114981725`. Local six-combination Food, entry and Everyday checks and existing smoke/privacy/offline regressions passed.
+
+Downloaded final iPhone artifact `16194966726` matched SHA-256 `1972d25215f0226d4bfaeea26e7da768b8a60ed8fc60b7e8ff3ae2040548a03e`. Its actual dark collection, narrow light recipe and full artwork contact sheet were inspected. The collection retains the original typography, Moss and colours; filters remain optional. On the short phone the recipe continues below the fold, so this is a focused recipe page rather than a claim of zero scrolling.
+
+The [existing private iPhone preview](https://raikiba-iphone-staging-20261208.gameropzd.chatgpt.site/) now serves source `15a5aab609c43c7de0791d27b63ba8d7b73d965f`; deployment `appgdep_6b183d04969481918103df3c1d20b44f` succeeded. Exact-package Everyday, recipe-entry, old sample/history preservation, workout correction, Looks privacy and Lantern checks passed with synthetic records. Live authenticated AI extraction and physical iPhone acceptance of this update remain unverified. The preview remains owner-only and account-isolated.
+
+Production main remains `7a07354603224564e6bf16b0ff7b41d0451f370b`. Rollback: revert `e812b21` and `2e4ea13` together on staging; previous app `140416a`, previous private preview source `b942085099cfe75eeb1d7a4593ae019dac15ed6b`. Newly saved recipes remain ordinary compatible records.
