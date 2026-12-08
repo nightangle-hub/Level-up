@@ -31,6 +31,7 @@ jobs:
           node tests/training-camp-journey.cjs
           node tests/living-story.cjs
           node tests/training-flex.cjs
+          node tests/personal-moments.cjs
           node tests/ux-audit.cjs
           node tests/creative-review.cjs
           node tests/creative-directions.cjs
@@ -44,6 +45,7 @@ jobs:
             clean-training-review/
             living-story-review/
             training-flex-review/
+            personal-moments-review/
             ux-audit-review/
             creative-review/
             reports/RaiKiba creative direction.md

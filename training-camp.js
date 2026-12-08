@@ -7,7 +7,7 @@
     {id:'lantern',name:'Find your balance',target:6,variety:3,reward:'Lantern Studio',title:'Wayfinder',scene:'lantern',story:'Push, pull and control now belong to your practice. The lanterns stay lit for the days you return.'},
     {id:'starlight',name:'Make it yours',target:9,variety:3,reward:'Starlit Studio',title:'Steady Flame',scene:'starlight',story:'Nine training days, at your own pace. Your records tell your story; the next practice arc is already waiting.'}
   ];
-  function chapterAt(index){const themes=['Return to the foundations','The balanced path','Your own rhythm'];return chapters[index]||{id:'practice-'+(index-2),name:'Practice arc '+(index-2)+' · '+themes[(index-3)%3],target:9+6*(index-2),variety:2,reward:'Practice crest '+(index-2),title:'Pathkeeper '+(index-2),scene:['dawn','lantern','starlight'][(index-3)%3],story:'Six more training days, with two familiar session types. Your first and latest recorded sets now sit side by side in Your development. More reps are optional; returning is the achievement.'};}
+  function chapterAt(index){const themes=['Foundations','Balance','Your rhythm'];return chapters[index]||{id:'practice-'+(index-2),name:themes[(index-3)%3]+' · '+(index-2),target:9+6*(index-2),variety:2,reward:'Practice crest '+(index-2),title:'Pathkeeper '+(index-2),scene:['dawn','lantern','starlight'][(index-3)%3],story:'Six more training days, with two familiar session types. Your first and latest recorded sets now sit side by side in Your development. More reps are optional; returning is the achievement.'};}
   function completedSessions(logs,routines,start,today){
     const grouped=new Map();
     for(const log of logs){
@@ -54,6 +54,16 @@
     }
     return changed;
   }
+  // Recorded amount at matching context/load; never an assessment of ability.
+  function personalBest(entry,logs,today){
+    if(!entry||entry.kind!=='set'||entry.voided||entry.date!==today)return null;
+    const context=l=>l.homeRoutine?'home/'+l.homeRoutine:l.planId?'plan/'+l.planId:'free';
+    const norm=n=>String(n).trim().toLowerCase().replace(/\s+/g,' ');
+    const comparable=l=>l.kind==='set'&&!l.voided&&l.id!==entry.id&&norm(l.exercise)===norm(entry.exercise)&&l.load===entry.load&&context(l)===context(entry);
+    const previous=logs.filter(l=>comparable(l)&&l.date<today),best=Math.max(0,...previous.map(l=>l.reps));
+    if(!previous.length||entry.reps<=best||logs.some(l=>comparable(l)&&l.date===today&&l.reps>best))return null;
+    return {id:entry.id,key:today+'/'+context(entry)+'/'+norm(entry.exercise)+'/'+entry.load,exercise:entry.exercise,previous:best,current:entry.reps,unit:/hold|\(seconds\)/i.test(entry.exercise)?'seconds':'reps',load:entry.load};
+  }
   function development(logs,routines,start,today){
     const rows=logs.filter(l=>l.kind==='set'&&!l.voided&&routines[l.homeRoutine]&&l.date>=start&&l.date<=today).sort((a,b)=>a.date.localeCompare(b.date)||a.createdAt.localeCompare(b.createdAt));
     const groups=new Map();
@@ -97,8 +107,8 @@
     const c=id?(awardIndex>=0?chapterAt(awardIndex):null):p.revealed||p.previous;if(!c)return journey(p);
     const receipt=p.awards.find(a=>a.id===c.id),selected=roomChoice(p);
     const benefit=c.id==='dawn'?'Control & balance is now yours.':c.id==='lantern'?'Your practice has found its rhythm.':c.id==='starlight'?'A steady flame, in your own time.':'Another chapter of practice belongs to you.';
-    return `<section class="camp-reward" data-camp-scene="${c.scene}" data-camp-reveal="${escape(c.id+':'+receipt?.earnedOn)}">${seal(c,true)}<p class="micro">MILESTONE EARNED · ${escape(receipt?.earnedOn||'')}</p><h1>${escape(c.reward)}</h1><p>${benefit}</p><p class="camp-reward-title">${escape(c.title)}</p>${button('Continue your journey','training-camp-journey',true)}<button type="button" class="camp-link" data-camp-replay>Replay celebration</button><details><summary>What you unlocked</summary><p>${escape(c.story)}</p><p>${c.id==='dawn'?'A new home-session choice, plus your first chapter seal.':'Your earned seal and an optional '+c.scene+' chapter atmosphere.'} Your original XP scenes and Moss rewards continue separately.</p><button type="button" class="camp-link" data-camp-room="${c.scene}" aria-pressed="${selected===c.scene}">Use ${c.scene} atmosphere</button></details><p class="camp-room-status" role="status"></p></section>`;
+    return `<section class="camp-reward" data-camp-scene="${c.scene}" data-camp-reveal="${escape(c.id+':'+receipt?.earnedOn)}">${seal(c,true)}<figure class="camp-story-moss">${p.earnedPlace?`<img class="camp-story-place" src="${escape(p.earnedPlace.image)}" alt="${escape(p.earnedPlace.name)} · your earned XP place">`:""}<img src="assets/companion/happy.webp" alt="Moss celebrates with you" width="128" height="128"><figcaption>${escape(c.id==='dawn'?'A little light. A real beginning.':c.id==='lantern'?'The room is warmer when you return.':c.id==='starlight'?'Look how far your practice has travelled.':'Another page in a story that is yours.')}</figcaption></figure><p class="micro">MILESTONE EARNED · ${escape(receipt?.earnedOn||'')}</p><h1>${escape(c.reward)}</h1><p>${benefit}</p><p class="camp-reward-title">${escape(c.title)}</p>${button('Continue your journey','training-camp-journey',true)}<button type="button" class="camp-link" data-camp-replay>Replay celebration</button><details><summary>What you unlocked</summary><p>${escape(c.story)}</p><p>${c.id==='dawn'?'A new home-session choice, plus your first chapter seal.':'Your earned seal and an optional '+c.scene+' chapter atmosphere.'} Your original XP scenes and Moss rewards continue separately.</p><button type="button" class="camp-link" data-camp-room="${c.scene}" aria-pressed="${selected===c.scene}">Use ${c.scene} atmosphere</button></details><p class="camp-room-status" role="status"></p></section>`;
   }
   function roomChoice(p){let choice;try{choice=globalThis.localStorage?.getItem('raikiba-camp-room')}catch{}const available=['dawn',...p.awards.map(a=>chapterAt(p.awards.findIndex(x=>x.id===a.id)).scene)];return available.includes(choice)?choice:p.scene;}
-  return {target,chapters,chapterAt,completedSessions,completedDays,progress,reconcile,development,developmentCard,hero,journey,reward,roomChoice,seal};
+  return {personalBest,target,chapters,chapterAt,completedSessions,completedDays,progress,reconcile,development,developmentCard,hero,journey,reward,roomChoice,seal};
 });

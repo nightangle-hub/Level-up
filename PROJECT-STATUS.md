@@ -1,5 +1,17 @@
 # RaiKiba | Shared project status
 
+## Personal moments and easier return paths, 8 December 2026
+
+Follow-up to the owner's review of shortcomings and new ideas. The original RaiKiba remains the composition and interaction base. Production is unchanged.
+
+- **Shorter chapters:** ongoing arcs now use Foundations, Balance and Your rhythm with their sequence number. At 390 × 844, the matched nine-day Journey fixture now requires 47 px extra scrolling (preceding audit: 97 px; earlier redesign: 718 px).
+- **Earned story moments:** milestone screens pair existing happy Moss artwork with a short chapter vignette. An already unlocked XP place can appear behind Moss; the scene preference, including None, remains authoritative. No artwork, XP threshold, chapter requirement or earned receipt changes. Short phones have a compact reward composition.
+- **Explicit favourite replacements:** Keep in favourites saves an optional exercise choice in the normal app record. Favourites appear once at the top of the replacement library, survive normal save/sync/backup and remain removable. They never replace a planned movement automatically. Choosing or favouriting an exercise logs no activity.
+- **Quiet personal milestones:** a newly performed set can show Moss and its recorded amount compared with the previous maximum on an earlier day, for the same movement, session context and recorded load. No extra XP. Same-day repeats, undo/re-record, corrections, voided records and incompatible loads do not manufacture another celebration. This compares records, not technique, strength or medical suitability.
+- **Back and evidence:** browser Back/Forward now follow app screens alongside the on-screen arrow; source focus/filters are restored in the current visit. History stores route identifiers, not private records or form values. Reload retains route return support; exact focus/scroll snapshots remain memory-only and clear on account transitions. New six-combination browser checks and normal-motion video cover the experiments. Published CI confirmation is pending. Physical iPhone swipe/keyboard acceptance and long-term motivational value remain unverified.
+
+Try the isolated `personal-best`, `camp-dawn`, `camp-lantern`, `camp-starlight` and `camp-ongoing` sample scenes. The personal-best scene offers an existing baseline; enter five Dead bug reps to see the moment. These fixtures use synthetic records and cannot contact the account backend.
+
 ## Original-first UX audit and flexible workouts, 8 December 2026
 
 Continued autonomously from staging `cf56c91` after the owner requested an end-to-end UX/UI audit, easy backward movement, skippable exercises and normal rewards for replacement exercises. The original workout remains the visual and interaction base. [Findings, fixes, measurements, limitations and ideas](reports/RaiKiba%20UX%20audit.md).

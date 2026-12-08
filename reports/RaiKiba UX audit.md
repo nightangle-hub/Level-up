@@ -2,6 +2,26 @@
 
 8 December 2026. Baseline: preceding staging `cf56c91`, plus the recovered original `c2c2375`. Synthetic browser evidence only. Production remains unchanged.
 
+## Follow-up: tested personal moments
+
+The owner's next request was to address the shortcomings and try the small ideas in staging. The original visual base is retained. Later crests remain cosmetic; these changes improve their presentation and the link to real practice without claiming a deeper training curriculum.
+
+| Shortcoming or idea | Staging implementation | Evidence |
+|---|---|---|
+| Verbose later chapters | Foundations · 1, Balance · 2, Your rhythm · 3; the sequence continues | Matched 390 px Journey scrolling is now 47 px, down from 97 px in the preceding audit and 718 px in the earlier redesign |
+| Modest reward moments | Existing happy Moss, chapter-specific short vignette and an already unlocked painted XP place; a compact composition on short phones | Actual Dawn, Lantern and Starlight renders at three phone sizes in both themes; automatic reveal/replay and earned receipts remain unchanged |
+| Favourite replacements | Explicit Keep in favourites choice; saved options appear once at the top of the existing library; deselecting removes them | Reload, removal, duplicate-name validation and backup round trip; choosing a favourite creates no training record |
+| Quiet personal milestones | One Moss nod and a recorded amount compared with an earlier-day maximum at the same exercise/context/load | Different load/context, voided/future records, no prior baseline, same-day repetition and undo/re-record exclusions; normal-motion video and reduced-motion checks |
+| Browser Back did not follow app screens | Browser Back/Forward, the on-screen arrow and screen history now agree | Food filters and Looks origin focus retained; Forward, replacement cancellation and Back across reload tested |
+
+Personalisation is driven by explicit favourite choices and the owner's actual records. Nothing automatically makes training harder. The milestone message labels unrecorded load and adds no XP. Existing native exercise, mission and seasonal XP continue unchanged. Favourite names live in an optional validated canonical list (up to 24), so normal sync/backup carry them; the test fixtures never contact the real account backend.
+
+Browser history contains screen identifiers only. Exact scroll/focus snapshots remain in memory for the current visit and clear on account transitions. Browser return after reload works, but exact old scroll/focus cannot be promised across reload. Physical iPhone swipe recognition and keyboard overlays still need device acceptance.
+
+Visual inspection found that the replacement chooser's inherited primary button was inconsistent with the original workout action. It now uses the same green, spacing and rounded treatment. Its duplicated exercise subtitle was removed. The new favourite control stays in that focused chooser, and the personal milestone stays beside the existing post-set feedback. Neither adds a Today dashboard card. The optional reward details remain scrollable on short phones; the main Continue action stays visible.
+
+`tests/personal-moments.cjs` captures six width/theme combinations, the three earned reward screens and a normal-motion personal milestone video. Existing guided workout, flexible-workout, integrated, privacy/offline and smoke checks remain required. Recommendation: retain this as a staging experiment. The next owner acceptance is emotional and ergonomic: is the milestone welcome, is a favourite quicker to find, and can the owner leave/revisit screens comfortably?
+
 ## What works
 
 The original exercise picture, large rep controls, single Done action and ring rest timer remain the strongest part of RaiKiba. They keep the decision and action together. Original paper/forest colours, Lora headings, food photography and interactive Moss still provide a consistent visual base. Native Food and Looks remain independently accessible. Their on-screen Back controls preserve food filters and restore the originating Looks control. Native records, XP limits, undo, backup, earned chapter receipts and privacy boundaries remain authoritative.
@@ -53,7 +73,7 @@ Later crests and chapter atmospheres remain modest cosmetic rewards. They demons
 
 Optional home slot metadata and gym replacement mappings preserve actual records and the existing schema version. Old completed records remain valid. An older client can display actual logged exercise names but does not understand the new draft/qualification behaviour; do not use an older renderer to resume a substituted gym draft. This remains staging work, with no owner account records used for testing.
 
-The audit verifies the application's on-screen Back controls and Previous actions. The original router does not integrate browser/OS Back with its view stack; the on-screen arrow is the supported within-app path. Browser-history integration remains a separate improvement. Physical iPhone gestures, keyboard/OS overlays, live backend acceptance and representative receipt recognition are not newly certified by these browser checks. Long names and enlarged text are allowed to reflow and scroll; forcing every possible case into one fixed screen would undermine the owner's brief.
+The original audit verified on-screen Back and Previous. The follow-up above adds browser Back/Forward integration. Physical iPhone gestures, keyboard/OS overlays, live backend acceptance and representative receipt recognition are not newly certified by these browser checks. Long names and enlarged text are allowed to reflow and scroll; forcing every possible case into one fixed screen would undermine the owner's brief.
 
 ## Final render inspection and published evidence
 
@@ -65,4 +85,4 @@ App commit `2a36353` passed the integrated walkthrough, regression and smoke job
 - **A quiet personal milestone:** celebrate an existing, legitimately recorded personal best once, using original Moss/XP feedback. Do not add another XP source or a new dashboard counter.
 - **Richer chapter moments:** use a short earned story vignette or existing unlocked artwork at major milestones, on its own screen. A well-composed moment is more valuable than additional permanent boxes.
 
-These are ideas, not features claimed as implemented. The recommendation is to keep the original aesthetic and interaction model, retain the tested functional improvements, and gather physical-device and owner visual acceptance in staging before any production decision.
+These ideas were subsequently implemented as the small staging experiments described at the top of this audit. They still need owner visual and physical-device acceptance before any production decision.

@@ -52,5 +52,23 @@
 .app .training-replacement [hidden]{display:none}.app .training-replacement :is(select,input){width:100%;min-height:44px;padding:10px;border:1px solid var(--border);border-radius:12px;background:var(--bg);color:var(--text);font-size:16px}
 .app .training-replacement .wx2-art{display:block;width:160px;height:160px;margin:16px auto}.app .training-replacement .wx2-art :is(svg,img){width:100%;height:100%;object-fit:contain}
 .app .training-replacement>.wx2-primary{width:100%;min-height:48px}
+.app .training-replacement>.wx2-primary{border:1px solid var(--accent);border-radius:12px;background:var(--accent);color:var(--bg);padding:12px 16px;font:600 14px/1.4 system-ui,sans-serif;cursor:pointer}
 .app .training-replacement .training-custom-time{display:flex;align-items:center;gap:8px;min-height:44px}
 .app .training-replacement input[type=checkbox]{width:20px;min-height:20px;margin:0;accent-color:var(--accent)}
+.app .training-replacement .training-favourite{display:flex;align-items:center;gap:12px;min-height:44px;margin:0;font-size:13px}
+.app .camp-story-moss{position:relative;display:grid;place-items:center;gap:8px;margin:8px 0 24px;padding:8px 0 0;background:radial-gradient(ellipse at 50% 42%,var(--soft),transparent 65%)}
+.app .camp-story-moss img{object-fit:contain;width:112px;height:112px}
+.app .camp-story-moss{isolation:isolate}
+.app .camp-story-moss .camp-story-place{position:absolute;z-index:-1;inset:0;width:100%;height:128px;object-fit:cover;border-radius:70px 70px 12px 12px;opacity:.7;mask-image:linear-gradient(#000 75%,transparent)}
+.app .camp-story-moss figcaption{max-width:260px;font:400 18px/1.4 var(--font-display,Georgia,serif);text-wrap:balance;color:var(--text)}
+.app .camp-reward>.camp-seal{width:64px;height:64px;margin-bottom:0}
+.app .camp-reward .camp-reward-title{margin:8px 0 20px}
+.app .training-personal-moment{display:flex;align-items:center;gap:10px;text-align:left;font-size:12px;line-height:1.5;color:var(--muted)}
+.app .training-personal-moment strong{color:var(--text);font-weight:500}
+.app .training-personal-moment img{flex-shrink:0;object-fit:contain}
+.app .training-personal-moment.is-new img{animation:personal-moss-nod .7s ease-out both}
+@keyframes personal-moss-nod{0%{transform:translateY(3px) rotate(-6deg)}50%{transform:translateY(-3px) rotate(4deg)}100%{transform:none}}
+@media(max-height:720px){.app .camp-story-moss{margin-bottom:16px;gap:4px}.app .camp-story-moss img{width:80px;height:80px}.app .camp-story-moss figcaption{font-size:16px}}
+@media(max-height:720px) and (max-width:599px){.app .camp-reward{padding:16px}.app .camp-reward>.camp-seal{width:48px;height:48px}.app .camp-story-moss{margin:4px 0 12px}.app .camp-story-moss img{width:64px;height:64px}.app .camp-story-moss .camp-story-place{width:100%;height:80px}.app .camp-reward h1{font-size:28px;margin:8px 0}.app .camp-reward .camp-reward-title{margin:4px 0 12px}}
+@media(prefers-reduced-motion:reduce){.app .training-personal-moment img{animation:none}}
+@media(max-height:720px) and (max-width:599px){.app .camp-reward{padding:12px 16px}.app .camp-reward p{margin:4px auto}.app .camp-reward h1{margin:4px 0}.app .camp-reward details{margin-top:4px}.app .camp-reward .camp-reward-title{margin:2px 0 8px}.app .camp-story-moss{margin-bottom:8px}}
