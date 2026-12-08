@@ -26,4 +26,8 @@ Do not add a second cooking checklist or timer dashboard. A future optional step
 
 ## Release state
 
-Staging verification/publication pending. Production main remains `7a07354603224564e6bf16b0ff7b41d0451f370b`. Roll back the focused Food staging commit to restore the preceding Food presentation without altering records.
+Verified and published to the existing [owner-only iPhone preview](https://raikiba-iphone-staging-20261208.gameropzd.chatgpt.site) on 9 December 2026 (Sydney). App `ad26100be24506d36c267f1815226706acaefa0c` passed all four [CI jobs](https://github.com/nightangle-hub/Level-up/actions/runs/48065280712): integrated walkthrough, smoke, privacy/offline regression and iPhone/WebKit. Artifact `16168664515` was downloaded and matched SHA-256 `f4372a4386a134e6996096e88ac3fa606748b6d36d11771b74d0a7e92d47e416`; actual narrow recipe, browse and saved-state renders were inspected.
+
+The exact static hosted package passed native workout/correction, private Looks isolation, Lantern and Food checks. The pristine-placeholder upgrade was tested for one-time execution, retained recipe history, retained workout/stock and preserved user edits. Hosted source `37610fb04aa29a19dcd332be233624fa27d2951f`, deployment `appgdep_6b18008dece48191806eed2d700d56a8`, version `appgprj_6b17d467fdfc81919bb154db396ed637~appgver_de0d000d1e408191a23f18bdcb39bf65` succeeded. It remains a synthetic, account-isolated sample without a service worker. No real account or receipt acceptance is implied.
+
+Production main remains `7a07354603224564e6bf16b0ff7b41d0451f370b`. Staging rollback: revert the three Food commits `444535b`, `affc6a4`, `ad26100` together to restore the preceding presentation without changing saved records. The preceding private hosted source is `ed6a26f013be29c03105a2ca9b672a3f63d439f2`.
