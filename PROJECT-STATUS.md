@@ -1,5 +1,9 @@
 # RaiKiba | Shared project status
 
+## iPhone presentation and interaction, 8 December 2026
+
+Keyboard-aware viewport handling keeps typing fields reachable and temporarily hides the fixed bottom navigation while the software keyboard occupies space. Inputs retain readable sizing and pinch zoom remains available. Safe areas cover header, navigation and the original rest timer, including a landscape timer composition. The timer keeps its original deadline on focus/page return and confines focus while open, then restores the workout control without logging activity. Original narrow-phone gutters, artwork, data and XP remain intact. [Scope, WebKit evidence and device limitations](reports/iPhone%20support.md). Production is unchanged.
+
 ## Optional sets and predictable review navigation, 8 December 2026
 
 Optional gym extras now show actual recorded-set counts rather than an invented three-set target. The original guided screen labels these as optional and removes the three-dot requirement; prescribed exercises retain their targets. Summary rows explicitly continue an exercise; Edit recorded sets is a distinct correction screen with a labelled return. Browser Back/Forward, chooser confirmation, Continue later/resume and empty-extra removal use the same summary path. Existing artwork, data schema, record IDs and XP rules remain intact. [Implementation, evidence and limits](reports/Workout%20review%20composition.md#optional-set-and-navigation-follow-up). Production is unchanged.

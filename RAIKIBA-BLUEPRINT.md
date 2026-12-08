@@ -1,5 +1,9 @@
 # RaiKiba | Master product blueprint
 
+## iPhone support, 8 December 2026
+
+Cater for iPhone while preserving the original aesthetic and native controls. Respect safe areas in portrait and landscape, keep typing fields reachable with the keyboard open, preserve pinch zoom and readable input sizes, and prevent fixed navigation from competing with typing. Retain the ring rest timer, deadline-based elapsed time and canonical logging. Keep the timer's focus contained and return safely to the workout. WebKit device-profile tests and simulated keyboard/safe-area checks are useful evidence, but do not claim physical iPhone, Safari gestures or VoiceOver acceptance from emulation. This remains staging work; production is unchanged.
+
 ## Owner end-to-end audit and flexible workouts (8 Dec 2026)
 
 Use the original RaiKiba visual and interaction language as the base; if uncertain, prefer its established pattern over inventing another design. Audit complete native journeys, with easy on-screen Back and previous-movement actions, no duplicated content or overlapping controls, and less default scrolling without cramped text. A specific exercise may be skipped or replaced. **Performed replacements earn the normal existing XP and count toward the session they replace.** Store the actual exercise name, record it once and preserve normal caps. A home replacement fills a named session slot; the same repeated exercise cannot fill all slots. Skipping creates no activity credit, and a partial session must be described honestly. Do not automatically invent an equivalent prescription or overwrite already recorded history. Continue autonomously in staging; production remains unchanged. Findings, fixes and remaining ideas are documented in [the end-to-end UX audit](reports/RaiKiba%20UX%20audit.md).
