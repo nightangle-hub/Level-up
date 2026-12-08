@@ -10,6 +10,8 @@ The six-combination composition test now covers extra selection/removal/re-addit
 
 Actual 390 px optional guide and 320 px correction renders were inspected. The layout retains the original hierarchy and tap targets; no new cards or competing progress panels were added. Physical iPhone keyboard, gesture and VoiceOver acceptance remains open. A session XP receipt and repeat-workout feature remain deferred.
 
+Published app `c79f75dd3317aa38b62de20cbeba49a14c4129a2` passed all three [CI jobs](https://github.com/nightangle-hub/Level-up/actions/runs/48015643077). Downloaded artifact `16146673854` matched SHA-256 `e25c8ca2c4cf8f93cb1bb1157d7f21ec102e9ef87006af2d51d617964c2fc1ec`. Its actual 390 px light summary, dark optional guide and 320 px light correction screen were inspected. An additional synthetic six-combination check rendered Foundation B's longer names and verified every exercise row remained reachable. The new sample-only preview is `http://127.0.0.1:62987/?scene=focus`. To roll back this follow-up on staging, revert `c79f75d`; preceding app `47fff34`. Production remains `7a07354603224564e6bf16b0ff7b41d0451f370b`.
+
 ## Owner photographs: retain and improve
 
 Keep the original forest green/parchment palette, serif heading, rounded exercise rows, clear set counts, direct return to an exercise, original instructional illustrations, native rep controls and ring rest timer. The review remains an overview of the workout; the canonical record editor remains the place for correcting performed sets.

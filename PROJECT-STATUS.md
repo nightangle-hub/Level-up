@@ -4,6 +4,8 @@
 
 Optional gym extras now show actual recorded-set counts rather than an invented three-set target. The original guided screen labels these as optional and removes the three-dot requirement; prescribed exercises retain their targets. Summary rows explicitly continue an exercise; Edit recorded sets is a distinct correction screen with a labelled return. Browser Back/Forward, chooser confirmation, Continue later/resume and empty-extra removal use the same summary path. Existing artwork, data schema, record IDs and XP rules remain intact. [Implementation, evidence and limits](reports/Workout%20review%20composition.md#optional-set-and-navigation-follow-up). Production is unchanged.
 
+Staging app `c79f75d` passed all three [CI jobs](https://github.com/nightangle-hub/Level-up/actions/runs/48015643077). Artifact `16146673854` was downloaded, hash-verified and its actual phone summary, optional guide and correction renders inspected. Local checks also covered longer Foundation B names in both themes. Fresh synthetic-only preview: `http://127.0.0.1:62987/?scene=focus` → Train → Start workout → Options → Review and finish. Physical-phone acceptance remains open. Rollback: revert `c79f75d` on staging; preceding app `47fff34`. Production main remains `7a07354`.
+
 ## Owner-photo workout review refinement, 8 December 2026
 
 [Composition decisions, matched renders, checks and remaining critique](reports/Workout%20review%20composition.md).
