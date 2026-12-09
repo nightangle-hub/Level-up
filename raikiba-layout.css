@@ -123,3 +123,67 @@
   .app #content:has(> .food-recipe-page) { max-width: 46rem; }
   .app #content[data-screen="dinner"] .dinner-result .recipe-picture img { max-height: 240px; height: clamp(175px, 21vw, 240px); }
 }
+
+/* Train: align supporting details without changing the workout controls. */
+.app .concept-training > .concept-row {
+  padding-inline: 2px;
+}
+
+.app .wx3-card .train-preview {
+  margin-top: 10px;
+}
+
+.app .wx3-card .train-preview > summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.app .wx3-card .train-preview > ul {
+  margin: 0 0 8px;
+  padding-inline-start: 22px;
+  line-height: 1.65;
+}
+
+.app .progress-feature > small,
+.app .progress-pair > small,
+.app .camp-development .camp-explainer small {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.app .progress-feature > small {
+  display: block;
+  margin-block: 6px 10px;
+}
+
+.app .progress-pair {
+  column-gap: 12px;
+}
+
+.app .progress-pair > :last-child {
+  text-align: end;
+}
+
+.app .progress-feature > .progress-pair:not(:first-child),
+.app .progress-disclosure .progress-pair {
+  padding-block: 5px;
+}
+
+.app .progress-feature > .progress-ranges {
+  margin-bottom: 10px;
+}
+
+.app .knee-page .knee-move small {
+  line-height: 1.6;
+}
+
+.app #content .wx2-step small,
+.app #content .review-movement-title small {
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.app #content .wx2-step small {
+  letter-spacing: .06em;
+}
