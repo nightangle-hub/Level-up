@@ -91,7 +91,7 @@ async function recoveryCue(browser,base){
  try{
   await page.goto(base+'?scene=focus');
   await page.evaluate(()=>{const state=JSON.parse(localStorage.getItem('bloom-zen-v1'));state.physioPlan={status:'active',startedOn:'2026-12-10'};localStorage.setItem('bloom-zen-v1',JSON.stringify(state));});
-  await page.reload();await page.locator('nav.bottom [data-view="training"]').click();await page.locator('#content [data-view="wedding-home"]').first().click();
+  await page.reload();await page.locator('nav.bottom [data-view="training"]').click();await page.locator('#content [data-view="training-home-preview"]').click();await page.locator('#content [data-view="wedding-home"]').click();
   assert.match(await page.locator('.home-clean .wx2-safe').innerText(),/prescribed rehab first/);
   await page.locator('.home-clean .wx3-opts > summary').click();
   assert(await page.locator('.home-clean [data-view="training-knee"]').isVisible());
