@@ -1,5 +1,17 @@
 # RaiKiba | Master product blueprint
 
+## Owner-approved permanent XP scenes and milestone presentation (9 December 2026)
+
+Keep the original artwork dome on Today. Preview opens the complete painting. Earned XP scenes belong to the saved record and remain selectable in My scenes after an XP correction. Carry forward eligible scenes from older saves without replaying their unlocks.
+
+When a scene and a chapter milestone unlock together, the centred seal, Moss and milestone lead one celebration. A compact scene row opens the full artwork. A scene earned on its own gets one full-art reveal when the player returns to Today. Ordinary XP feedback stays in the activity flow.
+
+## Owner-approved Training progress and screen standard (9 December 2026)
+
+Use one purpose and one featured surface per screen. Keep the established typography, colours, Moss and navigation. Use simple destination rows and reveal details where they belong. Reuse existing records and give saved work a clear return path.
+
+Training progress opens with This week, then Foundation progress, Home development and History. Foundation shows comparable first sets at the same load, with exercises inside expandable dates. Home development is shared with Journey and offers one- and three-month ranges. History groups records by date and shows the units that fit the activity. Browsing progress never writes to the training log.
+
 ## Owner Everyday meals integration and similarity correction (9 December 2026)
 
 Everyday meals belong in the main recipe collection, with matching dish artwork and an optional Everyday filter. Use the existing recipe, cooking, shopping and editing paths. Preserve saved edits, uploaded pictures, earned progression and record IDs; never duplicate an existing saved recipe during catalogue integration. Similar built-in dishes should share a collection card with optional variations, rather than crowd the list with near-identical meals. Keep genuinely different dishes distinct, and do not automatically group or overwrite personalised versions. Warn on closely matching new imports; a deliberate separate version remains possible. Preserve deletion choices after the one-time integration. Production remains unchanged.

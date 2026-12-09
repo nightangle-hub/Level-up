@@ -5,13 +5,25 @@ const ITEMS=[['s07','Firefly footbridge',150],['s08','Little herb terrace',350],
 const byId=id=>ITEMS.find(i=>i.id===id)||null;
 function choice(){try{const v=JSON.parse(localStorage.getItem(KEY)||'{}').choice;return v==='none'||byId(v)?v:'auto'}catch(e){return 'auto'}}
 function setChoice(v){try{localStorage.setItem(KEY,JSON.stringify({choice:v}));if(localStorage.getItem('raikiba-camp-room')==='lantern')localStorage.removeItem('raikiba-camp-room')}catch(e){}}
-function unlocked(xp){return ITEMS.filter(i=>xp>=i.xp)}
-function current(xp){const c=choice(),u=unlocked(xp);if(c==='none')return null;if(c!=='auto'){const i=byId(c);if(i&&xp>=i.xp)return i}return u.length?u[u.length-1]:null}
-function next(xp){return ITEMS.find(i=>xp<i.xp)||null}
+function unlocked(xp,earned){return ITEMS.filter(i=>xp>=i.xp||earned?.[i.id])}
+function current(xp,earned){const c=choice(),u=unlocked(xp,earned);if(c==='none')return null;return u.find(i=>i.id===c)||u.at(-1)||null}
+function next(xp,earned){return ITEMS.find(i=>xp<i.xp&&!earned?.[i.id])}
+function recordEarned(previous,state,before,after,day){
+ const earned={...previous.earnedScenes,...state.earnedScenes};
+ if(!previous.earnedScenes)for(const item of unlocked(before))earned[item.id]??={earnedOn:day,seen:true};
+ const oldAwards=new Set((previous.trainingCamp?.awards||[]).map(a=>a.id));
+ if(previous.trainingCamp?.earnedOn)oldAwards.add('dawn');
+ const milestone=(state.trainingCamp?.awards||[]).find(a=>!oldAwards.has(a.id));
+ for(const item of unlocked(after))earned[item.id]??=milestone?{earnedOn:day,seen:true,milestone:milestone.id}:{earnedOn:day,seen:false};
+ state.earnedScenes=earned;
+}
 const bg=id=>'assets/scenes/'+id+'.webp',thumb=id=>'assets/scenes/'+id+'-t.webp';
-function apply(app,on,xp){let el=document.getElementById('mossScene');const s=on?current(xp):null;app.classList.toggle('scene-on',!!s);if(!s){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='mossScene';el.setAttribute('aria-hidden','true');app.insertBefore(el,app.firstChild)}const u=new URL(bg(s.id),document.baseURI).href;if(el.dataset.id!==s.id){el.dataset.id=s.id;el.style.setProperty('--scene-img','url("'+u+'")')}}
-function html(xp){const c=choice(),cur=current(xp),nx=next(xp),have=unlocked(xp).length;
+function apply(app,on,xp,earned){let el=document.getElementById('mossScene');const s=on?current(xp,earned):null;app.classList.toggle('scene-on',!!s);if(!s){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='mossScene';el.setAttribute('aria-hidden','true');app.insertBefore(el,app.firstChild)}const u=new URL(bg(s.id),document.baseURI).href;if(el.dataset.id!==s.id){el.dataset.id=s.id;el.style.setProperty('--scene-img','url("'+u+'")')}}
+function html(xp,earned){const c=choice(),cur=current(xp,earned),nx=next(xp,earned),owned=new Set(unlocked(xp,earned).map(i=>i.id)),have=owned.size;
 const tile=(id,label,img,ok,pressed,extra)=>'<button type="button" class="sc" data-scene-pick="'+id+'" aria-pressed="'+pressed+'" '+(ok?'':'disabled')+'>'+(img?'<img src="'+img+'" alt="" loading="lazy">':'<i class="sc-none"></i>')+'<span>'+label+'</span>'+(extra||'')+'</button>';
-return '<h2 class="wd-h">Scenes</h2><p class="capture-note">A place that sits softly behind Today. '+have+' of '+ITEMS.length+' unlocked.'+(nx?' Next: '+nx.name+' at '+nx.xp+' XP.':'')+'</p><div class="scenes">'+tile('auto','Newest',null,true,c==='auto')+tile('none','None',null,true,c==='none')+ITEMS.map(i=>{const ok=xp>=i.xp;return tile(i.id,i.name,ok?thumb(i.id):null,ok,ok&&cur&&c!=='auto'&&c!=='none'&&cur.id===i.id,ok?'':'<small>At '+i.xp+' XP</small>')}).join('')+'</div>'}
-window.MossScenes={ITEMS,KEY,choice,setChoice,unlocked,current,next,bg,thumb,apply,html};
+const mine=ITEMS.filter(i=>owned.has(i.id)).map(i=>tile(i.id,i.name,thumb(i.id),true,cur?.id===i.id&&c!=='auto')).join('');
+const upcoming=ITEMS.filter(i=>!owned.has(i.id)).map(i=>tile(i.id,i.name,null,false,false,'<small>At '+i.xp+' XP</small>')).join('');
+return '<h2 class="wd-h">My scenes</h2><p class="capture-note">'+have+' of '+ITEMS.length+' owned.'+(nx?' Next: '+nx.name+' at '+nx.xp+' XP.':'')+'</p><div class="scenes">'+tile('auto','Newest',null,true,c==='auto')+tile('none','None',null,true,c==='none')+mine+'</div>'+(upcoming?'<details class="detail"><summary>Upcoming scenes</summary><div class="scenes">'+upcoming+'</div></details>':'')}
+
+window.MossScenes={ITEMS,KEY,choice,setChoice,unlocked,current,next,recordEarned,bg,thumb,apply,html};
 })();

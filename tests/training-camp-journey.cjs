@@ -27,6 +27,8 @@ async function run(){
       const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('bloom-zen-v1')));
       const acknowledgeLevel=async()=>{
         await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+        const scene=page.locator('.scene-preview-dialog[open]').getByRole('button',{name:'Continue to Today',exact:true});
+        if(await scene.isVisible())await scene.click();
         const dialog=page.locator('.lu-lvl');if(await dialog.isVisible())await dialog.click();
       };
       const today=async()=>{await acknowledgeLevel();await page.locator('nav.bottom [data-page="today"]').click();await acknowledgeLevel();};

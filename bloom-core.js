@@ -43,6 +43,13 @@ const validateBeforeTraining=validate;
 validate=function(d){validateBeforeTraining(d);if(d.trainingLogs!==undefined){if(!Array.isArray(d.trainingLogs)||d.trainingLogs.length>3000)throw Error('Invalid training logs');const ids=new Set();for(const e of d.trainingLogs){if(!e||typeof e.id!=='string'||!e.id||e.id.length>100||ids.has(e.id)||!validDate(e.date)||typeof e.createdAt!=='string'||!Number.isFinite(Date.parse(e.createdAt))||e.voided!==undefined&&typeof e.voided!=='boolean')throw Error('Invalid training record');ids.add(e.id);if(e.kind==='session'){if(!Number.isInteger(e.session)||e.session<0||e.session>3)throw Error('Invalid training session')}else if(e.kind==='set'){if(typeof e.exercise!=='string'||!e.exercise.trim()||e.exercise.length>100||!Number.isInteger(e.reps)||e.reps<1||e.reps>500||!(e.load===null||num(e.load)&&e.load<=1500))throw Error('Invalid training set')}else if(e.kind==='cardio'){if(!['Walking','Stationary bike','Other cardio'].includes(e.mode)||!Number.isInteger(e.minutes)||e.minutes<1||e.minutes>600)throw Error('Invalid cardio record')}else throw Error('Invalid training record kind')}}return d};
 const validateBeforeWorkout=validate;
 validate=function(d){validateBeforeWorkout(d);
+ if(d.earnedScenes!==undefined){
+  const scenes=d.earnedScenes;
+  if(!scenes||typeof scenes!=='object'||Array.isArray(scenes)||Object.keys(scenes).length>20)throw Error('Invalid earned scenes');
+  for(const [id,receipt] of Object.entries(scenes)){
+   if(!/^(s0[789]|s1[0124]|m0[2-9]|r0[1-6])$/.test(id)||!receipt||!validDate(receipt.earnedOn)||typeof receipt.seen!=='boolean'||(receipt.milestone!==undefined&&(typeof receipt.milestone!=='string'||!/^[a-z0-9-]{1,40}$/.test(receipt.milestone))))throw Error('Invalid scene reward');
+  }
+ }
  if(d.trainingCamp!==undefined){
   const camp=d.trainingCamp;
   if(!camp||typeof camp!=='object'||Array.isArray(camp)||!validDate(camp.startedOn)||

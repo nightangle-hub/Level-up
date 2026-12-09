@@ -60,3 +60,66 @@
   .app .wedding-support .wedding-footer { align-items: stretch; }
   .app .wedding-support .wedding-lighter { align-self: flex-start; }
 }
+
+/* Progress uses one featured summary, followed by quiet navigation rows. */
+.app .progress-feature { margin: 12px 0; padding: 15px; }
+.app .progress-feature h2 { margin: 0; }
+.app .progress-pair { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.app .progress-feature > .progress-pair:first-child { margin-bottom: 10px; }
+.app .progress-feature progress { display: block; width: 100%; height: 6px; margin: 5px 0 10px; accent-color: var(--accent); }
+.app .progress-week { list-style: none; margin: 12px 0 5px; padding: 0; display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); text-align: center; }
+.app .progress-day-marks { display: flex; align-items: center; justify-content: center; gap: 3px; min-height: 20px; color: var(--accent); }
+.app .progress-day-marks i { display: inline-block; width: 13px; height: 5px; border-radius: 4px; background: currentColor; }
+.app .progress-destinations .concept-row,
+.app .progress-history .concept-row,
+.app .concept-training > .concept-row { border: 0; border-bottom: 1px solid var(--border); border-radius: 0; box-shadow: none; background: transparent; margin: 0; }
+.app .progress-history .concept-row { display: flex; justify-content: space-between; width: 100%; min-height: 44px; gap: 8px; text-align: left; }
+.app .progress-history h2 { font-size: 14px; margin: 16px 0 3px; }
+.app .progress-chart { margin: 10px 0 0; }
+.app .progress-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.app .progress-chart svg path { stroke: var(--border); fill: none; }
+.app .progress-chart polyline { stroke: var(--accent); stroke-width: 2; fill: none; }
+.app .progress-chart circle, .app .progress-chart text { fill: var(--accent); }
+.app .progress-chart text { font-size: 11px; }
+.app .progress-chart figcaption { font-size: 13px; margin-top: 5px; }
+.app .progress-ranges { display: flex; gap: 8px; }
+.app .progress-ranges button { flex: 1; }
+.app .progress-ranges button[aria-pressed="true"] { border-color: var(--accent); font-weight: 700; }
+.app .progress-disclosure { border-bottom: 1px solid var(--border); padding: 5px 0; }
+.app .progress-disclosure summary { min-height: 44px; padding: 9px 0; cursor: pointer; }
+.app .progress-disclosure summary small { margin-left: 8px; }
+.app .progress-disclosure .progress-pair { min-height: 30px; }
+
+.app .progress-feature progress { appearance: none; border: 0; border-radius: 8px; overflow: hidden; background: var(--border); }
+.app .progress-feature progress::-webkit-progress-bar { background: var(--border); }
+.app .progress-feature progress::-webkit-progress-value { background: var(--accent); border-radius: 8px; }
+.app .progress-feature progress::-moz-progress-bar { background: var(--accent); border-radius: 8px; }
+.app .progress-destinations .concept-row { min-height: 52px; padding: 10px 0; }
+
+/* Give the three tabs the same reading rail and quieter vertical spacing. */
+.app #content[data-screen="beauty"] .concept-row,
+.app #content[data-screen="beauty"] .wedding-prep {
+  min-height: 64px;
+  margin-block: 8px;
+  padding: 10px 14px;
+}
+.app #content[data-screen="beauty"] .wedding-prep > summary { min-height: 42px; }
+.app #content[data-screen="beauty"] .concept-row > span:first-child { min-width: 0; }
+.app #content[data-screen="beauty"] .concept-row > span:last-child { flex: none; }
+.app .appearance-routine .flow-steps > li::before { top: 11px; }
+
+@media (max-width: 360px) {
+  .app #content[data-screen="dinner"] .food-browse-toolbar { margin-block: 12px 12px; row-gap: 6px; }
+  .app #content[data-screen="dinner"] .dinner-result { padding: 12px; }
+  .app #content[data-screen="dinner"] .dinner-result h3 { margin-bottom: 5px; }
+  .app #content[data-screen="dinner"] .dinner-result .recipe-picture img { max-height: 136px; }
+  .app .workout-ui .wx2 .wx2-hero { gap: 10px; padding: 13px; }
+  .app .workout-ui .wx2 .wx2-hero h1 { font-size: 26px; }
+  .app .workout-ui .wx2 .wx2-hero .wx2-art { width: 104px; height: 104px; }
+}
+
+@media (min-width: 1000px) {
+  .app #content:is([data-screen="dinner"],[data-screen="training"],[data-screen="beauty"]),
+  .app #content:has(> .food-recipe-page) { max-width: 46rem; }
+  .app #content[data-screen="dinner"] .dinner-result .recipe-picture img { max-height: 240px; height: clamp(175px, 21vw, 240px); }
+}
