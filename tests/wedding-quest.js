@@ -596,6 +596,7 @@ async function januaryTraining(browser, url) {
     await gym.click();
     assert(await gymStart.isVisible());
     await page.getByRole('button',{name:/^Strength & core/}).click();
+    await page.getByRole('button',{name:'Start home workout',exact:true}).click();
     const set=page.locator('.training-set-form[data-exercise="Dead bug"]');
     assert.equal(await set.getByLabel('Reps completed').inputValue(),'4');
     assert(await set.locator('[data-home-done]').isVisible());
@@ -609,6 +610,7 @@ async function januaryTraining(browser, url) {
     await page.clock.setSystemTime(new Date('2027-01-03T12:00:00+11:00'));
     await train();
     await page.getByRole('button',{name:/^Back & posture/}).click();
+    await page.getByRole('button',{name:'Start home workout',exact:true}).click();
     await page.locator('.home-clean .wx2-tips > summary').click();
     assert(await page.getByText('Support one hand on a sturdy bench or fixed counter, with staggered feet and soft knees. Keep your back flat.',{exact:false}).isVisible());
     await page.locator('nav.bottom [data-view="beauty"]').click();
