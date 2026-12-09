@@ -275,13 +275,13 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
   await ok('Train: an opened but empty Foundation workout is not "in progress"; a recorded set is', async () => {
     const snap = await page.evaluate(() => localStorage.getItem('bloom-zen-v1'));
     const tab = async () => { await page.evaluate(() => document.querySelector('.bottom [data-tab="train"]').click()); await page.waitForTimeout(500); return page.evaluate(() => document.querySelector('#content').innerText); };
-    let t = await tab(); assert(/Start workout/.test(t), 'start button missing');
-    await page.evaluate(() => [...document.querySelectorAll('#content button')].find(b => /^Start workout/.test(b.innerText.trim())).click()); await page.waitForTimeout(600);
+    let t = await tab(); assert(/Start Foundation/.test(t), 'start button missing');
+    await page.evaluate(() => [...document.querySelectorAll('#content button')].find(b => /^Start Foundation/.test(b.innerText.trim())).click()); await page.waitForTimeout(600);
     t = await tab();
-    assert(!/IN PROGRESS/i.test(t) && /Start workout/.test(t) && !/Resume workout/.test(t), 'empty draft shows as in progress: ' + t.slice(0, 200));
-    await page.evaluate(() => [...document.querySelectorAll('#content button')].find(b => /^Start workout/.test(b.innerText.trim())).click()); await page.waitForTimeout(600);
+    assert(!/IN PROGRESS/i.test(t) && /Start Foundation/.test(t) && !/Resume Foundation/.test(t), 'empty draft shows as in progress: ' + t.slice(0, 200));
+    await page.evaluate(() => [...document.querySelectorAll('#content button')].find(b => /^Start Foundation/.test(b.innerText.trim())).click()); await page.waitForTimeout(600);
     await wxSet(page, 8); await wxSkip(page);
-    t = await tab(); assert(/IN PROGRESS/i.test(t) && /Resume workout/.test(t), 'recorded set should show in progress: ' + t.slice(0, 200));
+    t = await tab(); assert(/IN PROGRESS/i.test(t) && /Resume Foundation/.test(t), 'recorded set should show in progress: ' + t.slice(0, 200));
     await page.evaluate(s => { s === null ? localStorage.removeItem('bloom-zen-v1') : localStorage.setItem('bloom-zen-v1', s); }, snap);
     await page.reload(); await page.waitForTimeout(4500);
   });
@@ -291,18 +291,18 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
     await page.reload(); await page.waitForTimeout(4500);
     let t = await page.evaluate(() => document.querySelector('#content').innerText);
     assert(!/YOUR WEEK|Review plan/.test(t), 'saved Week page still opens the old Week and Foundation screens: ' + t.slice(0, 160));
-    const train = async () => { await page.evaluate(() => document.querySelector('.bottom [data-tab="train"]').click()); await page.waitForTimeout(500); return page.evaluate(() => ({ text: document.querySelector('#content').innerText, paths: [...document.querySelectorAll('#content button')].filter(b => /^(Start workout|Resume)/.test(b.innerText.trim())).length, old: !!document.querySelector('#content .workout-resume, #content .foundation-overview') })); };
+    const train = async () => { await page.evaluate(() => document.querySelector('.bottom [data-tab="train"]').click()); await page.waitForTimeout(500); return page.evaluate(() => ({ text: document.querySelector('#content').innerText, paths: [...document.querySelectorAll('#content button')].filter(b => /^(Start Foundation|Resume)/.test(b.innerText.trim())).length, old: !!document.querySelector('#content .workout-resume, #content .foundation-overview') })); };
     let r = await train(); assert(r.paths === 1 && !r.old, 'fresh Train should have exactly one workout button, got ' + r.paths);
-    await page.evaluate(() => [...document.querySelectorAll('#content button')].find(b => /^Start workout/.test(b.innerText.trim())).click()); await page.waitForTimeout(600);
+    await page.evaluate(() => [...document.querySelectorAll('#content button')].find(b => /^Start Foundation/.test(b.innerText.trim())).click()); await page.waitForTimeout(600);
     await wxSet(page, 8); await wxSkip(page);
-    r = await train(); assert(r.paths === 1 && !r.old && !/Start workout/.test(r.text), 'in-progress Train should have exactly one Resume button, got ' + r.paths + ': ' + r.text.slice(0, 160));
+    r = await train(); assert(r.paths === 1 && !r.old && !/Start Foundation/.test(r.text), 'in-progress Train should have exactly one Resume button, got ' + r.paths + ': ' + r.text.slice(0, 160));
     await page.evaluate(s => { s === null ? localStorage.removeItem('bloom-zen-v1') : localStorage.setItem('bloom-zen-v1', s); }, snap);
     await page.reload(); await page.waitForTimeout(4500);
   });
   await ok('Review screen: one Add action, separate chooser, optional cardio and no empty artwork', async () => {
     const snap = await page.evaluate(() => localStorage.getItem('bloom-zen-v1'));
     await page.evaluate(() => document.querySelector('.bottom [data-tab="train"]').click()); await page.waitForTimeout(500);
-    await page.evaluate(() => [...document.querySelectorAll('#content button')].find(b => /^Start workout/.test(b.innerText.trim())).click()); await page.waitForTimeout(800);
+    await page.evaluate(() => [...document.querySelectorAll('#content button')].find(b => /^Start Foundation/.test(b.innerText.trim())).click()); await page.waitForTimeout(800);
     for (let i = 0; i < 4; i++) { await wxExercise(page, 8); await wxNext(page); }
     const sums = () => page.evaluate(() => ({ s: [...document.querySelectorAll('#content summary')].map(x => x.innerText.trim()), empty: [...document.querySelectorAll('#content details.workout-guide')].filter(d => !d.querySelector('ol,figure,p,a')).length, h: (document.querySelector('#content h1') || {}).innerText }));
     let r = await sums();
@@ -321,7 +321,7 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
   await ok('workout look (v2): steppers, one main button, 4 core chips, 3 sets with rest after sets 1 and 2 only', async () => {
     const snap = await page.evaluate(() => localStorage.getItem('bloom-zen-v1'));
     await page.evaluate(() => document.querySelector('.bottom [data-tab="train"]').click()); await page.waitForTimeout(500);
-    await page.evaluate(() => [...document.querySelectorAll('#content button')].find(b => /^Start workout/.test(b.innerText.trim())).click()); await page.waitForTimeout(800);
+    await page.evaluate(() => [...document.querySelectorAll('#content button')].find(b => /^Start Foundation/.test(b.innerText.trim())).click()); await page.waitForTimeout(800);
     const info = () => page.evaluate(() => ({ h1: document.querySelector('#content h1').innerText, steps: document.querySelectorAll('#content .wx2-set .wx2-step').length, art: !!document.querySelector('#content .wx2-art'), noart: !!document.querySelector('#content .wx2-hero.noart'), primary: [...document.querySelectorAll('#content .wx2-primary')].map(b => b.innerText.trim()), reps: (document.querySelector('[data-workout-value="reps"]') || {}).value, chips: document.querySelectorAll('#content .wx2-chip').length, rest: !!document.querySelector('.wx3-rest') }));
     const val = () => page.evaluate(() => document.querySelector('[data-workout-value="reps"]').value);
     let r = await info();
@@ -348,7 +348,7 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
   await ok('progress: compiled set string, A/B toggle, paused Train state, knee plan hides leg press', async () => {
     const snap = await page.evaluate(() => localStorage.getItem('bloom-zen-v1'));
     await page.evaluate(() => document.querySelector('.bottom [data-tab="train"]').click()); await page.waitForTimeout(500);
-    await page.evaluate(() => [...document.querySelectorAll('#content button')].find(b => /^Start workout/.test(b.innerText.trim())).click()); await page.waitForTimeout(800);
+    await page.evaluate(() => [...document.querySelectorAll('#content button')].find(b => /^Start Foundation/.test(b.innerText.trim())).click()); await page.waitForTimeout(800);
     await wxSet(page, 12, 22.5); await wxSkip(page); await wxSet(page, 12); await wxSkip(page); await wxSet(page, 11); await wxNext(page);
     await wxExercise(page, 12); await wxNext(page); await wxExercise(page, 12); await wxNext(page); await wxExercise(page, 12); await wxNext(page);
     await page.evaluate(() => [...document.querySelectorAll('#content button')].find(b => /Finish workout/.test(b.innerText)).click()); await page.waitForTimeout(700);
@@ -376,7 +376,7 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
     const x = C.trainingXP({ physioPlan: { status: 'active', log: { '2026-11-08': { done: ['wall-sit', 'side-kicks'] }, '2026-11-07': { done: [] } } } });
     assert.strictEqual(x.total, 10); assert.strictEqual(x.rehabDays, 1);
   });
-  await ok('knee plan: set up, tick, feel, status, weekly card goal hidden, save validates', async () => {
+  await ok('knee plan: set up, tick, feel, status, weekly goal retained, save validates', async () => {
     const snap = await page.evaluate(() => localStorage.getItem('bloom-zen-v1'));
     const go = async t => { await page.evaluate(t => [...document.querySelectorAll('#content button')].find(b => b.innerText.trim().startsWith(t)).click(), t); await page.waitForTimeout(450); };
     await page.evaluate(() => document.querySelector('.bottom [data-tab="train"]').click()); await page.waitForTimeout(500);
@@ -392,14 +392,17 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
     const p = await page.evaluate(() => JSON.parse(localStorage.getItem('bloom-zen-v1')).physioPlan);
     assert.strictEqual(p.status, 'active'); const day = Object.values(p.log)[0]; assert.deepStrictEqual(day.done, ['wall-sit']); assert.strictEqual(day.knee, 'bit-sore');
     t = await page.evaluate(() => document.querySelector('#content').innerText); assert(/20 reps each side/.test(t) && !/Ask Your physio/.test(t) && /3 to 4 out of 10/.test(t) && /Lunges/.test(t));
-    const notes = await page.locator('.knee-notes').textContent();
+    const notes = await page.locator('.knee-notes').allTextContents().then(parts => parts.join(' '));
     assert.match(notes, /Getting back to it/);
     assert.doesNotMatch(notes, /Next appointment|13 Nov/);
     await page.evaluate(() => document.querySelector('.bottom [data-tab="train"]').click()); await page.waitForTimeout(500);
     t = await page.locator('#content').innerText();
     assert.match(t, /1 of 3 done today/);
     await go('Training progress');
-    assert.equal(await activityGoal.count(), 0, 'active knee plan hides the goal');
+    assert.equal(await activityGoal.getAttribute('max'), '150', 'active knee plan keeps the goal');
+    await page.getByRole('button', { name: 'Last week', exact: true }).click();
+    await page.getByRole('progressbar', { name: 'Activity last week' }).waitFor();
+    await page.getByRole('button', { name: 'This week', exact: true }).click();
     await train();
     await go('Knee plan'); await page.evaluate(() => document.querySelector('[data-knee="status"][data-v="paused"]').click()); await page.waitForTimeout(400);
     await page.evaluate(() => document.querySelector('.bottom [data-tab="train"]').click()); await page.waitForTimeout(500);
@@ -413,7 +416,7 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
     const tab = async () => { await page.evaluate(() => document.querySelector('.bottom [data-tab="train"]').click()); await page.waitForTimeout(500); };
     const clickText = async (sel, t) => { await page.evaluate(([sel, t]) => [...document.querySelectorAll(sel)].find(b => b.innerText.trim().startsWith(t)).click(), [sel, t]); await page.waitForTimeout(500); };
     await tab(); assert(await page.evaluate(() => !document.querySelector('#content [data-view^="foundation-"]')), 'routine tiles still link to old Foundation pages');
-    await clickText('#content button', 'Start workout');
+    await clickText('#content button', 'Start Foundation');
     for (let i = 0; i < 4; i++) { await wxExercise(page, 12); await wxNext(page); }
     assert.strictEqual(await page.getByRole('button',{name:'Add an exercise',exact:true}).count(),1,'Add action missing on Review');
     const add = async name => {await page.getByRole('button',{name:'Add an exercise',exact:true}).click();await page.getByLabel('Exercise',{exact:true}).selectOption('s:'+name);await page.getByRole('button',{name:'Add to workout',exact:true}).click();await page.waitForTimeout(600);};
