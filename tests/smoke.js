@@ -91,21 +91,21 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
     assert((await page.locator('#app').innerText()).length > 20);
   });
   await ok('settings opens and shows the sync card', async () => {
-    await page.evaluate(() => { const l = document.querySelector('[data-page="library"]'); l && l.click(); });
+    await page.evaluate(() => { const l = document.querySelector('#moreMenu'); l && l.click(); });
     await page.waitForTimeout(500);
     await page.evaluate(() => { const s = document.querySelector('[data-view="settings"]'); s && s.click(); });
     await page.waitForTimeout(800);
     const t = await page.locator('#app').innerText();
     assert(/Sync across devices/i.test(t) || /Settings/i.test(t), 'settings not shown');
   });
-  await ok('bottom bar is Today, Food, Train, Looks, More (no Week)', async () => {
+  await ok('bottom bar is Today, Food, Train, Looks (More sits in the header)', async () => {
     const n = await page.evaluate(() => [...document.querySelectorAll('.bottom button')].map(b => b.innerText.trim().replace(/\s+/g, ' ')));
-    assert.deepStrictEqual(n.map(x => x.replace(/^\S+\s/, '')), ['Today', 'Food', 'Train', 'Looks', 'More']);
+    assert.deepStrictEqual(n, ['Today', 'Food', 'Train', 'Looks']);
   });
   await ok('Today keeps the Level strip and This week card accessible', async () => {
     await page.evaluate(() => document.querySelector('[data-page="today"]').click());
     await page.waitForTimeout(700);
-    await page.locator('.camp-utilities [data-view="camp-care"]').click();
+    await page.locator('.tv-link[data-view="camp-care"]').click();
     await page.locator('#luToday .lut-level').waitFor();
     const o = await page.evaluate(() => { const l = document.querySelector('#luToday .lut-level'); const c = document.querySelector('#luToday .lut-card'); return { strip: l ? l.innerText.replace(/\s+/g, ' ') : '', border: c ? getComputedStyle(c).borderTopWidth : '' }; });
     assert(/LEVEL 1/i.test(o.strip) && /\/ 100 XP/.test(o.strip), 'strip was ' + o.strip);
@@ -118,7 +118,7 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
   await ok('Today opens the familiar Kind to self and offline screen in one tap', async () => {
     await page.evaluate(() => document.querySelector('[data-page="today"]').click());
     await page.waitForTimeout(700);
-    await page.locator('.camp-utilities [data-view="camp-care"]').click();
+    await page.locator('.tv-link[data-view="camp-care"]').click();
     const o = await page.evaluate(() => {
       const chips = [...document.querySelectorAll('[data-action="care-tap"]')].length;
       const hasOffline = !!document.querySelector('.today-offline, .today-offline-card');
@@ -443,7 +443,7 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
   await ok('training break: Start and Resume update Today and Train without a reload', async () => {
     const snap = await page.evaluate(() => localStorage.getItem('bloom-zen-v1'));
     await page.evaluate(() => document.querySelector('.bottom [data-tab="today"], .bottom [data-page="today"]').click()); await page.waitForTimeout(600);
-    await page.locator('.camp-utilities [data-view="camp-care"]').click();
+    await page.locator('.tv-link[data-view="camp-care"]').click();
     await page.evaluate(() => { const d = document.querySelector('.today-offline'); if (d) d.open = true; document.querySelector('[data-lu-pause]').click(); }); await page.waitForTimeout(700);
     assert(await page.evaluate(() => !!document.querySelector('.wx3-toast') && /Training paused/.test(document.querySelector('.wx3-toast').innerText)), 'no confirmation toast');
     assert(await page.evaluate(() => /Training break active/.test(document.querySelector('#content').innerText)), 'Today card did not show the break without a reload');

@@ -142,7 +142,7 @@ async function privateLooks(browser,base){
   await page.waitForFunction(()=>document.querySelector('#luApp #hero img')?.naturalWidth>0);
   assert(await page.locator('#privateLookStatus').isHidden());
   await page.screenshot({path:path.join(out,'looks-03-loaded-synthetic-reference.png')});
-  await page.locator('nav.bottom [data-page="library"]').click();await page.locator('[data-view="settings"]').first().click();
+  await page.locator('#moreMenu').click();await page.locator('[data-view="settings"]').first().click();
   await page.locator('[data-sync="signout"]').click();
   await page.locator('nav.bottom [data-view="beauty"]').click();await page.locator('[data-view="appearance-looks"]').click();
   await page.getByRole('button',{name:'Open sign-in',exact:true}).waitFor();

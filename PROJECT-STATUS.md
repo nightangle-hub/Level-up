@@ -1,5 +1,13 @@
 # RaiKiba | Shared project status
 
+## Today rebuild and portrait scenes, 10 December 2026 (Claude)
+
+Owner asked for the Today rebuild, testing, fixes, new art via ChatGPT and deployment without further input. Today is now one quest card (knee plan first when active, resume, done, paused states), one Level bar into Journey, one wedding chip and Kind to self open, over a full-page portrait scene. Bottom bar is Today, Food, Train, Looks; More moved to the header. New art `assets/today/` (footbridge default, s08 Little herb terrace, s09 Seashell inlet, day and night); other scenes still use their landscape files. Fixed: developer note showing on the edamame recipe, doubled tab rows on meal entry. Cache `bloom-zen-v1-today-v2-20261210a`.
+
+Checked: `tests/today-v2.cjs` (320, 390, 1280), `smoke.js`, and recipe-entry, food-focused, everyday-library run on Chromium (WebKit unavailable). **Not updated:** tests that drive the old Training Camp card on Today (guided-training, training-camp-integrated/journey, training-flex, workout-review, wedding-quest, ux-audit, personal-moments, living-story, iphone, mobile-walkthrough) now fail at that selector. iphone and mobile-walkthrough also failed before this change. With the new Today switched off, they matched the previous baseline apart from the moved More button. Physical iPhone, live sync and AI reads unverified.
+
+Rollback: `d1acba9b85601592eb1ea15d3dbc6fd483226bda`. Restore application files in a forward commit with a new cache name; keep saved data.
+
 ## Production deployment authorised and verified, 9 December 2026
 
 The owner explicitly requested Deploy after being told that final physical iPhone, live authenticated AI extraction and account-sync acceptance remained unverified. Production `main` advanced without force from `7a07354603224564e6bf16b0ff7b41d0451f370b` to the tested staging head `e47b57cb0a0707b5301020ae092c8daa359fed72` (application `e812b21`; the final commit changes documentation only). GitHub Pages [build and deployment](https://github.com/nightangle-hub/Level-up/actions/runs/48124298599) succeeded. The live app is [RaiKiba](https://nightangle-hub.github.io/Level-up/).

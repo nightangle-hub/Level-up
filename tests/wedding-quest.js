@@ -128,7 +128,7 @@ async function todayAndArchive(browser, url) {
     await page.locator('.wedding-chapters > summary').click();
     assert.equal(await page.locator('.wedding-note').count(),0);
     const settings = async () => {
-      await page.locator('nav.bottom [data-page="library"]').click();
+      await page.locator('#moreMenu').click();
       await page.locator('[data-view="settings"]').click();
     };
     await settings();
@@ -564,7 +564,7 @@ async function sectionNavigation(browser, url) {
     await page.waitForFunction(start=>Math.abs(scrollY-start)<3,y);
     assert(await details.evaluate(button=>button===document.activeElement));
     assert(Math.abs(await page.evaluate(()=>scrollY)-y)<3);
-    await nav.locator('[data-page="library"]').click();
+    await nav.locator('#moreMenu').click();
     assert.equal(await page.evaluate(()=>scrollY),0);
     await page.getByRole('button',{name:'Settings & backups',exact:true}).click();
     assert.equal(await current().getAttribute('data-page'),'library');
@@ -634,14 +634,14 @@ async function privatePlan(browser,url) {
     await page.getByText('Day ahead',{exact:true}).click();
     assert.match(await page.locator('.wedding-day-plan').innerText(),/First opened 12:00/);
     assert.equal(await page.locator('.wedding-day-plan [data-view="local-plan"]').count(),0);
-    await page.locator('nav.bottom [data-page="library"]').click();
+    await page.locator('#moreMenu').click();
     await page.getByRole('button',{name:'Settings & backups',exact:true}).click();
     assert.equal(await page.locator('[data-clear-local-plan],#weddingLocalPlan').count(),0);
     await page.evaluate(()=>localStorage.setItem('raikiba-local-plan-v1',JSON.stringify({
       version:1,start:'2026-12-06',avoid:['pollock'],middayDrink:true,lowImpact:true,career:true,gettingReady:true
     })));
     await page.reload();
-    await page.locator('nav.bottom [data-page="library"]').click();
+    await page.locator('#moreMenu').click();
     await page.getByRole('button',{name:'Settings & backups',exact:true}).click();
     await page.getByText('Imported preferences',{exact:true}).click();
     await page.getByText(/Avoid pollock · Midday coffee or matcha/).waitFor();
@@ -757,7 +757,7 @@ async function privateSignOut(browser, url) {
       window.latePrivate = RaiKibaSync.privateJson('late.json').then(value => ({value}), error => ({error:error.message}));
     });
     await started;
-    await page.locator('nav.bottom [data-page="library"]').click();
+    await page.locator('#moreMenu').click();
     await page.locator('#content [data-view="settings"]').click();
     const saved = await record(page);
     await page.locator('[data-sync="signout"]').click();

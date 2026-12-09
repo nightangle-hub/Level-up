@@ -66,7 +66,7 @@ async function run(){
                 await page.goto(url.href);
                 await page.locator('#bloomWelcome[aria-hidden="true"]').waitFor({state:'attached'});
                 if(tab==='settings'){
-                  await page.locator('nav.bottom [data-page="library"]').click();
+                  await page.locator('#moreMenu').click();
                   await page.locator('#content [data-view="settings"]').click();
                 } else {
                   await page.locator('nav.bottom').locator('[data-page="'+tab+'"],[data-view="'+tab+'"]').first().click();
