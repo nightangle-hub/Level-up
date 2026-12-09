@@ -1884,7 +1884,7 @@ detailView=function(v){
  if(v==='training-home-preview'){
  const home=nextHome(),day=C.date(),routine=homeRoutineFor(home.view),slot=homeFirstPending(home,routine,day);
  const resume=slot>=0&&(trainingEntries().some(e=>e.date===day&&e.homeRoutine===routine)||homeFlexPlan(day+'/'+routine).skipped.length>0);
- return header('Train at home')+`<section class="detail progress-feature"><h2>${escape(home.title)}</h2><small>${escape(home.equipment)}</small>${home.moves.map(([name,min,max,suffix])=>`<div class="progress-pair"><span>${escape(name)}</span><small>${min}–${max} reps${suffix}</small></div>`).join('')}${resume?`<p>Exercise ${slot+1} of ${home.moves.length}</p>`:''}${open(resume?'Resume workout':'Start home workout',home.view,true)}</section>`;
+ return header('Train at home')+`<section class="detail progress-feature home-workout-preview"><h2>${escape(home.title)}</h2><small>${escape(home.equipment)}</small><ul class="home-preview-moves">${home.moves.map(([name,min,max,suffix])=>`<li class="progress-pair"><span>${escape(name)}</span><small>${min}–${max} reps${suffix}</small></li>`).join('')}</ul>${resume?`<p>Exercise ${slot+1} of ${home.moves.length}</p>`:''}<button type="button" class="camp-primary" data-action="open" data-view="${home.view}">${resume?'Resume workout':'Start home workout'}</button></section>`;
  }
  if(v==='training'||v==='split-plan'){
   const home=nextHome(),gym=conceptTrainingCard();
