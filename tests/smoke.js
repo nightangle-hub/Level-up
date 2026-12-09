@@ -391,6 +391,7 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
     await page.evaluate(() => document.querySelector('[data-knee="feel"][data-v="bit-sore"]').click()); await page.waitForTimeout(400);
     const p = await page.evaluate(() => JSON.parse(localStorage.getItem('bloom-zen-v1')).physioPlan);
     assert.strictEqual(p.status, 'active'); const day = Object.values(p.log)[0]; assert.deepStrictEqual(day.done, ['wall-sit']); assert.strictEqual(day.knee, 'bit-sore');
+    await page.locator('#content summary').filter({ hasText: 'Plan settings' }).click();
     t = await page.evaluate(() => document.querySelector('#content').innerText); assert(/20 reps each side/.test(t) && !/Ask Your physio/.test(t) && /3 to 4 out of 10/.test(t) && /Lunges/.test(t));
     const notes = await page.locator('.knee-notes').allTextContents().then(parts => parts.join(' '));
     assert.match(notes, /Getting back to it/);
@@ -404,7 +405,9 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
     await page.getByRole('progressbar', { name: 'Activity last week' }).waitFor();
     await page.getByRole('button', { name: 'This week', exact: true }).click();
     await train();
-    await go('Knee plan'); await page.evaluate(() => document.querySelector('[data-knee="status"][data-v="paused"]').click()); await page.waitForTimeout(400);
+    await go('Knee plan');
+    await page.locator('#content summary').filter({ hasText: 'Plan settings' }).click();
+    await page.locator('[data-knee="status"][data-v="paused"]').click();
     await page.evaluate(() => document.querySelector('.bottom [data-tab="train"]').click()); await page.waitForTimeout(500);
     await go('Training progress');
     assert.equal(await activityGoal.getAttribute('max'), '150', 'goal should return when paused');
