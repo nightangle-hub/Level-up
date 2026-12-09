@@ -3292,10 +3292,10 @@ function reviewHistory(){
   if(!contexts.length)return '';
   return `<section class="progress-history"><h2>${date===today?'Today · ':''}${progressDate(date)}</h2><div class="review-history">${contexts.map(c=>{
    const rows=TrainingReview.rows(state,c),sets=rows.filter(r=>r.kind==='set').length,cardio=rows.filter(r=>r.kind==='cardio'),minutes=cardio.reduce((total,r)=>total+r.minutes,0);
-   const session=rows.find(r=>r.kind==='session'&&r.planId==='foundation-v1');
+   const session=rows.find(r=>r.kind==='session'&&r.planId==='foundation-v1')||rows.find(r=>r.kind==='set'&&r.planId==='foundation-v1');
    const title=session?foundationDrafts[session.session]?.title:(!sets&&cardio.length===1?cardio[0].label||cardio[0].mode:'');
    const summary=[sets?`${sets} ${sets===1?'set':'sets'}`:'',minutes?minutes+' min':''].filter(Boolean).join(' · ');
-   return `<button type="button" class="concept-row" data-action="open" data-view="${escape(reviewRoute(c))}"><strong>${escape(title||reviewTitle(c))}</strong><small>${escape(summary)} <span aria-hidden="true">→</span></small></button>`;
+   return `<button type="button" class="concept-row" data-action="open" data-view="${escape(reviewRoute(c))}"><strong>${escape(title||(sets&&!c.homeRoutine?'Gym session':reviewTitle(c)))}</strong><small>${escape(summary)} <span aria-hidden="true">→</span></small></button>`;
   }).join('')}</div></section>`;
  };
  const populated=dates.filter(d=>logs.some(l=>l.date===d)),recent=reviewDay===today?populated.slice(0,7):[reviewDay],older=reviewDay===today?populated.slice(7):[];
