@@ -220,3 +220,48 @@
 .app .home-workout-preview > .camp-primary {
   width: 100%;
 }
+
+/* Separate actions and records within the Train screens. */
+.app #content #trainingMoveLog .move-label {
+  margin-block: 18px 9px;
+}
+
+.app #content #trainingMoveLog .move-mins + label {
+  display: block;
+  margin-top: 14px;
+}
+
+.app #content #trainingMoveLog + p[role="status"]:empty {
+  display: none;
+}
+
+.app #content #trainingMoveLog + p[role="status"]:not(:empty) {
+  margin-block: 14px 8px;
+}
+
+.app #content .knee-page .knee-notes + .knee-notes {
+  margin-top: 12px;
+}
+
+.app #content .knee-page .knee-notes li + li {
+  margin-top: 6px;
+}
+
+.app .progress-history + .progress-history {
+  margin-top: 20px;
+}
+
+.app #content .review-movement-title {
+  flex-wrap: wrap;
+  row-gap: 4px;
+  margin-bottom: 8px;
+}
+
+.app #content .review-movement-title h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.app #content .review-set-line {
+  padding-block: 5px;
+}
