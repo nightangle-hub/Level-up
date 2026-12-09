@@ -24,6 +24,7 @@ const campToday = page => page.locator('nav.bottom [data-page="today"]').click()
 const today = async page => {await campToday(page);await seasonal(page)};
 const home = async page => {
   await page.locator('nav.bottom [data-view="training"]').click();
+  await page.locator('#content [data-view="training-home-preview"]').click();
   await page.locator('#content [data-view="wedding-home"]').click();
 };
 const stats = page => page.evaluate(() => window.BloomCore.trainingXP(JSON.parse(localStorage.getItem('bloom-zen-v1'))));
@@ -573,6 +574,8 @@ async function sectionNavigation(browser, url) {
     assert.equal(await page.locator('#content [data-view="wx3-routine"]').count(),0);
     assert.equal(await page.locator('#content [data-action="workout-start"]').count(),1);
     await page.getByRole('button',{name:/^Train at home/}).click();
+    await page.getByRole('button',{name:'Start home workout',exact:true}).click();
+    await page.getByRole('button',{name:'Back to Train at home',exact:true}).click();
     assert.equal(await current().getAttribute('data-tab'),'train');
     await page.getByRole('button',{name:'Back to Train',exact:true}).click();
     assert.equal(await page.locator('#content [data-action="back"]').count(),0);
