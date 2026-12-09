@@ -3345,6 +3345,7 @@ render=function(){
  const place=M.current(C.trainingXP(state).total,state.earnedScenes);
  const src=M.choice()==='none'?'':Camp.studioActive(Camp.progress(state,HOME_ROUTINES,C.date()))?'assets/chapters/lantern-studio-v1.png':place&&!['s07','s08','s09'].includes(place.id)?M.bg(place.id):'assets/today/'+(['s08','s09'].includes(place?.id)?place.id+'-':'')+(app.classList.contains('dark')?'night':'day')+'.jpg';
  art.style.backgroundImage=src?'url("'+src+'")':'none';
+ const box=content.getBoundingClientRect();art.style.left=box.width?box.left+box.width/2+'px':'50%';
 };
 }
 document.addEventListener('raikiba-signed-out',()=>queueMicrotask(()=>render()));
