@@ -386,7 +386,9 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
     assert.equal(await activityGoal.getAttribute('max'), '150', 'goal should show before a plan');
     await train();
     let t;
-    await go('Knee plan'); await go('Set up my knee plan');
+    await go('Knee plan');
+    assert.equal(await page.locator('#content [data-knee="tick"]').count(), 3, 'exercises visible on first open');
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('bloom-zen-v1')).physioPlan), undefined, 'viewing does not save a plan');
     await page.evaluate(() => document.querySelector('[data-knee="tick"][data-v="wall-sit"]').click()); await page.waitForTimeout(400);
     await page.evaluate(() => document.querySelector('[data-knee="feel"][data-v="bit-sore"]').click()); await page.waitForTimeout(400);
     const p = await page.evaluate(() => JSON.parse(localStorage.getItem('bloom-zen-v1')).physioPlan);
