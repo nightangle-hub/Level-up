@@ -326,7 +326,7 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
     const val = () => page.evaluate(() => document.querySelector('[data-workout-value="reps"]').value);
     let r = await info();
     assert.strictEqual(r.h1, 'Chest press'); assert.strictEqual(r.steps, 2, 'reps and kg steppers expected'); assert(r.art && !r.noart, 'Chest press should show its picture'); assert.deepStrictEqual(r.primary, ['Done, set 1']);
-    await page.evaluate(() => document.querySelector('#content [data-wx-step="1"]').click()); assert.strictEqual(await val(), '12', 'first plus should start at the low end of the target');
+    assert.strictEqual(await val(), '12', 'reps should already show the low end of the target');
     await page.evaluate(() => document.querySelector('#content [data-wx-step="1"]').click()); assert.strictEqual(await val(), '13');
     await page.evaluate(() => document.querySelector('#content [data-wx-step="-1"]').click()); assert.strictEqual(await val(), '12');
     await wxSet(page, 12, 22.5); r = await info(); assert(r.rest, 'rest overlay should show after set 1');

@@ -9,7 +9,14 @@
   ];
   function chapterAt(index){const themes=['Foundations','Balance','Your rhythm'];return chapters[index]||{id:'practice-'+(index-2),name:themes[(index-3)%3]+' · '+(index-2),target:9+6*(index-2),variety:2,reward:'Practice crest '+(index-2),title:'Pathkeeper '+(index-2),scene:['dawn','lantern','starlight'][(index-3)%3],story:'Six more training days, with two familiar session types. Your first and latest recorded sets now sit side by side in Your development. More reps are optional; returning is the achievement.'};}
   function completedSessions(logs,routines,start,today){
-    const grouped=new Map();
+    const grouped=new Map(),gym=new Map();
+    // A Foundation workout counts once three different exercises have a recorded set.
+    for(const log of logs){
+      if(log.planId!=='foundation-v1'||log.voided||log.kind!=='set'||!log.workoutId||log.date<start||log.date>today)continue;
+      const key=log.date+'/'+log.workoutId;
+      if(!gym.has(key))gym.set(key,{date:log.date,names:new Set()});
+      gym.get(key).names.add(String(log.exercise).trim().toLowerCase());
+    }
     for(const log of logs){
       const moves=Object.hasOwn(routines,log.homeRoutine)&&routines[log.homeRoutine].moves;
       if(!moves||log.voided||log.kind!=='set'||log.date<start||log.date>today)continue;
@@ -22,7 +29,7 @@
     }
     // A recorded replacement fills its chosen slot. One repeated exercise cannot fill multiple slots.
     const complete=(session,slot=0,used=new Set())=>slot===session.moves.length||[...(session.slots.get(slot)||[])].some(name=>!used.has(name)&&complete(session,slot+1,new Set([...used,name])));
-    return [...grouped.values()].filter(s=>complete(s)).map(({date,routine})=>({date,routine})).sort((a,b)=>a.date.localeCompare(b.date)||a.routine.localeCompare(b.routine));
+    return [...grouped.values()].filter(s=>complete(s)).map(({date,routine})=>({date,routine})).concat([...gym.values()].filter(g=>g.names.size>=3).map(g=>({date:g.date,routine:'foundation'}))).sort((a,b)=>a.date.localeCompare(b.date)||a.routine.localeCompare(b.routine));
   }
   function completedDays(logs,routines,start,today){return [...new Set(completedSessions(logs,routines,start,today).map(s=>s.date))];}
   function receipts(camp){const awards=[...(camp?.awards||[])];if(camp?.earnedOn&&!awards.some(a=>a.id==='dawn'))awards.unshift({id:'dawn',earnedOn:camp.earnedOn});return awards;}
@@ -99,10 +106,10 @@
     const selected=roomChoice(p),next=chapterAt(p.index+1);
     return `<section class="camp-path"><p class="camp-path-intro">${escape(p.title)} <span>· ${p.days.length} recorded training days</span></p>
       <ol class="camp-chapters"><li class="camp-current">${seal(p.chapter)}<div><p class="micro">CURRENT CHAPTER</p><h2>${escape(p.chapter.name)}</h2><p>${p.count} / ${p.goal} training days · ${escape(p.chapter.reward)}</p><progress max="${p.goal}" value="${p.count}" aria-label="Current chapter"></progress>${p.chapter.variety>1?`<p>${p.variety} / ${p.chapter.variety} session types explored</p>`:''}</div></li><li class="camp-locked">${seal(next)}<div><p class="micro">UP NEXT</p><h2>${escape(next.name)}</h2><p>${escape(next.reward)}</p></div></li></ol>
-      <p class="camp-path-note">One complete home session per day. No deadline.</p>
+      <p class="camp-path-note">One Foundation or home workout per day. No deadline.</p>
       <div class="camp-journey-links">${button('Your development','training-camp-development',true)}${button('Companion & rewards','companion-rewards')}</div>
-      <details class="detail camp-collection"><summary>Your collection · ${p.awards.length} earned</summary>${p.awards.map((a,i)=>{const c=chapterAt(i);return `<div class="camp-collection-item">${seal(c,true)}<div><h3>${escape(c.reward)}</h3><p>${escape(a.earnedOn)} · ${escape(c.title)}</p>${button('Open milestone','training-camp-reward-'+c.id)}<button type="button" class="camp-link" data-camp-room="${c.scene}" aria-pressed="${selected===c.scene}">Use ${c.scene} atmosphere</button></div></div>`}).reverse().join('')||'<p>Your first milestone is three complete home sessions on separate days.</p>'}</details>
-      <details class="detail"><summary>How your progress works</summary><p>Log one set of each exercise in one home session on separate days. Starter reps count. Partial sets and recovery retain their usual records and XP; they do not count as a full Camp day.</p><p>Earned milestones stay yours after corrections or a break. Current chapter progress uses the remaining valid records. There is no extra Camp XP and no reset after absence.</p><p>Dawn Mark opens Control & balance. Lantern and Starlit Studio add optional chapter atmospheres; these change the chapter lighting and seal, not your XP scene collection. XP still unlocks your original painted places and Moss wardrobe.</p><p>After Starlit Studio, each six-day practice arc brings a numbered crest, a rotating theme and a fresh opportunity to revisit your recorded baselines. New exercises and harder variations are never prescribed automatically.</p></details></section>`;
+      <details class="detail camp-collection"><summary>Your collection · ${p.awards.length} earned</summary>${p.awards.map((a,i)=>{const c=chapterAt(i);return `<div class="camp-collection-item">${seal(c,true)}<div><h3>${escape(c.reward)}</h3><p>${escape(a.earnedOn)} · ${escape(c.title)}</p>${button('Open milestone','training-camp-reward-'+c.id)}<button type="button" class="camp-link" data-camp-room="${c.scene}" aria-pressed="${selected===c.scene}">Use ${c.scene} atmosphere</button></div></div>`}).reverse().join('')||'<p>Your first milestone is three workouts on separate days.</p>'}</details>
+      <details class="detail"><summary>How your progress works</summary><p>Log three Foundation exercises, or one set of each exercise in a home session, on separate days. Starter reps count. Partial sets and recovery retain their usual records and XP; they do not count as a full Camp day.</p><p>Earned milestones stay yours after corrections or a break. Current chapter progress uses the remaining valid records. There is no extra Camp XP and no reset after absence.</p><p>Dawn Mark opens Control & balance. Lantern and Starlit Studio add optional chapter atmospheres; these change the chapter lighting and seal, not your XP scene collection. XP still unlocks your original painted places and Moss wardrobe.</p><p>After Starlit Studio, each six-day practice arc brings a numbered crest, a rotating theme and a fresh opportunity to revisit your recorded baselines. New exercises and harder variations are never prescribed automatically.</p></details></section>`;
   }
   function reward(p,id){
     const awardIndex=id?p.awards.findIndex(a=>a.id===id):-1;

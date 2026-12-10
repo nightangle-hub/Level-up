@@ -17,9 +17,10 @@ const parse=s=>{const[y,m,d]=s.slice(0,10).split('-').map(Number);return new Dat
 function weekStart(s){const d=parse(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return key(d)}
 function localDay(v){if(!okDate(v))return null;if(v.length<=10)return v;const d=new Date(v);return isNaN(d)?v.slice(0,10):key(d)}
 function bucket(map,week,kind,day){if(!map[week])map[week]={move:new Set(),cook:new Set(),stock:new Set(),care:new Set()};map[week][kind].add(day)}
+const isWalk=e=>e.kind==='cardio'&&e.mode==='Walking'&&!e.label;
 function gather(state,extras,today){
   const weeks={};state=state||{};extras=extras||{};
-  for(const e of state.trainingLogs||[]){if(!e||e.voided||!okDate(e.date)||e.date>today)continue;if(e.kind==='session'||e.kind==='cardio'||e.kind==='set')bucket(weeks,weekStart(e.date),'move',e.date)}
+  for(const e of state.trainingLogs||[]){if(!e||e.voided||!okDate(e.date)||e.date>today)continue;if(e.kind==='session'||e.kind==='cardio'||e.kind==='set')bucket(weeks,weekStart(e.date),'move',e.date);if(isWalk(e)&&e.date>='2026-12-10')bucket(weeks,weekStart(e.date),'care',e.date)}
   const meals=(state.cookedMeals||[]).filter(m=>m&&okDate(m.date)&&m.date<=today);
   for(const m of meals){bucket(weeks,weekStart(m.date),'cook',m.date);if(m.fromStock)bucket(weeks,weekStart(m.date),'stock',m.id||(m.recipeTitle+'|'+m.date))}
   for(const a of extras.careActs||[]){if(!a||!okDate(a.date)||a.date>today)continue;if(!CARE_KINDS.includes(a.kind))continue;bucket(weeks,weekStart(a.date),'care',a.date)}
