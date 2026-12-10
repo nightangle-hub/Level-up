@@ -80,6 +80,13 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
   let chromium; try { ({ chromium } = require('playwright')); } catch (e) { console.log('SKIP browser tests (playwright missing)'); srv.close(); process.exit(fails ? 1 : 0); }
   const b = await chromium.launch({ executablePath: process.env.RAIKIBA_CHROMIUM });
   const page = await (await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' })).newPage();
+  // Synthetic stand-in for the private routine file, which never ships in the public repo.
+  const stub = '<li data-n="1"><strong>Sample step</strong><span class="flow-detail">Sample.</span></li>';
+  const routine = { version: 1, morning: { ids: ['am-cleanse', 'am-moisturise', 'am-spf'], gentle: stub, full: stub },
+    evening: { gentle: stub, schedule: '<ul></ul>', byDay: Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map(d => [d, { intro: 'Sample night.', full: stub, ids: ['pm-foam-cleanse', 'pm-moisturise'] }])) },
+    hair: { lede: 'Sample.', body: '<ol class="flow-steps">' + stub + '</ol>' },
+    knee: { moves: { 'wall-sit': ['Sample hold', 'Sample.'], 'knee-extension': ['Sample extension', 'Sample.'], 'side-kicks': ['Sample kicks', '20 reps each side.'] }, avoid: ['Lunges'], notes: '<p>Getting back to it</p>', banner: 'Sample caution.' } };
+  await page.addInitScript(r => localStorage.setItem('raikiba-private-routine', r), JSON.stringify(routine));
   await page.route('**/*', route => route.request().url().startsWith(`http://localhost:${port}/`) ? route.continue() : route.abort());
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   await page.goto(`http://localhost:${port}/index.html`);

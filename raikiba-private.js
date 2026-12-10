@@ -29,6 +29,13 @@
     }else if(failed){panel.innerHTML='<strong>Some pictures could not load</strong><p>Check your connection and retry. If they still do not appear, open sign-in to reconnect your account.</p><button class="subtle-button" type="button" data-private-retry>Retry pictures</button> <button class="subtle-button" type="button" data-action="open" data-view="settings" data-private-open-sync>Open sign-in</button>';}
     else panel.innerHTML='<strong>Loading your look pictures…</strong><p>Your references stay private.</p>';
   }
+  /* Your routine wording: kept on this device after sign in so it works offline, removed on sign out. */
+  const ROUTINE_KEY='raikiba-private-routine';
+  const usable=r=>!!(r&&r.version===1&&r.morning&&r.evening?.byDay&&r.hair&&r.knee?.moves);
+  function setRoutine(r){if(usable(r))root.RK_ROUTINE=r;else delete root.RK_ROUTINE;d.dispatchEvent(new CustomEvent('raikiba-routine-ready'))}
+  try{const kept=JSON.parse(root.localStorage.getItem(ROUTINE_KEY));if(usable(kept))root.RK_ROUTINE=kept}catch{}
+  async function loadRoutine(){const S=root.RaiKibaSync;if(!S||!S.signedIn())return;const current=generation;try{const r=await S.privateJson('routine.json');if(!usable(r)||current!==generation||!S.signedIn())return;try{root.localStorage.setItem(ROUTINE_KEY,JSON.stringify(r))}catch{}setRoutine(r)}catch(e){/* keep the saved copy */}}
+  function forgetRoutine(){try{root.localStorage.removeItem(ROUTINE_KEY)}catch{}setRoutine(null)}
   async function loadNotes() {
     const S = root.RaiKibaSync;
     if (loaded || !S || !S.signedIn()) return;
@@ -83,8 +90,8 @@
     st.textContent = 'img.rk-locked{min-height:80px;background:var(--soft,#ddd);color:var(--muted,#666);font-size:12px}';
     d.head.appendChild(st);
     new root.MutationObserver(schedule).observe(d.body, { childList: true, subtree: true });
-    d.addEventListener('raikiba-signed-out', clearPrivateContent);
-    d.addEventListener('raikiba-signed-in', () => { clearPrivateContent(); loadNotes(); });
+    d.addEventListener('raikiba-signed-out', () => { clearPrivateContent(); forgetRoutine(); });
+    d.addEventListener('raikiba-signed-in', () => { clearPrivateContent(); loadNotes(); loadRoutine(); });
     d.addEventListener('load',e=>{if(e.target.matches?.('img[data-pfile]'))imageStatus();},true);
     d.addEventListener('error',e=>{if(e.target.matches?.('img[data-pfile][src]')){e.target.dataset.privateState='failed';imageStatus();}},true);
     d.addEventListener('click',e=>{
@@ -97,7 +104,7 @@
         const card=d.getElementById('raikibaSyncCard');card?.scrollIntoView({block:'start'});card?.querySelector('input')?.focus({preventScroll:true});
       },150);
     });
-    loadNotes(); schedule();
+    loadNotes(); loadRoutine(); schedule();
   }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();
 })(window);
