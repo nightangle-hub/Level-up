@@ -8,12 +8,12 @@ PRIZES-TESTS.txt
 PRIZES-FILES.txt
 
 Added files
-assets/prizes/r01.png
-assets/prizes/r02.png
-assets/prizes/r03.png
-assets/prizes/r04.png
-assets/prizes/r05.png
-assets/prizes/r06.png
+assets/prizes/r01.webp
+assets/prizes/r02.webp
+assets/prizes/r03.webp
+assets/prizes/r04.webp
+assets/prizes/r05.webp
+assets/prizes/r06.webp
 PRIZES-VARIETY.txt
 
 Removed files: none.

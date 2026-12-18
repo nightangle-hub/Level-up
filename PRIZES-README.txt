@@ -3,7 +3,7 @@ Level Up prizes v6
 This is the complete app built from Level-Up-app-prizes-v5.zip. Keep all files together and use the same browser and app location to retain existing records. This review release has not been deployed to the live site.
 
 Six rare candidates
-The catalogue adds r01 through r06 with original artwork at assets/prizes/r01.png through r06.png. The three creature scenes are rare milestone candidates. The other three scenes are rare normal candidates. Each scene has its own name, colour and design. The three creatures also have original names and designs, listed in PRIZES-VARIETY.txt.
+The catalogue adds r01 through r06 with original artwork at assets/prizes/r01.webp through r06.png. The three creature scenes are rare milestone candidates. The other three scenes are rare normal candidates. Each scene has its own name, colour and design. The three creatures also have original names and designs, listed in PRIZES-VARIETY.txt.
 
 Saved draws and slots
 The candidate pool now contains 63 items. The schedule remains at 55 slots through 10,000 XP. Existing drawn prizes and seen receipts remain fixed. New candidates participate only when a remaining eligible slot is drawn. A completed saved gallery is not rerolled. XP rules, levels, storage keys and the first prize are unchanged.
