@@ -1,5 +1,9 @@
 # RaiKiba | Shared project status
 
+## Updates show on next open, 18 December 2026 (Claude)
+
+The service worker now asks the server whether pages, scripts and styles changed every time the app opens (pictures excluded, so they stay fast). Before, GitHub Pages let phones keep the old page for up to 10 minutes after a deploy. Cache `bloom-zen-v1-today-v2-20261218d`. Checked in Chromium: worker registers, takes control and sends revalidation requests. Unverified on a physical iPhone. Rollback: `9de2dd5`.
+
 ## Scenes look different on Today, 18 December 2026 (Claude)
 
 Every scene now shows its own painting on Today and in the Rewards preview, in light and dark mode. Removed the separate night and day portrait pictures for Firefly footbridge, Little herb terrace and Seashell inlet (they all looked alike in dark mode). Dark mode only dims the picture slightly. The fallback day and night picture remains for when no scene applies. Cache `bloom-zen-v1-today-v2-20261218c`. Unverified on a physical iPhone. Rollback: `6dea3bb`.
