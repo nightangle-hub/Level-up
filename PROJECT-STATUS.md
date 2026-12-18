@@ -1,5 +1,9 @@
 # RaiKiba | Shared project status
 
+## Readable header over bright scenes, 18 December 2026 (Claude)
+
+In dark mode the Today picture now has a darker fade behind the header (title, Level bar, wedding chip), because the old fade started 130px above the screen and left the top hazy over pale skies. Light mode unchanged. Cache `bloom-zen-v1-today-v2-20261218e`. Checked in Chromium at 390 px on three scenes; unverified on a physical iPhone. Rollback: `ccde801`.
+
 ## Updates show on next open, 18 December 2026 (Claude)
 
 The service worker now asks the server whether pages, scripts and styles changed every time the app opens (pictures excluded, so they stay fast). Before, GitHub Pages let phones keep the old page for up to 10 minutes after a deploy. Cache `bloom-zen-v1-today-v2-20261218d`. Checked in Chromium: worker registers, takes control and sends revalidation requests. Unverified on a physical iPhone. Rollback: `9de2dd5`.

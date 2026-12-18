@@ -57,3 +57,5 @@
 @media(prefers-reduced-motion:reduce){.finish-moss,.finish-bar>i{animation:none}}
 .finish-moment~.capture-note,.finish-moment~.mission-xp{display:none}
 .app.dark #todayArt{filter:brightness(.85) saturate(.95)}
+/* Dark mode: keep the header readable over bright scene paintings (the top 130px of the picture sits off screen) */
+.app.dark.today-v2 #todayArt::after{background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 86%,transparent) 0,color-mix(in srgb,var(--bg) 86%,transparent) 130px,color-mix(in srgb,var(--bg) 62%,transparent) 360px,color-mix(in srgb,var(--bg) 22%,transparent) 520px,transparent 650px,transparent 72%,color-mix(in srgb,var(--bg) 60%,transparent))}
