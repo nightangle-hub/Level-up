@@ -59,3 +59,10 @@
 .app.dark #todayArt{filter:brightness(.85) saturate(.95)}
 /* Keep the header readable over bright scene paintings (the top 130px of the picture sits off screen) */
 .app.today-v2 #todayArt::after{background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 86%,transparent) 0,color-mix(in srgb,var(--bg) 86%,transparent) 130px,color-mix(in srgb,var(--bg) 62%,transparent) 360px,color-mix(in srgb,var(--bg) 22%,transparent) 520px,transparent 650px,transparent 72%,color-mix(in srgb,var(--bg) 60%,transparent))}
+
+/* Taller scene window, plus a View scene mode that hides the cards */
+.app .tv-space{min-height:min(330px,38vh);position:relative}
+.app .tv .tv-scene{position:absolute;right:0;bottom:6px;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--border);background:color-mix(in srgb,var(--card) 72%,transparent);color:var(--text);font-size:13.5px;font-weight:600;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.app.scene-only .tv .tv-card,.app.scene-only .tv .tv-wedding{display:none}
+.app.scene-only .tv .tv-space{min-height:62vh}
+.app.scene-only.today-v2 #todayArt::after{background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 70%,transparent) 0,transparent 260px,transparent 80%,color-mix(in srgb,var(--bg) 45%,transparent))}

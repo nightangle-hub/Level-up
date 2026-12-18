@@ -31,6 +31,38 @@
     const complete=(session,slot=0,used=new Set())=>slot===session.moves.length||[...(session.slots.get(slot)||[])].some(name=>!used.has(name)&&complete(session,slot+1,new Set([...used,name])));
     return [...grouped.values()].filter(s=>complete(s)).map(({date,routine})=>({date,routine})).concat([...gym.values()].filter(g=>g.names.size>=3).map(g=>({date:g.date,routine:'foundation'}))).sort((a,b)=>a.date.localeCompare(b.date)||a.routine.localeCompare(b.routine));
   }
+  // Explains, day by day, whether recorded sessions counted toward a chapter and why not.
+  function diagnose(logs,routines,p,today,limit=5){
+    const start=p.startedOn||'0000-00-00',done=new Set(p.sessions.map(s=>s.date+'/'+s.routine)),rows=[],prev=p.previous;
+    const groups=new Map();
+    for(const l of logs){
+      if(l.voided||l.date>today||!['set','cardio'].includes(l.kind))continue;
+      const home=l.kind==='set'&&Object.hasOwn(routines,l.homeRoutine),gym=l.kind==='set'&&l.planId==='foundation-v1'&&l.workoutId;
+      const key=l.kind==='cardio'?l.date+'|cardio':home?l.date+'|home|'+l.homeRoutine:gym?l.date+'|gym|'+l.workoutId:l.date+'|free';
+      if(!groups.has(key))groups.set(key,{date:l.date,type:l.kind==='cardio'?'cardio':home?'home':gym?'gym':'free',routine:home?l.homeRoutine:gym?'foundation':'',workoutId:gym?l.workoutId:null,names:new Set(),slots:new Set()});
+      const g=groups.get(key);g.names.add(String(l.exercise||'').trim().toLowerCase());if(home)g.slots.add(l.homeSlot===undefined?l.exercise:l.homeSlot);
+    }
+    for(const g of groups.values()){
+      const label=g.type==='gym'?'Foundation workout':g.type==='home'?routines[g.routine].title:g.type==='cardio'?'Cardio':'Free logging';
+      let status='no',reason='';
+      if(g.type==='cardio'){reason='Cardio earns XP but is not a Foundation or home day.'}
+      else if(g.type==='free'){reason='Free logging earns XP but is not a Foundation or home session.'}
+      else if(g.date<start){reason='Logged before your journey started.'}
+      else if(done.has(g.date+'/'+g.routine)){
+        if(p.last&&g.date<=p.last.earnedOn){status='banked';reason='Counted toward '+(prev?prev.reward:'your last milestone')+'.'}
+        else{status='counted';reason='Counted toward '+p.chapter.reward+'.'}
+      }else if(g.type==='gym'){reason='Only '+Math.min(g.names.size,3)+' of 3 exercises logged. A workout counts at 3.'}
+      else{reason=Math.min(g.slots.size,routines[g.routine].moves.length)+' of '+routines[g.routine].moves.length+' moves logged. Every move needs a set.'}
+      rows.push({date:g.date,label,status,reason,workoutId:g.workoutId});
+    }
+    return rows.sort((a,b)=>b.date.localeCompare(a.date)).slice(0,limit);
+  }
+  function typeHint(p,routines){
+    const names={foundation:'Foundation'};for(const k of Object.keys(routines||{}))names[k]=routines[k].title;
+    const recent=p.sessions.filter(s=>!p.last||s.date>p.last.earnedOn),done=[...new Set(recent.map(s=>s.routine))];
+    const todo=Object.keys(names).filter(k=>!done.includes(k));
+    return {done:done.map(k=>names[k]||k),todo:todo.map(k=>names[k])};
+  }
   function completedDays(logs,routines,start,today){return [...new Set(completedSessions(logs,routines,start,today).map(s=>s.date))];}
   function receipts(camp){const awards=[...(camp?.awards||[])];if(camp?.earnedOn&&!awards.some(a=>a.id==='dawn'))awards.unshift({id:'dawn',earnedOn:camp.earnedOn});return awards;}
   function progress(record,routines,today){
@@ -102,12 +134,12 @@
     const others=comparisons.filter(item=>item!==sample);
     return `<section class="camp-development"><p>Your recorded practice, at your own pace.</p>${sample?row(sample):'<p>Your first home set starts a baseline automatically.</p>'}${others.length?`<details class="detail camp-other-records"><summary>Other movements · ${others.length}</summary>${others.map(row).join('')}</details>`:''}<details class="detail camp-method"><summary>How comparisons work</summary><p>Compares the first set on separate days in the same session, exercise and recorded load. Technique, range and unrecorded equipment changes are not measured. This is a record of practice, not a strength assessment.</p><p>More reps are optional. Comfortable practice still counts.</p></details></section>`;
   }
-  function journey(p){
-    const selected=roomChoice(p),next=chapterAt(p.index+1);
-    return `<section class="camp-path"><p class="camp-path-intro">${escape(p.title)} <span>· ${p.days.length} recorded training days</span></p>
-      <ol class="camp-chapters"><li class="camp-current">${seal(p.chapter)}<div><p class="micro">CURRENT CHAPTER</p><h2>${escape(p.chapter.name)}</h2><p>${p.count} / ${p.goal} training days · ${escape(p.chapter.reward)}</p><progress max="${p.goal}" value="${p.count}" aria-label="Current chapter"></progress>${p.chapter.variety>1?`<p>${p.variety} / ${p.chapter.variety} session types explored</p>`:''}</div></li><li class="camp-locked">${seal(next)}<div><p class="micro">UP NEXT</p><h2>${escape(next.name)}</h2><p>${escape(next.reward)}</p></div></li></ol>
-      <p class="camp-path-note">One Foundation or home workout per day. No deadline.</p>
-      <div class="camp-journey-links">${button('Your development','training-camp-development',true)}${button('Companion & rewards','companion-rewards')}</div>
+  function journey(p,extra){
+    const selected=roomChoice(p),next=chapterAt(p.index+1),ex=extra||{},hint=typeHint(p,ex.routines),why=ex.logs?diagnose(ex.logs,ex.routines||{},p,ex.today||'9999-12-31',5):[];
+    return `<section class="camp-path"><p class="camp-path-intro">${escape(p.title)} <span>· ${p.days.length} training days in total</span></p><p class="camp-path-note camp-diff"><b>Chapters</b> come from training days and unlock studios. <b>Level rewards</b> come from XP and unlock outfits and scenes.</p>
+      <ol class="camp-chapters"><li class="camp-current">${seal(p.chapter)}<div><p class="micro">CURRENT CHAPTER</p><h2>${escape(p.chapter.name)}</h2><p>${p.count} / ${p.goal} training days since ${escape(p.previous?p.previous.reward:'you started')} · ${escape(p.chapter.reward)}</p><progress max="${p.goal}" value="${p.count}" aria-label="Current chapter"></progress>${p.chapter.variety>1?`<p>${p.variety} / ${p.chapter.variety} different session types${p.count>=p.goal&&p.variety<p.chapter.variety?' · <b>days done, try a new type to unlock</b>':''}</p>${p.variety<p.chapter.variety?`<p class="camp-hint">Done: ${escape(hint.done.join(', ')||'none yet')}. Still to try: ${escape(hint.todo.join(', '))}.</p>`:''}`:''}</div></li><li class="camp-locked">${seal(next)}<div><p class="micro">UP NEXT</p><h2>${escape(next.name)}</h2><p>${escape(next.reward)}</p></div></li></ol>
+      <p class="camp-path-note">A day counts when you finish a Foundation workout (3 exercises) or a full home routine, once per day, after your last milestone. Easy day, cardio and free logging earn XP but do not count here. No deadline.</p>${why.length?`<section class="camp-why"><h3>Your last sessions</h3><ul>${why.map(r=>`<li class="camp-why-${r.status}"><b>${r.status==='no'?'Did not count':'Counted'}</b> · ${escape(r.date)} · ${escape(r.label)}<br><span>${escape(r.reason)}</span></li>`).join('')}</ul></section>`:''}
+      <div class="camp-journey-links">${button('Your development','training-camp-development',true)}${button('Level rewards: outfits and scenes (XP)','companion-rewards')}</div>
       <details class="detail camp-collection"><summary>Your collection · ${p.awards.length} earned</summary>${p.awards.map((a,i)=>{const c=chapterAt(i);return `<div class="camp-collection-item">${seal(c,true)}<div><h3>${escape(c.reward)}</h3><p>${escape(a.earnedOn)} · ${escape(c.title)}</p>${button('Open milestone','training-camp-reward-'+c.id)}<button type="button" class="camp-link" data-camp-room="${c.scene}" aria-pressed="${selected===c.scene}">Use ${c.scene} atmosphere</button></div></div>`}).reverse().join('')||'<p>Your first milestone is three workouts on separate days.</p>'}</details>
       <details class="detail"><summary>How your progress works</summary><p>Log three Foundation exercises, or one set of each exercise in a home session, on separate days. Starter reps count. Partial sets and recovery retain their usual records and XP; they do not count as a full Camp day.</p><p>Earned milestones stay yours after corrections or a break. Current chapter progress uses the remaining valid records. There is no extra Camp XP and no reset after absence.</p><p>Dawn Mark opens Control & balance. Lantern and Starlit Studio add optional chapter atmospheres; these change the chapter lighting and seal, not your XP scene collection. XP still unlocks your original painted places and Moss wardrobe.</p><p>After Starlit Studio, each six-day practice arc brings a numbered crest, a rotating theme and a fresh opportunity to revisit your recorded baselines. New exercises and harder variations are never prescribed automatically.</p></details></section>`;
   }
@@ -121,5 +153,5 @@
   }
   function studioActive(p){try{return p.awards.some(a=>a.id==='lantern')&&globalThis.localStorage?.getItem('raikiba-camp-room')==='lantern'}catch{return false}}
   function roomChoice(p){let choice;try{choice=globalThis.localStorage?.getItem('raikiba-camp-room')}catch{}const available=['dawn',...p.awards.map(a=>chapterAt(p.awards.findIndex(x=>x.id===a.id)).scene)];return available.includes(choice)?choice:p.scene;}
-  return {studioActive,personalBest,target,chapters,chapterAt,completedSessions,completedDays,progress,reconcile,development,developmentCard,hero,journey,reward,roomChoice,seal};
+  return {diagnose,typeHint,studioActive,personalBest,target,chapters,chapterAt,completedSessions,completedDays,progress,reconcile,development,developmentCard,hero,journey,reward,roomChoice,seal};
 });

@@ -60,6 +60,7 @@ The owner approved proceeding and testing after supplying actual ChatGPT search 
 Entries older than 9 December 2026 moved to PROJECT-STATUS-ARCHIVE.md (nothing deleted).
 
 ## Scope and authority
+- 18 Dec 2026: Journey clarified (Chapters from training days vs Level rewards from XP), visible counting rules, session type hint, 'Your last sessions' list with why each did or did not count, and a chapter progress panel on the workout summary. Today gets a taller scene window and a View scene button that hides the cards. Cache g.
 - 18 Dec 2026: Tall portrait scene art (20 scenes, 1290x2796) replaces the stretched landscape paintings on Today and the Rewards preview; header scrim strengthened for light and dark mode (worst contrast 4.3:1 on r03, rest 4.5:1 or better). Cache bumped to 20261218f.
 - Repository: nightangle-hub/Level-up. `wedding-quest-preview` is the regular preview branch. The owner approved `training-camp-staging` for the challenge-led Today work.
 - Requirements: [WEDDING-QUEST-HANDOVER.md](WEDDING-QUEST-HANDOVER.md). Implementation rationale and technical gates: [WEDDING-QUEST-REVIEW.md](WEDDING-QUEST-REVIEW.md).
