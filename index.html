@@ -1463,7 +1463,7 @@ function milestonesHTML(xp){const L=MossLayers.ITEMS,nx=MossLayers.next(xp);let 
 let compTab='wardrobe',momentId=null;
 app.addEventListener('click',e=>{const t=e.target.closest('[data-comp-tab]');if(!t)return;compTab=t.dataset.compTab;app.querySelectorAll('[data-comp-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b===t)));app.querySelectorAll('[data-comp-pane]').forEach(p=>p.hidden=p.dataset.compPane!==compTab)});
 function finishMoment(){const x=C.trainingXP(state),nx=MossLayers.next(x.total);return `<section class="finish-moment" role="status"><img class="finish-moss" src="assets/companion/happy.webp" alt="Moss celebrates with you" width="120" height="120"><p class="finish-xp"><b>Level ${x.level}</b><b>${x.towards} / 100 XP</b></p><i class="finish-bar"><i style="width:${x.towards}%"></i></i>${nx?`<p class="finish-next"><img src="${MossLayers.thumb(nx.id)}" alt=""><span>${nx.xp-x.total} XP to ${escape(nx.name)}</span></p>`:''}</section>`}
-function rkSceneSrc(place,dark){const M=window.MossScenes;return place?M.bg(place.id):'assets/today/'+(dark?'night':'day')+'.jpg'}
+function rkSceneSrc(place,dark){const M=window.MossScenes;return place?M.tall(place.id):'assets/today/'+(dark?'night':'day')+'.jpg'}
 function rewardsHTML(xp){const M=window.MossScenes,L=MossLayers,n=v=>Number(v).toLocaleString('en-AU'),esc=t=>String(t).replace(/[<>&"]/g,''),worn=window.mossEquipped(),earned=state.earnedScenes;
 const ownedScenes=M?M.unlocked(xp,earned):[],ownedIds=new Set(ownedScenes.map(i=>i.id)),outfitsOwned=L.unlocked(xp);
 const all=[...L.ITEMS.map(i=>({kind:'Outfit',id:i.id,name:i.name,xp:i.xp,img:L.thumb(i.id)})),...(M?M.ITEMS.map(i=>({kind:'Scene',id:i.id,name:i.name,xp:i.xp,img:M.thumb(i.id)})):[])].sort((a,b)=>a.xp-b.xp);

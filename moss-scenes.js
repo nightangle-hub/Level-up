@@ -17,7 +17,7 @@ function recordEarned(previous,state,before,after,day){
  for(const item of unlocked(after))earned[item.id]??=milestone?{earnedOn:day,seen:true,milestone:milestone.id}:{earnedOn:day,seen:false};
  state.earnedScenes=earned;
 }
-const bg=id=>'assets/scenes/'+id+'.webp',thumb=id=>'assets/scenes/'+id+'-t.webp';
+const tall=id=>'assets/scenes/'+id+'-tall.webp',bg=id=>'assets/scenes/'+id+'.webp',thumb=id=>'assets/scenes/'+id+'-t.webp';
 function apply(app,on,xp,earned){let el=document.getElementById('mossScene');const s=on?current(xp,earned):null;app.classList.toggle('scene-on',!!s);if(!s){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='mossScene';el.setAttribute('aria-hidden','true');app.insertBefore(el,app.firstChild)}const u=new URL(bg(s.id),document.baseURI).href;if(el.dataset.id!==s.id){el.dataset.id=s.id;el.style.setProperty('--scene-img','url("'+u+'")')}}
 function html(xp,earned){const c=choice(),cur=current(xp,earned),nx=next(xp,earned),owned=new Set(unlocked(xp,earned).map(i=>i.id)),have=owned.size;
 const tile=(id,label,img,ok,pressed,extra)=>'<button type="button" class="sc" data-scene-pick="'+id+'" aria-pressed="'+pressed+'" '+(ok?'':'disabled')+'>'+(img?'<img src="'+img+'" alt="" loading="lazy">':'<i class="sc-none"></i>')+'<span>'+label+'</span>'+(extra||'')+'</button>';
@@ -25,5 +25,5 @@ const mine=ITEMS.filter(i=>owned.has(i.id)).map(i=>tile(i.id,i.name,thumb(i.id),
 const upcoming=ITEMS.filter(i=>!owned.has(i.id)).map(i=>tile(i.id,i.name,null,false,false,'<small>At '+i.xp+' XP</small>')).join('');
 return '<h2 class="wd-h">My scenes</h2><p class="capture-note">'+have+' of '+ITEMS.length+' owned.'+(nx?' Next: '+nx.name+' at '+nx.xp+' XP.':'')+'</p><div class="scenes">'+tile('auto','Newest',null,true,c==='auto')+tile('none','None',null,true,c==='none')+mine+'</div>'+(upcoming?'<details class="detail"><summary>Upcoming scenes</summary><div class="scenes">'+upcoming+'</div></details>':'')}
 
-window.MossScenes={ITEMS,KEY,choice,setChoice,unlocked,current,next,recordEarned,bg,thumb,apply,html};
+window.MossScenes={ITEMS,KEY,choice,setChoice,unlocked,current,next,recordEarned,bg,tall,thumb,apply,html};
 })();
