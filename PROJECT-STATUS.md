@@ -1,5 +1,13 @@
 # RaiKiba | Shared project status
 
+## Rewards in one list and new scarf, 18 December 2026 (Claude)
+
+Companion page now has one Rewards section instead of Wardrobe and Scenes tabs: one Next up card (outfits and scenes together, by XP), Outfits (tap to wear, two at a time), Today background (live preview of what Today shows, Always newest, No background, scene tiles) and a Coming up list. Old Milestones card and blank Newest and None tiles removed. Scene picture choice comes from one shared function (`rkSceneSrc`) used by Today and the preview. New knitted scarf art from ChatGPT placed on the 560 x 600 layer canvas, wraps the whole neck, face clear; thumbnail regenerated. Cache `bloom-zen-v1-today-v2-20261218b`.
+
+Checked: Chromium at 390 px with made-up 1,740 XP data: wearing, replacing the oldest item, scene picks, Today background matches the preview, no page errors, `today-v2` passes. **Unverified:** physical iPhone; the old prize pop-ups (still installed, not seen on screen).
+
+Rollback: `d8f4619`.
+
 ## Prize art, rest screen fix and archive, 18 December 2026 (Claude)
 
 Prize pictures converted from PNG to WebP (97.1 MB to 9.9 MB, same size and look, quality 82); catalog, service worker and prize notes updated, 32 files. Rest countdown screen: returning to the app no longer leaves it half height with the background showing below. It now uses the live screen height unless the keyboard is open or the page is pinch zoomed, and re-checks 0.1, 0.4 and 1 second after returning. Cache `bloom-zen-v1-today-v2-20261218a`. Older status entries moved to PROJECT-STATUS-ARCHIVE.md.
