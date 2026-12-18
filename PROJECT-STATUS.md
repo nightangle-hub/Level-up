@@ -1,5 +1,9 @@
 # RaiKiba | Shared project status
 
+## Scenes look different on Today, 18 December 2026 (Claude)
+
+Every scene now shows its own painting on Today and in the Rewards preview, in light and dark mode. Removed the separate night and day portrait pictures for Firefly footbridge, Little herb terrace and Seashell inlet (they all looked alike in dark mode). Dark mode only dims the picture slightly. The fallback day and night picture remains for when no scene applies. Cache `bloom-zen-v1-today-v2-20261218c`. Unverified on a physical iPhone. Rollback: `6dea3bb`.
+
 ## Rewards in one list and new scarf, 18 December 2026 (Claude)
 
 Companion page now has one Rewards section instead of Wardrobe and Scenes tabs: one Next up card (outfits and scenes together, by XP), Outfits (tap to wear, two at a time), Today background (live preview of what Today shows, Always newest, No background, scene tiles) and a Coming up list. Old Milestones card and blank Newest and None tiles removed. Scene picture choice comes from one shared function (`rkSceneSrc`) used by Today and the preview. New knitted scarf art from ChatGPT placed on the 560 x 600 layer canvas, wraps the whole neck, face clear; thumbnail regenerated. Cache `bloom-zen-v1-today-v2-20261218b`.

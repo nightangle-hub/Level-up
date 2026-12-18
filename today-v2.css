@@ -56,3 +56,4 @@
 @keyframes finishFill{from{width:0}}
 @media(prefers-reduced-motion:reduce){.finish-moss,.finish-bar>i{animation:none}}
 .finish-moment~.capture-note,.finish-moment~.mission-xp{display:none}
+.app.dark #todayArt{filter:brightness(.85) saturate(.95)}
