@@ -265,3 +265,8 @@
 .app #content .review-set-line {
   padding-block: 5px;
 }
+/* Rewards: one list for outfits and scenes */
+.rw-nextrow{display:flex;align-items:center;gap:12px;margin:6px 0 8px}.rw-nextrow img{border-radius:12px;object-fit:contain;background:color-mix(in srgb,var(--bg,#efeade) 80%,#fff)}.rw-nextrow .ms-title{flex:1}
+.rw-now{margin:6px 0 10px}.rw-preview{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px}.rw-empty{background:color-mix(in srgb,currentColor 8%,transparent)}.rw-now-label{margin:8px 2px 0;font-size:.92rem}
+.rw-list{list-style:none;margin:8px 0 0;padding:0}.rw-list li{display:flex;justify-content:space-between;gap:12px;padding:9px 2px;border-top:1px solid color-mix(in srgb,currentColor 12%,transparent)}.rw-list small{opacity:.65;margin-left:4px}.rw-list b{font-weight:600;white-space:nowrap}
+[data-scene-pick][aria-pressed="true"].subtle-button{outline:2px solid currentColor;outline-offset:-2px}
