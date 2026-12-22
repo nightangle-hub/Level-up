@@ -1,4 +1,4 @@
-/* Pure-domain acceptance: receipts, variety, corrections and honest comparisons. */
+/* Pure-domain acceptance: receipts, corrections and honest comparisons. */
 const assert=require('node:assert/strict');
 const Camp=require('../training-camp.js');
 const Core=require('../bloom-core.js');
@@ -16,12 +16,10 @@ assert.deepEqual(record.trainingCamp.awards.map(a=>a.id),['dawn']);
 assert.equal(Camp.progress(record,routines,'2026-12-04').count,0,'the next chapter starts fresh');
 assert.equal(Camp.reconcile(record,routines,'2026-12-03'),false,'reloading never duplicates a receipt');
 for(let day=4;day<=6;day++)record.trainingLogs.push(...session(day,'a'));
-assert.equal(Camp.reconcile(record,routines,'2026-12-06'),false,'repetition alone cannot clear the variety chapter');
-record.trainingLogs.push(...session(7,'b'),...session(8,'c'));
-assert.equal(Camp.reconcile(record,routines,'2026-12-08'),true);
-assert.equal(record.trainingCamp.awards[1].earnedOn,'2026-12-08','variety date determines the award');
-assert.equal(Camp.progress(record,routines,'2026-12-08').count,0,'late variety does not shrink the next chapter');
-for(const [day,routine]of [[9,'c'],[10,'a'],[11,'b']])record.trainingLogs.push(...session(day,routine,6));
+assert.equal(Camp.reconcile(record,routines,'2026-12-06'),true,'three training days of one type clear the milestone');
+assert.equal(record.trainingCamp.awards[1].earnedOn,'2026-12-06');
+assert.equal(Camp.progress(record,routines,'2026-12-06').count,0);
+for(const [day,routine]of [[9,'c'],[10,'c'],[11,'c']])record.trainingLogs.push(...session(day,routine,6));
 Camp.reconcile(record,routines,'2026-12-11');
 assert.deepEqual(record.trainingCamp.awards.map(a=>a.id),['dawn','lantern','starlight']);
 assert.equal(Camp.progress(record,routines,'2026-12-11').chapter.id,'practice-1');
@@ -45,4 +43,4 @@ assert.deepEqual(Backup.prepare(Backup.encode(record,storage),storage).record.tr
 assert.throws(()=>Core.validate({...record,trainingCamp:{...earned,awards:[earned.awards[0],earned.awards[0]]}}),/award receipt/);
 const legacy={...record,trainingCamp:{startedOn:'2026-12-01',earnedOn:'2026-12-03'},trainingLogs:[]};
 assert.equal(Camp.progress(legacy,routines,'2026-12-31').chapter.id,'lantern','legacy Dawn Marks survive with no migration or re-award');
-console.log('PASS chapters, ongoing arcs, variety, partials, duplicates, future dates, corrections, development, validation and backup');
+console.log('PASS chapters, ongoing arcs, partials, duplicates, future dates, corrections, development, validation and backup');

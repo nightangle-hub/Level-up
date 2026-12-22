@@ -1,5 +1,13 @@
 # RaiKiba | Shared project status
 
+## Next event card and one Rewards page, 22 December 2026 (Claude)
+
+Wedding Ready (chapters, 4 of 7 rule, career tasks, focus timer) is replaced by an optional Next event page: countdown, outfit photo and a chosen look. Events live in the saved record only (`events`, max 6), never in this public code. Finished events are cleared when a new one is saved. People who joined Wedding Ready keep that countdown until they edit it. Old `weddingQuest` data is kept and still validated.
+
+Milestones need training days only, no session type rule. Lantern Studio is a Today background on Rewards; every later milestone gives the next scene early. The Level bar opens Rewards. Personal treats moved from Settings to Rewards. Bedtime plan is under Weekly progress and care. Cache `bloom-zen-v1-today-v2-20261222a`.
+
+Checked on Chromium: `next-event` and `today-v2` (320, 390, 1280), `smoke`, `training-camp-progression`, `training-camp-staging`, and recipe-entry, food-focused, everyday-library. **Unverified:** physical iPhone, live sync. `wedding-quest.js` and other tests that drive the old Camp card on Today were already failing and are not updated. Rollback: `2c76089`.
+
 ## Readable header over bright scenes, 18 December 2026 (Claude)
 
 In dark mode the Today picture now has a darker fade behind the header (title, Level bar, wedding chip), because the old fade started 130px above the screen and left the top hazy over pale skies. Light mode unchanged. Cache `bloom-zen-v1-today-v2-20261218e`. Checked in Chromium at 390 px on three scenes; unverified on a physical iPhone. Rollback: `ccde801`.

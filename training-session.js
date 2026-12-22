@@ -20,9 +20,9 @@
     if(room){
       try{root.localStorage.setItem('raikiba-camp-room',room.dataset.campRoom)}catch{}
       root.document.querySelectorAll('[data-camp-room]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.campRoom===room.dataset.campRoom));
-      if(room.classList.contains('studio-use'))room.textContent='Atmosphere selected';
+      if(room.classList.contains('studio-use'))room.textContent='Showing on Today';
       root.document.querySelectorAll('.camp-reward').forEach(node=>node.dataset.campScene=room.dataset.campRoom);
-      const status=root.document.querySelector('.camp-room-status');if(status)status.textContent=room.dataset.campRoom[0].toUpperCase()+room.dataset.campRoom.slice(1)+' atmosphere selected.';
+      const status=root.document.querySelector('.camp-room-status');if(status)status.textContent='Lantern Studio is on Today.';
     }
     const replay=event.target.closest('[data-camp-replay]');
     if(replay){const reward=replay.closest('.camp-reward');reward?.classList.remove('camp-celebrate');if(reward){void reward.offsetWidth;reward.classList.add('camp-celebrate')}}

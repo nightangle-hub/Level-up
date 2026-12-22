@@ -13,8 +13,10 @@ function recordEarned(previous,state,before,after,day){
  if(!previous.earnedScenes)for(const item of unlocked(before))earned[item.id]??={earnedOn:day,seen:true};
  const oldAwards=new Set((previous.trainingCamp?.awards||[]).map(a=>a.id));
  if(previous.trainingCamp?.earnedOn)oldAwards.add('dawn');
- const milestone=(state.trainingCamp?.awards||[]).find(a=>!oldAwards.has(a.id));
+ const fresh=(state.trainingCamp?.awards||[]).filter(a=>!oldAwards.has(a.id)),milestone=fresh[0];
  for(const item of unlocked(after))earned[item.id]??=milestone?{earnedOn:day,seen:true,milestone:milestone.id}:{earnedOn:day,seen:false};
+ // Dawn opens a session and Lantern gives a studio. Every later milestone gives the next scene early.
+ for(const a of fresh){if(a.id==='dawn'||a.id==='lantern')continue;const item=next(after,earned);if(item)earned[item.id]={earnedOn:day,seen:true,milestone:a.id}}
  state.earnedScenes=earned;
 }
 const tall=id=>'assets/scenes/'+id+'-tall.webp',bg=id=>'assets/scenes/'+id+'.webp',thumb=id=>'assets/scenes/'+id+'-t.webp';
