@@ -22,7 +22,7 @@
 .wedding-wind-down { display: grid; gap: 12px; }
 .wedding-wind-down label { display: grid; gap: 4px; }
 .wedding-wind-down output { display: block; font-weight: 650; }
-.wedding-prep summary, .wedding-meal summary { cursor: pointer; min-height: 40px; align-content: center; }
+.wedding-meal summary { cursor: pointer; min-height: 40px; align-content: center; }
 /* The written guide remains usable when private reference photos are unavailable. */
 #luApp #hero:not(:has(img[src])),
 #luApp #hero:has(.ph.miss),

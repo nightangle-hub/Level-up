@@ -1,4 +1,4 @@
-/* Next event: one card for the next occasion. Names, dates, looks and photos live only in the signed-in save, never in this public file. */
+/* Next event: a countdown to the next occasion. `look` and `photo` are no longer shown, but older saves that hold them stay valid. Names and dates live only in the signed-in save, never in this public file. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.RaiKibaEvents=api})(globalThis,function(){
 'use strict';
 const MAX=6,LOOKS=['office','street','event','lazy','date','glass','cherry','grunge','clean','strawberry','redbean'];

@@ -26,12 +26,10 @@ const s={weddingQuest:{joined:true}};assert.strictEqual(E.upcoming(s,'2027-01-02
   await page.locator('summary',{hasText:'Add another'}).click();await fill(page.locator('[data-event-form=""]'),'Family wedding','2027-01-02');
   assert.match(await page.locator('.ev-hero').innerText(),/11 days[\s\S]*Family wedding[\s\S]*Saturday,? 2 January/);
   assert.match(await page.locator('.ev-later').innerText(),/Garden party <b>[\s\S]*32 days/);
-  await page.locator('[data-event-photo]').setInputFiles(path.join(root,'assets/today/day.jpg'));await page.locator('.ev-photo img').waitFor();
-  await page.locator('[data-event-look]').selectOption('event');
+  assert.strictEqual(await page.locator('.ev-hero input,.ev-hero select').count(),0,'only a countdown');
   assert.strictEqual(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0,'no sideways scroll');
-  await page.locator('[data-event-steps]').click();await page.locator('#luApp').waitFor();assert.match(await page.locator('#micro').innerText(),/Event/i);
   await today();assert.match(await page.locator('.tv-chip').innerText(),/11 days to Family wedding/);
-  const st=await saved();assert.strictEqual(st.events.length,2);assert(st.events.find(e=>e.look==='event').photo.length<=90000);
+  const st=await saved();assert.strictEqual(st.events.length,2);assert(st.events.every(e=>!e.look&&!e.photo));
   for(const [when,text]of [['2027-01-01T10:00:00+11:00',/Family wedding is tomorrow/],['2027-01-02T10:00:00+11:00',/Family wedding is today/],['2027-01-03T10:00:00+11:00',/20 days to Garden party/]]){
    await page.clock.setSystemTime(new Date(when));await page.clock.runFor(31000);assert.match(await page.locator('.tv-chip').innerText(),text,'chip moves while the app stays open')}
   await page.locator('.tv-chip').click();await page.locator('summary',{hasText:'Edit or remove'}).click();await page.locator('[data-event-remove]').click();
@@ -43,6 +41,10 @@ const s={weddingQuest:{joined:true}};assert.strictEqual(E.upcoming(s,'2027-01-02
   const bonus=Object.values(m.earnedScenes).filter(x=>x.milestone==='starlight');assert(bonus.length>=1,'third milestone gives a scene');
   const dialog=page.locator('.scene-preview-dialog[open] button');if(await dialog.count())await dialog.click();
   await page.locator('.tv-xp').click();assert.match(await page.locator('#content').innerText(),/0 of 6 training days/);
+  await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('bloom-zen-v1'));s.trainingLogs.push({id:'walk',date:'2026-12-10',createdAt:'2026-12-10T01:00:00Z',kind:'cardio',exercise:'Walk',minutes:20});localStorage.setItem('bloom-zen-v1',JSON.stringify(s))});
+  await page.reload();await page.locator('.tv-xp').click();await page.locator('[data-view="training-camp-journey"]').first().click();const why=await page.locator('.camp-why').innerText();assert.match(why,/Days that counted/);assert.doesNotMatch(why,/Did not|Cardio/);assert.strictEqual(await page.locator('.camp-why li').count(),5);
+  await page.locator('.bottom [data-view="beauty"]').click();assert.doesNotMatch(await page.locator('#content').innerText(),/Get ready|rehearsal/i);await page.locator('[data-view="appearance-base"]').click();assert.match(await page.locator('#content h1').innerText(),/Light base/);
+  await page.locator('.bottom [data-page="today"]').click();await page.locator('.tv-xp').click();
   await page.locator('[data-scene-studio]').click();assert.match(await page.locator('.rw-now-label').innerText(),/Lantern Studio/);
   await page.locator('.bottom [data-page="today"]').click();assert.match(await page.locator('#todayArt').getAttribute('style'),/lantern-studio/);
   const before=Object.keys((await saved()).earnedScenes).length;await today();assert.strictEqual(Object.keys((await saved()).earnedScenes).length,before,'a reload never gives a second scene');

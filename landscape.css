@@ -28,9 +28,6 @@
  .app #content:has(>.progress-tabs)>.camp-weekly-host{margin-top:12px}
  .app #content>.ms-next{height:100%;box-sizing:border-box;margin-top:0}
  .app #content:has(>.ev-hero)>details.detail{grid-column:auto}
- .app .ev-hero[data-event]{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;padding:24px;align-items:start}
- .app .ev-hero[data-event]>.ev-photo{grid-column:2;grid-row:1/4;min-height:320px}
- .app .ev-hero[data-event] .ev-photo img{max-height:440px}
 }
 
 /* Today: one wide scene, cards on the right. */

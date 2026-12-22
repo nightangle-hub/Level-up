@@ -4,6 +4,8 @@
 
 - `postcard.js`: one picture per month in Rewards, drawn on the device from logged records (active days, new dishes, XP). `postcards {month:{scene,worn}}` is saved the first time a finished month is opened, so its look stays the same.
 - Moss keeps his distance from the nearer side when the window changes size, and never rests on the logo.
+- Next event is now a countdown only. The outfit photo and look picker were removed (the look guides already live in Looks); old `look`/`photo` values in a save stay valid. Hair and dress rehearsal pages are gone, and Light base is its own row in Looks.
+- The journey page lists only the days that counted.
 - All 20 scenes checked at laptop, monitor and sideways phone shapes. Cache `bloom-zen-v1-today-v2-20261223a`.
 
 Checked on Chromium: `postcard`, `landscape`, `trip-progress`, `next-event`, `today-v2`, `smoke`. Unverified: physical iPhone share sheet, live sync. Rollback: `a886410`.

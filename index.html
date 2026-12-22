@@ -1449,7 +1449,7 @@ function realXPLine(){const x=C.trainingXP(state);return `<p class="mission-xp">
 function campCountPanel(id){
  if(!state.trainingCamp||!window.RaiKibaTrainingCamp)return '';
  try{const p=window.RaiKibaTrainingCamp.progress(state,HOME_ROUTINES,C.date()),row=window.RaiKibaTrainingCamp.diagnose(state.trainingLogs||[],HOME_ROUTINES,p,C.date(),20).find(r=>r.workoutId===id);if(!row)return '';
- const head=row.status==='no'?'Did not count toward your chapter':row.status==='banked'?'Counted. Milestone earned':'Counted toward '+p.chapter.name;
+ const head=row.status==='no'?'Saved to your history':row.status==='banked'?'Counted. Milestone earned':'Counted toward '+p.chapter.name;
  const line=row.status==='counted'?p.count+' of '+p.goal+' training days':row.reason;
  return `<section class="detail camp-counted" role="status"><p class="micro">TRAINING MILESTONE</p><h2>${escape(head)}</h2><p>${escape(line)}</p>${open('See your journey','training-camp-journey')}</section>`}catch(e){console.warn('campCountPanel '+e.message);return ''}
 }
@@ -3008,11 +3008,6 @@ if(window.WeddingQuestUI){
   if(v==='appearance-base')return header('Light base','Try it in daylight.')+
    `<section class="detail wedding-guide">${lightBaseGuide()}${irritatedSpotGuide}</section>`+
    open('Choose a look','appearance-looks');
-  if(v==='wedding-hair')return header('Hair rehearsal','Try a low twist with the dress neckline.')+
-   '<section class="detail wedding-guide"><p>Start with dry hair. Smooth the lengths, secure a low twist with your usual clip, then check the shape from the front and side.</p><p>Wear it for ten minutes to check for pulling or slipping.</p></section>'+
-   open('Full hair routine','appearance-hair');
-  if(v==='wedding-dress')return header('Dress rehearsal','Try the whole outfit before the day.')+
-   '<section class="detail wedding-guide"><p>Put on the shoes and underlayers you plan to wear. Walk, sit and take a photo in daylight. Note one adjustment that would make the outfit more comfortable.</p></section>';
   if(v.startsWith('wedding-cook-')){
    const recipe=state.userRecipes.find(item=>item.id===v.slice('wedding-cook-'.length));
    return recipe?weddingCook(recipe):beforeWeddingDetail('dinner');
@@ -3085,10 +3080,7 @@ if(window.WeddingQuestUI){
     }).join(''):'<p class="small">Add a recipe to see suggestions that use your stock.</p>')+
     open('Everyday meals','everyday-meals')+open('All meals','dinner')+open('View stock','stock');
   }
-  if(v==='beauty')return beforeWeddingDetail(v)+conceptRow('Bedtime plan','Set a calm finish time','wedding-wind-down')+
-   `<details class="detail wedding-prep"><summary>Get ready</summary>
-    <div class="action-row">${open('Light base','appearance-base')}${open('Hair rehearsal','wedding-hair')}${open('Dress rehearsal','wedding-dress')}</div>
-   </details>`;
+  if(v==='beauty')return beforeWeddingDetail(v)+conceptRow('Light base','Simple makeup base','appearance-base')+conceptRow('Bedtime plan','Set a calm finish time','wedding-wind-down');
   if(v==='wedding-wind-down'&&sleepPlanAvailable(C.date())){
    const day=C.date(),target=plannedSleep(day),previous=lastNight();
    const lastTarget=plannedSleep(previous);
@@ -3231,15 +3223,13 @@ if(window.WeddingQuestUI){
 /* Next event page. Everything is optional: the card works with only a name and date. */
 let eventNotice='';
 function nextEventView(){
- const E=window.RaiKibaEvents,day=C.date(),rows=E.upcoming(state,day),e=rows[0],looks=window.RaiKibaLooks?.list||[];
+ const E=window.RaiKibaEvents,day=C.date(),rows=E.upcoming(state,day),e=rows[0];
  const when=d=>new Date(d+'T12:00:00').toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long'});
  const fields=(x)=>`<label>Name<input name="name" maxlength="60" required value="${escape(x?.name||'')}" placeholder="Who or what is it for?"></label><label>Date<input name="date" type="date" min="${day}" required value="${escape(x?.date||'')}"></label>`;
  const add=`<form class="ev-form" data-event-form="">${fields()}<button type="submit" class="subtle-button">Save event</button></form>`;
  const note=eventNotice?`<p class="small" role="status">${escape(eventNotice)}</p>`:'';
  if(!e)return header('Next event','Add one and it counts down on Today.')+note+add;
- return header('Next event')+`<section class="ev-hero" data-event="${escape(e.id)}"><div><p class="ev-count">${escape(E.countdown(e,day))}</p><p class="ev-name">${escape(e.name)}<small>${escape(when(e.date))}</small></p></div>
-  <label class="ev-photo${e.photo?' has':''}">${e.photo?`<img src="${escape(e.photo)}" alt="Your outfit for ${escape(e.name)}">`:'<span>Add your outfit photo</span>'}<input type="file" accept="image/jpeg,image/png,image/webp" data-event-photo aria-label="${e.photo?'Change':'Add'} outfit photo"></label>
-  <div class="ev-look"><label>Your look<select data-event-look><option value="">Choose a look</option>${looks.map(l=>`<option value="${l.id}"${e.look===l.id?' selected':''}>${escape(l.name)} · ${l.mins} min</option>`).join('')}</select></label>${e.look?'<button type="button" class="subtle-button" data-event-steps>Open steps</button>':''}</div></section>${note}
+ return header('Next event')+`<section class="ev-hero" data-event="${escape(e.id)}"><div><p class="ev-count">${escape(E.countdown(e,day))}</p><p class="ev-name">${escape(e.name)}<small>${escape(when(e.date))}</small></p></div></section>${note}
   ${rows.length>1?`<ul class="ev-later" aria-label="Later events">${rows.slice(1).map(x=>`<li><span>${escape(x.name)}</span><b>${escape(E.countdown(x,day))}</b></li>`).join('')}</ul>`:''}
   <details class="detail"><summary>Add another event</summary>${add}</details>
   <details class="detail"><summary>Edit or remove</summary>${rows.map(x=>`<form class="ev-form" data-event-form="${escape(x.id)}">${fields(x)}<div class="action-row"><button type="submit" class="subtle-button">Save changes</button><button type="button" class="subtle-button" data-event-remove="${escape(x.id)}">Remove</button></div></form>`).join('')}</details>`;
@@ -3256,25 +3246,15 @@ app.addEventListener('submit',e=>{
  else if(id?changeEvent(id,{name,date}):commit(s=>E.put(s,{id:C.id(),name,date},C.date())))eventNotice='';
  render();
 });
-app.addEventListener('change',async e=>{
- const card=e.target.closest('[data-event]');if(!card)return;const id=card.dataset.event;
- if(e.target.matches('[data-event-look]')){eventNotice='';changeEvent(id,{look:e.target.value});render();return}
- if(!e.target.matches('[data-event-photo]')||!e.target.files?.[0])return;
- try{const image=await window.BloomRecipeMedia.prepare(e.target.files[0]);eventNotice='';changeEvent(id,{photo:image.data})}catch(error){eventNotice=error.message}
- if(view==='next-event')render();
-});
 app.addEventListener('click',e=>{
  const gone=e.target.closest('[data-event-remove]');
- if(gone){if(confirm('Remove this event?')){eventNotice='';commit(s=>window.RaiKibaEvents.remove(s,gone.dataset.eventRemove));render()}return}
- if(!e.target.closest('[data-event-steps]'))return;
- const id=e.target.closest('[data-event]').dataset.event,event=window.RaiKibaEvents.list(state).find(x=>x.id===id);
- if(event?.look&&window.RaiKibaLooks.use(event.look)){view='appearance-looks';render();scrollTo({top:0,behavior:'instant'})}
+ if(gone&&confirm('Remove this event?')){eventNotice='';commit(s=>window.RaiKibaEvents.remove(s,gone.dataset.eventRemove));render()}
 });
 /* Today v2: one quest, one XP bar, Kind to self open, scene behind the page. */
 const beforeTodayV2=mainView;
 mainView=function(){
  const old=beforeTodayV2();
- if(state.page==='library')return old+conceptRow('Next event','Countdown, outfit and look','next-event')+conceptRow('Progress','This week, exercises and history','training-progress')+conceptRow('Trip or break','Travel days or time off training','camp-care');
+ if(state.page==='library')return old+conceptRow('Next event','Countdown to your next occasion','next-event')+conceptRow('Progress','This week, exercises and history','training-progress')+conceptRow('Trip or break','Travel days or time off training','camp-care');
  if(state.page!=='today')return old;
  const tpl=document.createElement('template');tpl.innerHTML=old;
  const notice=tpl.content.querySelector('.notice')?.outerHTML||'';
