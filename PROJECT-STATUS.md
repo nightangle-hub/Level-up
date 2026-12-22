@@ -6,6 +6,7 @@
 - Progress has three tabs (Week, Exercises, History) and replaces Training progress, Foundation progress, Your development, Workout history and Weekly progress and care. Tabs do not add Back steps. Kind to self is only on Today. Bedtime plan is under Looks.
 - Level up plays once when XP crosses a level, after any workout or dialog closes, never on opening.
 - Workouts with only voided records are hidden from History. Old streak and staging wording removed.
+- `landscape.css` fills desktop, iPad landscape and sideways phones: wide scene with cards on the right, three recipes per row, two columns elsewhere. Portrait is not affected.
 - Six pictures are now WebP (9.6 MB to 0.7 MB). Week lookups are cached. Cache `bloom-zen-v1-today-v2-20261222c`.
 
 Checked on Chromium: `trip-progress` (320, 390, 1280), `smoke`, `next-event`, `today-v2`, `training-camp-progression`. Unverified: physical iPhone, live sync. Rollback: `61a181f`.

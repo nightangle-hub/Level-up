@@ -1,0 +1,60 @@
+/* Landscape: the same pages, laid out to fill a desktop, iPad or sideways phone. Portrait phones are not touched. */
+@media (min-width:1000px){
+ .app .shell{max-width:1296px}
+ .app #content{width:100%;max-width:none!important}
+ .app #content[data-screen="settings"],.app #content[data-screen="stock"],.app #content[data-screen="receipt-scan"]{max-width:46rem!important}
+ .app #content:has(>.food-recipe-page){max-width:60rem!important}
+ .app #content:has(>[data-trip-form]),.app #content:has(>.today-offline),.app #content:has(>.today-offline-card),.app #content:has(>.camp-path){max-width:46rem!important}
+
+ .app .appearance-routine:has(>.concept-row){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
+ .app .appearance-routine:has(>.concept-row)>:not(.concept-row){grid-column:1/-1}
+ .app #content:has(>.appearance-routine)>.concept-row{grid-column:1/-1}
+
+ .app .food-browse-toolbar~.dinner-saved,.app .dinner-saved{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+ .app .dinner-saved>:not(.dinner-result){grid-column:1/-1}
+ .app .dinner-saved>.dinner-result{margin:0!important;display:flex;flex-direction:column}
+ .app .dinner-saved>.dinner-result .action-row{margin-top:auto}
+ .app .dinner-more-recipes{grid-column:1/-1}
+
+ .app .concept-training{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:32px;grid-auto-flow:row dense;align-items:start}
+ .app .concept-training>:not(.concept-row){grid-column:1}
+ .app .concept-training>:is(.section-back,h1,.hint,.concept-xp){grid-column:1/-1}
+ .app .concept-training>.concept-row{grid-column:2}
+ .app .concept-training>.wx3-card{grid-row:span 5}
+
+ .app #content:has(>.progress-tabs),.app #content:has(>.rw-mile),.app #content:has(>.ev-hero){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px;align-items:start}
+ .app #content:has(>.progress-tabs)>*,.app #content:has(>.rw-mile)>*,.app #content:has(>.ev-hero)>*{grid-column:1/-1}
+ .app #content:has(>.progress-tabs)>:is(.progress-feature:has(+.camp-weekly-host),.camp-weekly-host),.app #content>.ms-next{grid-column:auto!important}
+ .app #content:has(>.progress-tabs)>.camp-weekly-host{margin-top:12px}
+ .app #content>.ms-next{height:100%;box-sizing:border-box;margin-top:0}
+ .app #content:has(>.ev-hero)>details.detail{grid-column:auto}
+ .app .ev-hero[data-event]{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;padding:24px;align-items:start}
+ .app .ev-hero[data-event]>.ev-photo{grid-column:2;grid-row:1/4;min-height:320px}
+ .app .ev-hero[data-event] .ev-photo img{max-height:440px}
+}
+
+/* Today: one wide scene, cards on the right. */
+@media (min-width:1000px),(min-width:700px) and (max-height:500px) and (orientation:landscape){
+ .app .tv{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,420px);grid-template-rows:auto auto auto 1fr;column-gap:32px;row-gap:12px}
+ .app .tv>.tv-xp{grid-column:1/-1}
+ .app .tv>.tv-chip{grid-column:1;grid-row:2;justify-self:start}
+ .app .tv>.tv-space{grid-column:1;grid-row:3/5;min-height:0}
+ .app .tv>.tv-card{grid-column:2;grid-row:2/4;align-self:start}
+ .app .tv>.tv-care{grid-row:4}
+ .app .tv .tv-scene{right:auto;left:0}
+ .app.scene-only .tv .tv-space{min-height:0}
+ .app.today-v2 #todayArt{top:0;right:0;width:auto;transform:none;background-position:center 68%;-webkit-mask-image:none;mask-image:none}
+ .app.today-v2 #todayArt::after,.app.scene-only.today-v2 #todayArt::after{background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 88%,transparent) 0,color-mix(in srgb,var(--bg) 66%,transparent) 140px,transparent 300px)}
+}
+@media (min-width:1000px){.app.today-v2 #todayArt{left:232px!important}.app .tv{min-height:calc(100dvh - 206px);margin-top:16px}}
+@media (min-width:1400px){.app.today-v2 #todayArt{left:260px!important}}
+
+/* A phone turned sideways uses its full width and a slimmer tab bar. */
+@media (min-width:600px) and (max-width:999px) and (max-height:500px) and (orientation:landscape){
+ .app,.app .shell{max-width:none;width:100%}
+ .app .bottom{max-width:none;width:100%;left:0;transform:none;padding:4px max(14px,env(safe-area-inset-left)) max(4px,env(safe-area-inset-bottom))}
+ .app .bottom>button{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:4px}
+ .app #content{max-width:none!important}
+ .app.today-v2 #todayArt{left:0!important}
+ .app .tv{min-height:0}
+}
