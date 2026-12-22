@@ -14,7 +14,8 @@ const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const okDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}/.test(s);
 const parse=s=>{const[y,m,d]=s.slice(0,10).split('-').map(Number);return new Date(y,m-1,d)};
-function weekStart(s){const d=parse(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return key(d)}
+const weekStarts=new Map();
+function weekStart(s){const day=s.slice(0,10);let w=weekStarts.get(day);if(!w){const d=parse(day);d.setDate(d.getDate()-((d.getDay()+6)%7));w=key(d);weekStarts.set(day,w)}return w}
 function localDay(v){if(!okDate(v))return null;if(v.length<=10)return v;const d=new Date(v);return isNaN(d)?v.slice(0,10):key(d)}
 function bucket(map,week,kind,day){if(!map[week])map[week]={move:new Set(),cook:new Set(),stock:new Set(),care:new Set()};map[week][kind].add(day)}
 const isWalk=e=>e.kind==='cardio'&&e.mode==='Walking'&&!e.label;
@@ -76,7 +77,7 @@ function compute(state,extras,now){
       {id:'move',label:'Move',detail:'Train or cardio, '+cm.move+' days',have:cur.have.move,target:cm.move,xp:XP.move,done:cur.done.move},
       {id:'cook',label:'Cook',detail:cm.cook+(cm.cook===1?' meal':' meals, different days'),have:cur.have.cook,target:cm.cook,xp:XP.cook,done:cur.done.cook},
       {id:'stock',label:'Cook from stock',detail:'Using what you already have',have:cur.have.stock,target:TARGET.stock,xp:XP.stock,done:cur.done.stock},
-      {id:'care',label:'Kind to self',detail:'Tap 2 small acts below',have:cur.have.care,target:TARGET.care,xp:XP.care,done:cur.done.care},
+      {id:'care',label:'Kind to self',detail:'Two small acts on Today, on 2 days',have:cur.have.care,target:TARGET.care,xp:XP.care,done:cur.done.care},
       {id:'clear',label:'Clear bonus',detail:'Finish all three this week',have:cur.clear?1:0,target:1,xp:XP.bonus,done:cur.clear}]}}
 const STORE='levelup-missions-v1',MIN_DINNERS=3;
 function cleanPauses(a){return (Array.isArray(a)?a:[]).filter(p=>p&&okDate(p.from)&&(p.to===null||p.to===undefined||okDate(p.to)&&p.to>=p.from)).map(p=>({from:p.from.slice(0,10),to:p.to?p.to.slice(0,10):null,reason:REASONS.includes(p.reason)?p.reason:'other'})).slice(-40)}

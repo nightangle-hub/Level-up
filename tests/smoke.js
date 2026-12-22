@@ -112,10 +112,11 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
   await ok('Today keeps the Level strip and This week card accessible', async () => {
     await page.evaluate(() => document.querySelector('[data-page="today"]').click());
     await page.waitForTimeout(700);
-    await page.locator('.tv-link[data-view="camp-care"]').click();
-    await page.locator('#luToday .lut-level').waitFor();
-    const o = await page.evaluate(() => { const l = document.querySelector('#luToday .lut-level'); const c = document.querySelector('#luToday .lut-card'); return { strip: l ? l.innerText.replace(/\s+/g, ' ') : '', border: c ? getComputedStyle(c).borderTopWidth : '' }; });
-    assert(/LEVEL 1/i.test(o.strip) && /\/ 100 XP/.test(o.strip), 'strip was ' + o.strip);
+    const strip = await page.locator('.tv-xp').innerText();
+    assert(/LEVEL 1/i.test(strip) && /\/ 100 XP/.test(strip), 'strip was ' + strip);
+    await page.locator('#moreMenu').click(); await page.locator('#content [data-view="training-progress"]').click();
+    await page.locator('#luToday .lut-card').waitFor();
+    const o = await page.evaluate(() => ({ border: getComputedStyle(document.querySelector('#luToday .lut-card')).borderTopWidth }));
     assert.strictEqual(o.border, '1px', 'This week card lost its border');
   });
   await ok('scenes: none below 150 XP, picker lists 20, choice survives reload', async () => {
@@ -125,14 +126,15 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
   await ok('Today opens the familiar Kind to self and offline screen in one tap', async () => {
     await page.evaluate(() => document.querySelector('[data-page="today"]').click());
     await page.waitForTimeout(700);
+    const care = await page.locator('[data-action="care-tap"]').count();
     await page.locator('.tv-link[data-view="camp-care"]').click();
     const o = await page.evaluate(() => {
-      const chips = [...document.querySelectorAll('[data-action="care-tap"]')].length;
+      const chips = 0;
       const hasOffline = !!document.querySelector('.today-offline, .today-offline-card');
       const hasDinnerCard = !!document.querySelector('.today-dinner');
       return { chips, hasOffline, hasDinnerCard };
     });
-    assert(o.chips >= 8, 'Kind to self chips missing (' + o.chips + ')');
+    assert(care >= 8, 'Kind to self chips missing (' + care + ')');
     assert(o.hasOffline, 'offline mode section missing on Today');
     assert(!o.hasDinnerCard, 'dinner card should have moved off Today');
   });
@@ -361,11 +363,11 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
     await page.evaluate(() => [...document.querySelectorAll('#content button')].find(b => /Finish workout/.test(b.innerText)).click()); await page.waitForTimeout(700);
     await page.evaluate(() => document.querySelector('.bottom [data-tab="train"]').click()); await page.waitForTimeout(500);
     await page.locator('#content [data-view="training-progress"]').click();
-    await page.locator('#content [data-view="training-foundation-detail"]').click();
+    await page.locator('#content [data-progress-tab="training-foundation-detail"]').first().click();
     await page.locator('#content .progress-disclosure > summary').first().click();
     let t = await page.evaluate(() => document.querySelector('#content').innerText);
     assert(/22\.5 kg · 12, 12, 11/.test(t), 'compiled string missing: ' + t.slice(0, 300));
-    await page.evaluate(() => [...document.querySelectorAll('#content .wx3-tabs button')].find(b => /Foundation B/.test(b.innerText)).click()); await page.waitForTimeout(400);
+    await page.evaluate(() => [...document.querySelectorAll('#content .progress-where button')].find(b => /Foundation B/.test(b.innerText)).click()); await page.waitForTimeout(400);
     t = await page.evaluate(() => document.querySelector('#content').innerText); assert(/No Foundation sessions recorded yet/.test(t), 'B tab should be empty: ' + t.slice(0, 200));
     await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('bloom-zen-v1')); localStorage.setItem('bloom-zen-v1', JSON.stringify(s)); window.LevelUpMissions.pause('injury'); });
     await page.reload(); await page.waitForTimeout(4500);
@@ -389,7 +391,7 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
     await page.evaluate(() => document.querySelector('.bottom [data-tab="train"]').click()); await page.waitForTimeout(500);
     const activityGoal = page.getByRole('progressbar', { name: 'Activity this week' });
     const train = () => page.locator('.bottom [data-tab="train"]').click();
-    await go('Training progress');
+    await go('Progress');
     assert.equal(await activityGoal.getAttribute('max'), '150', 'goal should show before a plan');
     await train();
     let t;
@@ -408,7 +410,7 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
     await page.evaluate(() => document.querySelector('.bottom [data-tab="train"]').click()); await page.waitForTimeout(500);
     t = await page.locator('#content').innerText();
     assert.match(t, /1 of 3 done today/);
-    await go('Training progress');
+    await go('Progress');
     assert.equal(await activityGoal.getAttribute('max'), '150', 'active knee plan keeps the goal');
     await page.getByRole('button', { name: 'Last week', exact: true }).click();
     await page.getByRole('progressbar', { name: 'Activity last week' }).waitFor();
@@ -418,7 +420,7 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
     await page.locator('#content summary').filter({ hasText: 'Plan settings' }).click();
     await page.locator('[data-knee="status"][data-v="paused"]').click();
     await page.evaluate(() => document.querySelector('.bottom [data-tab="train"]').click()); await page.waitForTimeout(500);
-    await go('Training progress');
+    await go('Progress');
     assert.equal(await activityGoal.getAttribute('max'), '150', 'goal should return when paused');
     await page.evaluate(s => { s === null ? localStorage.removeItem('bloom-zen-v1') : localStorage.setItem('bloom-zen-v1', s); }, snap);
     await page.reload(); await page.waitForTimeout(4500);

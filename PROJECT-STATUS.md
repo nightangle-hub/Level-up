@@ -1,5 +1,15 @@
 # RaiKiba | Shared project status
 
+## Trip mode, one Progress page, Rewards first, 22 December 2026 (Claude)
+
+- Trip mode: `trip {from,to}` in the saved record. While active, Today and Train suggest a walk or a floor-only session. It replaces the old date switch that would have put home training first for good from 1 January 2027.
+- Progress has three tabs (Week, Exercises, History) and replaces Training progress, Foundation progress, Your development, Workout history and Weekly progress and care. Tabs do not add Back steps. Kind to self is only on Today. Bedtime plan is under Looks.
+- Level up plays once when XP crosses a level, after any workout or dialog closes, never on opening.
+- Workouts with only voided records are hidden from History. Old streak and staging wording removed.
+- Six pictures are now WebP (9.6 MB to 0.7 MB). Week lookups are cached. Cache `bloom-zen-v1-today-v2-20261222c`.
+
+Checked on Chromium: `trip-progress` (320, 390, 1280), `smoke`, `next-event`, `today-v2`, `training-camp-progression`. Unverified: physical iPhone, live sync. Rollback: `61a181f`.
+
 ## Personal notes removed from public code, 22 December 2026 (Claude)
 
 Personal notes were removed from `index.html`. General exercise safety advice stays, worded for anyone. Personal details belong in private storage only. Cache `bloom-zen-v1-today-v2-20261222b`.

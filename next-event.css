@@ -10,3 +10,4 @@
 .app .ev-later{list-style:none;margin:18px 0 0;padding:0}.app .ev-later li{display:flex;justify-content:space-between;gap:12px;padding:12px 2px;border-top:1px solid var(--border)}.app .ev-later span{overflow-wrap:anywhere}.app .ev-later b{font-weight:600;white-space:nowrap}
 .app .tv .tv-chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .app .rw-mile{margin-top:12px}
+.app .progress-where{grid-template-columns:repeat(3,minmax(0,1fr))}.app .progress-where .subtle-button{padding-inline:6px;font-size:14px}
