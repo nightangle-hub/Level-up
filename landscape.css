@@ -55,6 +55,6 @@
  .app .bottom{max-width:none;width:100%;left:0;transform:none;padding:4px max(14px,env(safe-area-inset-left)) max(4px,env(safe-area-inset-bottom))}
  .app .bottom>button{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:4px}
  .app #content{max-width:none!important}
- .app.today-v2 #todayArt{left:0!important}
+ .app.today-v2 #todayArt{left:0!important;background-position:center 60%}
  .app .tv{min-height:0}
 }

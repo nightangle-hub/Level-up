@@ -11,3 +11,7 @@
 .app .tv .tv-chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .app .rw-mile{margin-top:12px}
 .app .progress-where{grid-template-columns:repeat(3,minmax(0,1fr))}.app .progress-where .subtle-button{padding-inline:6px;font-size:14px}
+.app .postcard{margin:14px 0 0}.app .postcard img{display:block;width:100%;max-width:420px;height:auto;border-radius:18px;box-shadow:0 10px 30px #12201a33}.app .postcard img[hidden]{display:none}
+.app .postcard figcaption{font-size:14px;color:var(--muted);margin-top:10px}.app .postcard figcaption:empty{display:none}
+.app .postcard-months{display:flex;gap:8px;overflow-x:auto;margin-top:12px;padding:2px}.app .postcard-months .subtle-button{flex:none;margin:0;min-height:44px}.app .postcard-months [aria-pressed=true]{border-color:var(--accent);font-weight:600}
+.app .postcard-save{display:block;width:100%;max-width:420px;min-height:48px;margin-top:14px;border:0;border-radius:16px;background:#45624b;color:#fbfaf3;font:600 16px/1.2 inherit;font-family:inherit;cursor:pointer}.app.dark .postcard-save{background:#bacdb0;color:#17231a}.app .postcard-save:disabled{opacity:.5}

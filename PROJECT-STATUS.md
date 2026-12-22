@@ -1,5 +1,13 @@
 # RaiKiba | Shared project status
 
+## Monthly postcard and Moss placement, 23 December 2026 (Claude)
+
+- `postcard.js`: one picture per month in Rewards, drawn on the device from logged records (active days, new dishes, XP). `postcards {month:{scene,worn}}` is saved the first time a finished month is opened, so its look stays the same.
+- Moss keeps his distance from the nearer side when the window changes size, and never rests on the logo.
+- All 20 scenes checked at laptop, monitor and sideways phone shapes. Cache `bloom-zen-v1-today-v2-20261223a`.
+
+Checked on Chromium: `postcard`, `landscape`, `trip-progress`, `next-event`, `today-v2`, `smoke`. Unverified: physical iPhone share sheet, live sync. Rollback: `a886410`.
+
 ## Trip mode, one Progress page, Rewards first, 22 December 2026 (Claude)
 
 - Trip mode: `trip {from,to}` in the saved record. While active, Today and Train suggest a walk or a floor-only session. It replaces the old date switch that would have put home training first for good from 1 January 2027.

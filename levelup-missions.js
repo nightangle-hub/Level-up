@@ -104,7 +104,7 @@ function status(state){return compute(state,load())}
 const api={TARGET,MODES,MODE_ORDER,setMode,getMode,getSeenTier,setSeenTier,XP,BOSS_TARGET,MIN_DINNERS,CARE_KINDS,weekStart,compute,bonus,status,notify,recordPhoto,load,pause,resume,logCare,unlogCare,careToday};
 const C=root.BloomCore;
 if(C&&typeof C.trainingXP==='function'&&!C.__missionsPatched){
-  const base=C.trainingXP;
+  const base=C.trainingXP;C.trainingXPBase=base;
   C.trainingXP=function(d){const r=base(d);let b=0;try{b=bonus(d)}catch(e){}const total=r.total+b;return Object.assign({},r,{total,level:1+Math.floor(total/100),towards:total%100,mistUnlocked:total>=100,missionBonus:b})};
   C.__missionsPatched=true}
 return api});
