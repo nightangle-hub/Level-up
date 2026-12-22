@@ -1,10 +1,14 @@
 # RaiKiba | Shared project status
 
+## Personal notes removed from public code, 22 December 2026 (Claude)
+
+Personal notes were removed from `index.html`. General exercise safety advice stays, worded for anyone. Personal details belong in private storage only. Cache `bloom-zen-v1-today-v2-20261222b`.
+
 ## Next event card and one Rewards page, 22 December 2026 (Claude)
 
 Wedding Ready (chapters, 4 of 7 rule, career tasks, focus timer) is replaced by an optional Next event page: countdown, outfit photo and a chosen look. Events live in the saved record only (`events`, max 6), never in this public code. Finished events are cleared when a new one is saved. People who joined Wedding Ready keep that countdown until they edit it. Old `weddingQuest` data is kept and still validated.
 
-Milestones need training days only, no session type rule. Lantern Studio is a Today background on Rewards; every later milestone gives the next scene early. The Level bar opens Rewards. Personal treats moved from Settings to Rewards. Bedtime plan is under Weekly progress and care. Cache `bloom-zen-v1-today-v2-20261222a`.
+Milestones need training days only, no session type rule. Lantern Studio is a Today background on Rewards; every later milestone gives the next scene early. The Level bar opens Rewards. Personal treats moved from Settings to Rewards. Bedtime plan is under Weekly progress and care. 
 
 Checked on Chromium: `next-event` and `today-v2` (320, 390, 1280), `smoke`, `training-camp-progression`, `training-camp-staging`, and recipe-entry, food-focused, everyday-library. **Unverified:** physical iPhone, live sync. `wedding-quest.js` and other tests that drive the old Camp card on Today were already failing and are not updated. Rollback: `2c76089`.
 
