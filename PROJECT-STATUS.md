@@ -7,9 +7,10 @@
 - Weekly goals are Move, Cook and Kind to self. Cook from stock is removed (its stock list is not kept, so the clear bonus could not be earned). Total 55 XP a week. Goals open by default in Progress.
 - Rewards page order: Moss, outfits, Next up, milestone, Today background, Coming up, postcard, Moss settings, How XP works, own treats. Locked outfits can be tried on for 7 seconds; nothing is saved.
 - How XP works now states the real cardio rule (10, 20 from 30 min, 30 from 60 min) in one place.
+- Scenes reordered so distinct places come sooner (Glowmoss hollow 2,200 XP, Tidewind meadow 2,700, Cotton cloud stairs 3,200). XP steps are the same and earned scenes stay earned.
 - Moss no longer sits on the menu button after scrolling back to the top.
 
-Checked on Chromium: `rewards` (320, 390, 844x390, 1280), `trip-progress`, `postcard`, `next-event`, `today-v2`, `landscape`, `training-camp-progression`, `smoke`. Unverified: physical iPhone, live sync. Cache `bloom-zen-v1-today-v2-20261227a`. Rollback: `94642ba`.
+Checked on Chromium: `rewards` (320, 390, 844x390, 1280), `trip-progress`, `postcard`, `next-event`, `today-v2`, `landscape`, `training-camp-progression`, `smoke`. Unverified: physical iPhone, live sync. Cache `bloom-zen-v1-today-v2-20261227b`. Rollback: `94642ba`.
 
 ## Monthly postcard and Moss placement, 23 December 2026 (Claude)
 
