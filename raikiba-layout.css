@@ -276,3 +276,17 @@
 .camp-why li span{opacity:.8}
 .camp-counted h2{margin:4px 0}
 .camp-journey-links .camp-link{min-height:44px;padding:0 16px;border:1px solid var(--border);border-radius:22px;background:color-mix(in srgb,var(--card) 80%,transparent)}
+
+/* Rewards page: Moss first */
+.app .companion-profile.rw-moss{margin:12px 0 6px;padding:16px 20px 12px}.rw-moss .rw-moss-label{margin:6px 0 0}.rw-hint{margin:8px 2px 0}
+.rw-when{display:flex;align-items:center;gap:12px}.app .rw-try{min-height:44px;margin:-9px 0;padding:0 14px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:13px}.rw-list li{align-items:center;min-height:44px}
+/* Unlock card: the new item on Moss, in the scene */
+.lu-unlock{width:min(340px,calc(100vw - 40px));max-height:calc(100dvh - 40px);overflow:auto;margin:auto;padding:0 0 14px;border:1px solid #b4c8ab66;border-radius:22px;background:#1a2a20;color:#e9eee6;text-align:center;box-shadow:0 0 60px #7fb06a40;animation:luCard .5s both}
+.lu-unlock::backdrop{background:#0f2118d9;animation:luDim .4s both}
+.lu-unlock .stage{position:relative;height:min(250px,36dvh);overflow:hidden}.lu-unlock .bg{width:100%;height:100%;object-fit:cover;object-position:50% 62%;display:block}.lu-unlock .stage::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,#1a2a20)}
+.lu-unlock .pet{position:absolute;left:50%;bottom:4px;height:72%;aspect-ratio:1000/1070;transform:translateX(-50%);z-index:1;filter:drop-shadow(0 6px 10px #0008)}
+.lu-unlock .sys{margin:10px 0 0;font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:#e2b062;animation:luTxt .8s .3s both}
+.lu-unlock h2{margin:2px 0 10px;font:500 30px/1.2 Lora,Georgia,serif;color:#fff7e0}
+.lu-unlock ul{list-style:none;margin:0 18px;padding:0}.lu-unlock li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #b4c8ab33;text-align:left}.lu-unlock li small{display:block;font-size:12px;color:#abc7b0}.lu-unlock li b{font:500 17px Lora,Georgia,serif}
+.lu-unlock button{min-height:44px;border-radius:22px;font:600 14px/1 inherit;font-family:inherit;cursor:pointer}.lu-unlock li button{flex:none;padding:0 18px;border:0;background:#b9cdb1;color:#16241b}.lu-unlock li button:disabled{background:transparent;color:#b9cdb1;cursor:default}
+.lu-unlock .note{margin:6px 18px 0;font-size:13px;color:#abc7b0}.lu-unlock .done{margin-top:8px;padding:0 20px;border:0;background:transparent;color:#e9eee6}

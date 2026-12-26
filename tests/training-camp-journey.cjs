@@ -29,14 +29,14 @@ async function run(){
         await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
         const scene=page.locator('.scene-preview-dialog[open]').getByRole('button',{name:'Continue to Today',exact:true});
         if(await scene.isVisible())await scene.click();
-        const dialog=page.locator('.lu-lvl');if(await dialog.isVisible())await dialog.click();
+        const dialog=page.locator('.lu-unlock');if(await dialog.isVisible())await dialog.click();
       };
       const today=async()=>{await acknowledgeLevel();await page.locator('nav.bottom [data-page="today"]').click();await acknowledgeLevel();};
       const hero=page.locator('.training-camp');
       const openHero=async()=>{await acknowledgeLevel();await hero.locator('.camp-primary').click();};
       const capture=async(scene,fullPage=false)=>{
         await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-        const levelUp=page.locator('.lu-lvl');
+        const levelUp=page.locator('.lu-unlock');
         if(await levelUp.isVisible()){
           await page.screenshot({path:path.join(output,name+'-'+scene+'-level-up.png'),animations:'disabled'});
           await levelUp.click();

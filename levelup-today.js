@@ -24,24 +24,31 @@ function rankFor(level){for(const [min,r] of RANKS)if(level>=min)return r;return
 function planInfo(t){const P=window.LevelUpPlan;if(!P)return {week:0,tonight:null};return {week:P.count(P.monday(t)),tonight:P.dinnerFor(t)}}
 function nextTier(level,total){const r=rankFor(level);if(r>=6)return null;const m=RANKS.find(x=>x[1]===r+1)[0],from=(RANKS.find(x=>x[1]===r)[0]-1)*100,to=(m-1)*100;return {tier:r+1,from,to,have:Math.max(0,total-from),need:to-from,left:Math.max(0,to-total)}}
 function bar(have,target){let h='';for(let i=0;i<target;i++)h+='<i class="lut-dot'+(i<have?' on':'')+'"></i>';return h}
-function nextReward(total){try{const earned=(read('bloom-zen-v1')||{}).earnedScenes;return [window.MossLayers&&window.MossLayers.next(total),window.MossScenes&&window.MossScenes.next(total,earned)].filter(Boolean).sort((a,b)=>a.xp-b.xp)[0]}catch(e){return null}}
-function showLevelUp(level,total){if(document.querySelector('.lu-lvl'))return;const n=nextReward(total);const o=document.createElement('div');o.className='lu-lvl';o.setAttribute('role','dialog');o.setAttribute('aria-label','Level '+level+' reached');
-  o.innerHTML='<div class="box"><div class="glow"></div><img src="assets/companion/happy.webp" alt=""><p class="sys">[ LEVEL UP ]</p><div class="num" aria-hidden="true"><div>'+Math.max(0,level-1)+'<br>'+level+'</div></div><p class="lv">Level '+level+'</p>'+(n?'<p class="new">Next: '+esc(n.name)+' at '+n.xp+' XP.</p>':'')+'<p class="tap">tap to continue</p></div>'+Array.from({length:12},(_,i)=>'<i class="p" style="left:'+(8+i*7.5)+'%;animation-delay:'+(0.5+i*0.17).toFixed(2)+'s"></i>').join('');
-  o.addEventListener('click',()=>{o.remove();schedule()});document.body.appendChild(o)}
+/* One card for everything new. It only appears when there is something to open; a plain level up is a small toast. */
+function showUnlock(items,level,total,up){const R=window.rkRewards;if(!R||document.querySelector('.lu-unlock'))return;
+  R.markSeen(items);const shown=items.slice(0,3),more=items.length-shown.length,n=R.nextUp(total),d=document.createElement('dialog');d.className='lu-unlock';d.setAttribute('aria-labelledby','luUnlockTitle');
+  const draw=()=>{const st=R.stage(shown,total),left=shown.filter(i=>!R.inUse(i,total));
+    d.innerHTML='<div class="stage"><img class="bg" src="'+st.src+'" alt=""><span class="pet">'+st.moss+'</span></div><p class="sys">'+(up?'Level up':'Unlocked')+'</p><h2 id="luUnlockTitle">'+(up?'Level '+level:'Something new')+'</h2><ul>'+shown.map((i,k)=>{const on=R.inUse(i,total),outfit=i.kind==='Outfit';return '<li><span><small>New '+(outfit?'outfit':'scene')+'</small><b>'+esc(i.name)+'</b></span><button type="button" data-lu-use="'+k+'" '+(on?'disabled':'')+'>'+(on?(outfit?'Wearing':'On Today'):(outfit?'Wear it':'Use it'))+'</button></li>'}).join('')+'</ul>'+
+      (st.off.length&&left.some(i=>i.kind==='Outfit')?'<p class="note">Swaps with '+esc(st.off.join(' and '))+'.</p>':'')+(more>0?'<p class="note">And '+more+' more in Rewards.</p>':'')+(n?'<p class="note">Next: '+esc(n.name)+' at '+n.xp.toLocaleString('en-AU')+' XP</p>':'')+'<button type="button" class="done" data-lu-done>'+(left.length?'Keep for later':'Done')+'</button>';return left.length};
+  draw();d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-lu-done]')){d.close();return}const b=e.target.closest('[data-lu-use]');if(!b||b.disabled)return;R.use(shown[Number(b.dataset.luUse)]);const left=draw();(d.querySelector('[data-lu-use]:not([disabled])')||d.querySelector('[data-lu-done]')).focus();if(!left)setTimeout(()=>{if(d.open)d.close()},1100)});
+  d.addEventListener('close',()=>{d.remove();schedule()});document.body.appendChild(d);d.showModal();try{document.dispatchEvent(new CustomEvent('raikiba-moss-happy'))}catch(e){}}
+for(const ev of ['raikiba-signed-in','raikiba-signed-out'])document.addEventListener(ev,()=>{const d=document.querySelector('.lu-unlock');if(d&&d.open)d.close()});
 const XPSEEN='levelup-xpseen-v1';
 function xpFire(delta,label,pct){try{document.dispatchEvent(new CustomEvent('raikiba-moss-happy'))}catch(e){}if(document.querySelector('.lu-xpbar'))return;const bar=document.createElement('div');bar.className='lu-xpbar';bar.setAttribute('role','status');bar.innerHTML='<span>'+esc(label)+' · +'+delta+' XP</span><div class="t"><i style="width:'+pct+'%"></i></div>';document.body.appendChild(bar);setTimeout(()=>bar.remove(),3000);
   const f=document.createElement('span');f.className='lu-xpfloat';f.textContent='+'+delta+' XP';document.body.appendChild(f);setTimeout(()=>f.remove(),1800);
   const W=window.innerWidth,H=window.innerHeight;[[-40,-60],[30,-80],[-70,-20],[60,-40],[10,-100],[-20,-90]].forEach(([x,y],i)=>{const k=document.createElement('i');k.className='lu-spark';k.style.cssText='--x:'+x+'px;--y:'+y+'px;left:'+(W-60+i*4)+'px;top:'+(H*0.46+14)+'px;animation-delay:'+(0.15+i*0.05)+'s';document.body.appendChild(k);setTimeout(()=>k.remove(),1500)});
   const pet=document.querySelector('.header img');if(pet){pet.classList.add('lu-hop');setTimeout(()=>pet.classList.remove('lu-hop'),1300)}}
-/* A level up waits for the workout, rest screen or open dialog to finish, then plays once. */
-const busy=()=>document.querySelector('.wx3-rest,.workout-ui,[data-workout-surface],dialog[open],.lu-lvl');
+/* The card waits for the workout, rest screen, opening animation or open dialog to finish, then plays once. */
+const busy=()=>document.querySelector('.wx3-rest,.workout-ui,[data-workout-surface],dialog[open],.app.intro');
 function checkXp(xp,rows){let seen=null;try{seen=JSON.parse(localStorage.getItem(XPSEEN))}catch(e){}
   const done=rows.filter(r=>r.done&&r.id!=='clear').map(r=>r.id),save=()=>{try{localStorage.setItem(XPSEEN,JSON.stringify({total:xp.total,done,v:2}))}catch(e){}};
   /* v2: XP formula gained a 60 minute tier (Step 3). Re-baseline once, silently, so old long sessions never fire a surprise toast. Local only, so offline is fine. */
   if(!seen||typeof seen.total!=='number'||seen.v!==2){save();return}
-  if(xp.total>seen.total&&xp.level>1+Math.floor(seen.total/100)){if(busy()){clearTimeout(xpTimer);xpTimer=setTimeout(xpNow,1200);return}save();showLevelUp(xp.level,xp.total);return}
-  if(xp.total>seen.total){const d=xp.total-seen.total,fresh=rows.filter(r=>r.done&&r.id!=='clear'&&!(seen.done||[]).includes(r.id));const n=nextTier(xp.level,xp.total);
-    xpFire(d,fresh.length?fresh[0].label+' cleared':'Nice one',n?Math.max(4,Math.min(100,Math.round(n.have/n.need*100))):100)}
+  const gained=xp.total>seen.total,up=gained&&xp.level>1+Math.floor(seen.total/100),R=window.rkRewards,items=R?R.pending(xp.total):[];
+  /* Anything missed (app closed too soon) waits for Today, so nothing earned goes unmentioned. */
+  if(items.length&&(gained||R.onToday())){if(busy()){clearTimeout(xpTimer);xpTimer=setTimeout(xpNow,1200);return}save();showUnlock(items,xp.level,xp.total,up);return}
+  if(xp.total>seen.total){const d=xp.total-seen.total,fresh=rows.filter(r=>r.done&&r.id!=='clear'&&!(seen.done||[]).includes(r.id));
+    xpFire(d,up?'Level '+xp.level:fresh.length?fresh[0].label+' done':'Nice one',Math.max(4,xp.total%100))}
   if(xp.total!==seen.total||done.join()!==(seen.done||[]).join())save()}
 /* Cold open never toasts: XP is baselined once when the app loads, so only XP earned while the app is open animates (sync from another device or a formula change cannot surprise her). */
 (function(){try{const M=window.LevelUpMissions,st=read('bloom-zen-v1');if(!M||!window.BloomCore||!st)return;const xp=window.BloomCore.trainingXP(st),rows=M.status(st).rows;localStorage.setItem(XPSEEN,JSON.stringify({total:xp.total,done:rows.filter(r=>r.done&&r.id!=='clear').map(r=>r.id),v:2}))}catch(e){}})();
@@ -49,7 +56,8 @@ function checkXp(xp,rows){let seen=null;try{seen=JSON.parse(localStorage.getItem
 function xpNow(){try{const M=window.LevelUpMissions,st=read('bloom-zen-v1');if(!M||!window.BloomCore||!st)return;checkXp(window.BloomCore.trainingXP(st),M.status(st).rows)}catch(e){}}
 let xpTimer=0;const xpWatcher=new MutationObserver(()=>{clearTimeout(xpTimer);xpTimer=setTimeout(xpNow,300)});
 (function(){const c=document.getElementById('content');if(c)xpWatcher.observe(c,{childList:true,subtree:true})})();
-let qOpen=false;document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('lut-quests'))qOpen=d.open},true);
+xpTimer=setTimeout(xpNow,1500);
+let qOpen=true;document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('lut-quests'))qOpen=d.open},true);
 function reward(){let n=[];try{n=(window.LevelUpPrizes&&window.LevelUpPrizes.pending)||[]}catch(e){}return n.length?'<p class="lut-sys"><button type="button" class="lut-mode" data-action="open" data-view="companion-rewards">'+(n.length===1?'New reward: '+esc(n[0]):n.length+' new rewards')+' ›</button></p>':''}
 function milestone(xp){const n=nextTier(xp.level,xp.total);if(!n)return '<p class="lut-sys">Top tier reached. Keep going for the next reward.</p>';const pct=Math.min(100,Math.round(n.have/n.need*100));return '<div class="lut-mile" role="img" aria-label="'+n.left+' XP to Tier '+n.tier+'"><small>Next milestone: Tier '+n.tier+' · '+n.left+' XP to go</small><span class="lut-track"><i style="width:'+pct+'%"></i></span></div>'}
 function html(){
@@ -57,7 +65,7 @@ function html(){
   const state=read('bloom-zen-v1')||{},t=today(),st=M.status(state);
   const look=lookInfo(t),train=trainingInfo(state,t),meal=mealInfo(state,t),plan=planInfo(t);
   let xp={level:1,total:0};try{xp=window.BloomCore.trainingXP(state)}catch(e){}
-  const tier=rankFor(xp.level),shown=st.rows.filter(r=>r.id==='clear'?tier>=2:(r.id==='stock'||r.id==='care')?tier>=1:true);
+  const tier=rankFor(xp.level),shown=st.rows.filter(r=>r.id==='clear'?tier>=2:true);
   const cleared=shown.filter(r=>r.done&&r.id!=='clear').map(r=>r.label),gate=tier>=2&&st.rows.find(r=>r.id==='clear').done;
   const rows=shown.map(r=>'<li class="lut-row'+(r.done?' done':'')+'"><span class="lut-name"><b>'+esc(r.id==='clear'?'Clear':r.label)+'</b><small>'+esc(r.detail)+'</small></span><span class="lut-prog">'+(r.id==='clear'?'':bar(Math.min(r.have,r.target),r.target))+'</span><span class="lut-xp">'+(r.done?'Done':'+'+r.xp+' XP')+'</span></li>').join('');
   checkXp(xp,st.rows);

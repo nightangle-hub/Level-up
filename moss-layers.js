@@ -20,8 +20,8 @@ const MAX=2,byId=new Map(ITEMS.map(i=>[i.id,i]));
 const unlocked=xp=>ITEMS.filter(i=>Number.isFinite(xp)&&xp>=i.xp);
 const next=xp=>ITEMS.find(i=>!(xp>=i.xp))||null;
 function clean(ids,xp){const have=new Set(unlocked(xp).map(i=>i.id)),slots=new Set(),out=[];for(const id of Array.isArray(ids)?ids:[]){const it=byId.get(id);if(!it||!have.has(id)||slots.has(it.slot)||out.length>=MAX)continue;slots.add(it.slot);out.push(id)}return out}
-function load(storage){try{const o=JSON.parse(storage.getItem(KEY)||'{}');return{equipped:Array.isArray(o.equipped)?o.equipped.filter(x=>typeof x==='string'):[]}}catch{return{equipped:[]}}}
-function save(storage,eq){try{storage.setItem(KEY,JSON.stringify({equipped:eq}));return true}catch{return false}}
+function load(storage){try{const o=JSON.parse(storage.getItem(KEY)||'{}');return{equipped:Array.isArray(o.equipped)?o.equipped.filter(x=>typeof x==='string'):[],...(Array.isArray(o.seen)?{seen:o.seen.filter(x=>byId.has(x))}:{})}}catch{return{equipped:[]}}}
+function save(storage,eq,seen=load(storage).seen){try{storage.setItem(KEY,JSON.stringify({equipped:eq,...(seen?{seen}:{})}));return true}catch{return false}}
 // Tapping an item: take it off if worn; otherwise put it on, replacing the same slot, and drop the oldest if that would make three.
 function toggle(equipped,id,xp){const it=byId.get(id);if(!it||!(xp>=it.xp))return equipped.slice();if(equipped.includes(id))return equipped.filter(x=>x!==id);let out=equipped.filter(x=>byId.get(x)&&byId.get(x).slot!==it.slot);out.push(id);while(out.length>MAX)out.shift();return out}
 const img=n=>`<img src="${DIR}${n}.webp" alt="" draggable="false">`;

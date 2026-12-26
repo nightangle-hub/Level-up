@@ -1,5 +1,16 @@
 # RaiKiba | Shared project status
 
+## Rewards review fixes, 27 December 2026 (Claude)
+
+- One unlock card (`showUnlock` in `levelup-today.js`) replaces the big level up card and the scene pop-up. It shows the new item on Moss with Wear it or Use it. Outfits used to unlock with no message. A level with nothing new is a small toast. If the app closes too soon, the card waits for Today.
+- `window.rkRewards` in `index.html` is the single source for what is owned, new and next. `raikiba-wardrobe-v1` gains an optional `seen` list; older saves stay valid.
+- Weekly goals are Move, Cook and Kind to self. Cook from stock is removed (its stock list is not kept, so the clear bonus could not be earned). Total 55 XP a week. Goals open by default in Progress.
+- Rewards page order: Moss, outfits, Next up, milestone, Today background, Coming up, postcard, Moss settings, How XP works, own treats. Locked outfits can be tried on for 7 seconds; nothing is saved.
+- How XP works now states the real cardio rule (10, 20 from 30 min, 30 from 60 min) in one place.
+- Moss no longer sits on the menu button after scrolling back to the top.
+
+Checked on Chromium: `rewards` (320, 390, 844x390, 1280), `trip-progress`, `postcard`, `next-event`, `today-v2`, `landscape`, `training-camp-progression`, `smoke`. Unverified: physical iPhone, live sync. Cache `bloom-zen-v1-today-v2-20261227a`. Rollback: `94642ba`.
+
 ## Monthly postcard and Moss placement, 23 December 2026 (Claude)
 
 - `postcard.js`: one picture per month in Rewards, drawn on the device from logged records (active days, new dishes, XP). `postcards {month:{scene,worn}}` is saved the first time a finished month is opened, so its look stays the same.
