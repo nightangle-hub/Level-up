@@ -290,3 +290,28 @@
 .lu-unlock ul{list-style:none;margin:0 18px;padding:0}.lu-unlock li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #b4c8ab33;text-align:left}.lu-unlock li small{display:block;font-size:12px;color:#abc7b0}.lu-unlock li b{font:500 17px Lora,Georgia,serif}
 .lu-unlock button{min-height:44px;border-radius:22px;font:600 14px/1 inherit;font-family:inherit;cursor:pointer}.lu-unlock li button{flex:none;padding:0 18px;border:0;background:#b9cdb1;color:#16241b}.lu-unlock li button:disabled{background:transparent;color:#b9cdb1;cursor:default}
 .lu-unlock .note{margin:6px 18px 0;font-size:13px;color:#abc7b0}.lu-unlock .done{margin-top:8px;padding:0 20px;border:0;background:transparent;color:#e9eee6}
+
+/* Tricks and growth on the milestone card */
+.rw-tricks{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}.app .rw-tricks .rw-try{margin:0}
+.app .camp-growth-line{margin:10px 0 4px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--accent,#7fa075) 16%,transparent);font-size:15px;line-height:1.4}.camp-growth-line small{color:var(--muted);font-size:12px}
+.camp-live-moss{display:block;width:150px;margin:0 auto}
+.app .camp-trick{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:56px;margin:12px 0;padding:8px 16px;border:1px solid var(--border);border-radius:16px;background:var(--card);color:var(--text);font:inherit;text-align:left;cursor:pointer}.camp-trick small{display:block;font-size:12px;color:var(--muted)}.camp-trick strong{font:500 18px Lora,Georgia,serif}
+.finish-moss{display:block;margin:0 auto}
+/* Quiet life over the Today painting */
+.scene-life{position:absolute;inset:130px 0 0;overflow:hidden;display:block}.scene-life i{position:absolute;width:7px;height:7px;opacity:0;animation:sl-drift 11s linear infinite}.scene-life i:nth-child(1){left:8%;top:30%;animation-delay:-0.0s;animation-duration:9s}.scene-life i:nth-child(2){left:22%;top:58%;animation-delay:-1.7s;animation-duration:11s}.scene-life i:nth-child(3){left:37%;top:22%;animation-delay:-3.4s;animation-duration:13s}.scene-life i:nth-child(4){left:50%;top:70%;animation-delay:-5.1s;animation-duration:15s}.scene-life i:nth-child(5){left:63%;top:40%;animation-delay:-6.8s;animation-duration:9s}.scene-life i:nth-child(6){left:76%;top:64%;animation-delay:-8.5s;animation-duration:11s}.scene-life i:nth-child(7){left:88%;top:26%;animation-delay:-10.2s;animation-duration:13s}.scene-life i:nth-child(8){left:15%;top:80%;animation-delay:-11.9s;animation-duration:15s}.scene-life i:nth-child(9){left:70%;top:84%;animation-delay:-13.6s;animation-duration:9s}
+.l-firefly i{width:5px;height:5px;border-radius:50%;background:#ffe9a3;box-shadow:0 0 9px 3px #ffd86a88;animation-name:sl-firefly;animation-timing-function:ease-in-out}
+.l-leaf i{width:11px;height:11px;background:#d9803f;border-radius:85% 10%;animation-name:sl-fall}.l-leaf i:nth-child(2n){background:#c9a045}
+.l-petal i{width:10px;height:10px;background:#f2c3cf;border-radius:80% 15%;animation-name:sl-fall}
+.l-snow i{border-radius:50%;background:#fdfdfb;animation-name:sl-snow}
+.l-seed i{width:5px;height:5px;border-radius:50%;background:#fffdf0;box-shadow:0 0 5px 1px #fffdf099;animation-name:sl-seed}
+.l-twinkle i{width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 7px 2px #dfeaff99;animation-name:sl-twinkle;animation-timing-function:ease-in-out}.l-twinkle i{margin-top:-18%}
+.l-glint i{width:16px;height:2px;border-radius:2px;background:#ffffffcc;animation-name:sl-twinkle;animation-timing-function:ease-in-out}.l-glint i{margin-top:26%}
+@keyframes sl-firefly{0%,100%{opacity:0;transform:none}20%{opacity:1}45%{opacity:.25;transform:translate(26px,-34px)}70%{opacity:1;transform:translate(-14px,-58px)}}
+@keyframes sl-fall{0%{opacity:0;transform:translateY(-60px)}12%,80%{opacity:.9}100%{opacity:0;transform:translate(70px,240px) rotate(320deg)}}
+@keyframes sl-snow{0%{opacity:0;transform:translateY(-70px)}12%,85%{opacity:.85}50%{transform:translate(18px,80px)}100%{opacity:0;transform:translate(-8px,230px)}}
+@keyframes sl-seed{0%{opacity:0;transform:none}20%,75%{opacity:.9}100%{opacity:0;transform:translate(130px,-70px)}}
+@keyframes sl-twinkle{0%,100%{opacity:0;transform:scale(.6)}50%{opacity:.95;transform:scale(1.1)}}
+@media(prefers-reduced-motion:reduce){.scene-life{display:none}}
+/* Easier taps: these two sat under the 44px finger size */
+.app .review-records button[data-view^="training-edit-"]{min-width:44px}
+.app .recipe-tag-row button{min-height:44px}

@@ -1,0 +1,62 @@
+/* Training milestones teach Moss tricks. XP buys things; showing up teaches skills. Nothing here is stored: tricks come from the earned milestones. */
+(function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.MossTricks=factory()})(globalThis,function(){
+'use strict';
+const TRICKS=[
+ {id:'twirl',name:'Twirl',ms:1300,burst:'leaf'},
+ {id:'dance',name:'Little dance',ms:2200,burst:'note'},
+ {id:'bounce',name:'Big bounce',ms:1700,burst:'leaf'},
+ {id:'blush',name:'Shy blush',ms:2200,burst:'heart'},
+ {id:'roll',name:'Forward roll',ms:1500,burst:'leaf'},
+ {id:'sneeze',name:'Flower sneeze',ms:1700,burst:'petal'},
+ {id:'peek',name:'Peekaboo',ms:2300,burst:'heart'},
+ {id:'fireflies',name:'Firefly call',ms:2800,burst:'glow'},
+ {id:'float',name:'Cloud float',ms:3000,burst:'puff'},
+ {id:'stars',name:'Star shower',ms:2800,burst:'star'}
+];
+const byId=new Map(TRICKS.map(t=>[t.id,t]));
+/* Milestones are earned in order, so the number earned is the number of tricks learned. */
+const learned=count=>TRICKS.slice(0,Math.max(0,count));
+const forMilestone=index=>TRICKS[index]||null;
+let last='';
+function pick(count,random=Math.random){const have=learned(count);if(!have.length)return null;const pool=have.length>1?have.filter(t=>t.id!==last):have;const t=pool[Math.floor(random()*pool.length)%pool.length];last=t.id;return t}
+const timers=new WeakMap();
+function play(host,id,still=false){const t=byId.get(id),moss=host?.querySelector?.('.moss');if(!t||!moss)return 0;
+ clearTimeout(timers.get(moss));moss.querySelector('.moss-burst')?.remove();delete moss.dataset.trick;void moss.offsetWidth;
+ const burst=document.createElement('span');burst.className='moss-burst b-'+t.burst+(still?' is-still':'');burst.setAttribute('aria-hidden','true');burst.innerHTML='<i></i>'.repeat(9);moss.appendChild(burst);if(!still)moss.dataset.trick=id;
+ timers.set(moss,setTimeout(()=>{burst.remove();delete moss.dataset.trick},t.ms));return t.ms}
+const S='.moss[data-trick][data-trick]';
+const spots=[[8,70],[20,38],[34,18],[50,8],[66,18],[80,38],[92,70],[0,46],[100,46]];
+const css=`${S} .moss-in{animation-iteration-count:1;animation-fill-mode:both;animation-timing-function:ease-in-out}
+${S}[data-trick=twirl] .moss-in{animation-name:mt-twirl;animation-duration:1.2s}
+${S}[data-trick=dance] .moss-in{animation-name:mt-dance;animation-duration:2.1s}
+${S}[data-trick=bounce] .moss-in{animation-name:mt-bounce;animation-duration:1.6s}
+${S}[data-trick=blush] .moss-in{animation-name:mt-blush;animation-duration:2.1s}
+${S}[data-trick=roll] .moss-in{animation-name:mt-roll;animation-duration:1.4s;transform-origin:50% 58%}
+${S}[data-trick=sneeze] .moss-in{animation-name:mt-sneeze;animation-duration:1.6s}
+${S}[data-trick=peek] .moss-in{animation-name:mt-peek;animation-duration:2.2s}
+${S}[data-trick=fireflies] .moss-in{animation-name:mt-sway;animation-duration:2.7s}
+${S}[data-trick=float] .moss-in{animation-name:mt-float;animation-duration:2.9s}
+${S}[data-trick=stars] .moss-in{animation-name:mt-stars;animation-duration:2.7s}
+@keyframes mt-twirl{0%,100%{transform:none}15%{transform:scaleY(.94)}30%{transform:translateY(-9%) rotateY(0)}80%{transform:translateY(-6%) rotateY(720deg)}90%{transform:rotateY(720deg) scaleY(.95)}}
+@keyframes mt-dance{0%,100%{transform:none}12%,44%,76%{transform:translateX(-7%) rotate(-8deg)}28%,60%,90%{transform:translateX(7%) rotate(8deg)}}
+@keyframes mt-bounce{0%,100%{transform:none}14%{transform:scale(1.08,.8)}38%{transform:translateY(-20%) scale(.95,1.07)}60%{transform:scale(1.1,.82)}76%{transform:translateY(-12%)}90%{transform:scale(1.04,.93)}}
+@keyframes mt-blush{0%,100%{transform:none}25%,75%{transform:rotate(-5deg) scale(.95)}35%,55%{transform:rotate(-5deg) scale(.95) translateX(-2%)}45%,65%{transform:rotate(-5deg) scale(.95) translateX(2%)}}
+@keyframes mt-roll{0%,100%{transform:none}15%{transform:scale(1.04,.88)}80%{transform:translateY(-4%) rotate(360deg)}90%{transform:rotate(360deg) scale(1.05,.92)}}
+@keyframes mt-sneeze{0%,100%{transform:none}30%{transform:rotate(-9deg) scaleY(1.06)}44%{transform:rotate(-11deg) scaleY(1.08)}52%{transform:rotate(10deg) scale(1.08,.86)}66%{transform:rotate(-3deg)}}
+@keyframes mt-peek{0%,100%{transform:none}20%,58%{transform:scale(1.06,.3)}66%{transform:scale(.92,1.16)}78%{transform:scale(1.04,.95)}}
+@keyframes mt-sway{0%,100%{transform:none}25%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}75%{transform:rotate(-3deg)}}
+@keyframes mt-float{0%,100%{transform:none}25%{transform:translateY(-10%) rotate(-3deg)}50%{transform:translateY(-13%) rotate(3deg)}75%{transform:translateY(-10%) rotate(-2deg)}}
+@keyframes mt-stars{0%,100%{transform:none}20%{transform:scale(.96,.92)}35%,70%{transform:translateY(-7%) scale(1.03)}}
+.moss-burst{position:absolute;inset:-12%;container-type:inline-size;z-index:3;pointer-events:none}.moss-burst i{position:absolute;width:9%;aspect-ratio:1;opacity:0;animation:mt-out 1.5s ease-out both}
+${spots.map(([x,y],i)=>`.moss-burst i:nth-child(${i+1}){left:${x-4}%;top:${y-4}%;--dx:${Math.round((x-50)*.9)}%;--dy:${Math.round((y-70)*.9)}%;animation-delay:${(.25+(i*5%9)*.09).toFixed(2)}s}`).join('')}
+@keyframes mt-out{0%{opacity:0;transform:scale(.3)}25%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(80deg) scale(1)}}
+.b-leaf i{background:#a9c47a;border-radius:85% 10%}.b-petal i{background:#f3b6bd;border-radius:80% 15%}.b-petal i:nth-child(3n){background:#fbe3dc}
+.b-heart i{background:#e58f86;clip-path:polygon(50% 92%,8% 48%,4% 26%,18% 10%,36% 11%,50% 28%,64% 11%,82% 10%,96% 26%,92% 48%)}
+.b-star i{background:#f2c869;clip-path:polygon(50% 0,63% 36%,100% 38%,70% 60%,81% 96%,50% 75%,19% 96%,30% 60%,0 38%,37% 36%)}
+.b-glow i{width:6%;border-radius:50%;background:#ffe59a;box-shadow:0 0 8px 3px #ffd76699;animation:mt-glow 2.5s ease-in-out both}
+@keyframes mt-glow{0%,100%{opacity:0}20%,70%{opacity:1}45%{opacity:.35;transform:translate(60%,-70%)}80%{transform:translate(-40%,-130%)}}
+.b-puff i{background:#f5f7f6;border-radius:50%;opacity:0;animation-duration:2.4s}.b-note i{background:none;color:#e2b062}.b-note i::before{content:"\\266A";font:700 14cqw/1 Georgia,serif}
+.moss-burst.is-still i{animation:mt-still 1.6s ease both}@keyframes mt-still{0%,100%{opacity:0}30%,70%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.moss .moss-burst i{animation:mt-still 1.6s ease both!important}}`;
+return {TRICKS,byId,learned,forMilestone,pick,play,css};
+});

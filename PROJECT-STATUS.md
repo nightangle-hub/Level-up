@@ -1,5 +1,17 @@
 # RaiKiba | Shared project status
 
+## Rewards v4, 27 December 2026 (Claude). TEST COPY, not live until Crystal says go
+
+- Each reward type has one job. XP brings things: outfits, little friends and scenes (40 in all, last at 11,000 XP). Training days teach Moss tricks (10, one per milestone, `moss-tricks.js`). After ten tricks a milestone gives the next scene early, as before.
+- New art by ChatGPT, drawn for the real Moss: velvet bow, big sunhat, firefly lantern, open storybook, hibiscus garland, cup of kopi, mushroom hat, blossom branch, moonlight crown, and friends Mochi, Puff and Sprig. Little book, straw hat, hair bow and bow tie retired. Nothing covers his face.
+- A friend sits beside Moss and does not count toward the two item limit.
+- Every second tap on Moss plays a trick he knows. Tricks are derived from earned milestones; nothing new is stored.
+- Growth line (`Camp.growth`) shows the clearest gain in the gym log on the milestone card and milestone pages.
+- Scenes have quiet life over the Today painting (`MossScenes.life`). Off with reduced motion.
+- Fixed: finish and milestone pages showed Moss without his outfit; milestone dates read as raw codes; small Edit and recipe tag buttons; open sections could carry over by position between pages.
+
+Checked on Chromium: `rewards`, `next-event`, `postcard`, `today-v2`, `landscape`, `trip-progress`, `training-camp-progression`, `training-camp-staging`, `smoke`, plus a crawl of 120 pages at 390, 600 and 760. Unverified: physical iPhone, live sync. Cache `bloom-zen-v1-today-v2-20261227d`. Rollback: `7d34e23`.
+
 ## Rewards review fixes, 27 December 2026 (Claude)
 
 - One unlock card (`showUnlock` in `levelup-today.js`) replaces the big level up card and the scene pop-up. It shows the new item on Moss with Wear it or Use it. Outfits used to unlock with no message. A level with nothing new is a small toast. If the app closes too soon, the card waits for Today.

@@ -34,11 +34,11 @@ const s={weddingQuest:{joined:true}};assert.strictEqual(E.upcoming(s,'2027-01-02
    await page.clock.setSystemTime(new Date(when));await page.clock.runFor(31000);assert.match(await page.locator('.tv-chip').innerText(),text,'chip moves while the app stays open')}
   await page.locator('.tv-chip').click();await page.locator('summary',{hasText:'Edit or remove'}).click();await page.locator('[data-event-remove]').click();
   await today();assert.strictEqual(await page.locator('.tv-chip').count(),0);
-  // milestones: one session type is enough, and later milestones give a scene early
+  // milestones: one session type is enough, and milestones teach Moss tricks
   await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('bloom-zen-v1'));s.trainingCamp={startedOn:'2026-12-01'};s.trainingLogs=[];
    for(let d=1;d<=9;d++)for(const x of ['Chest press','Chest-supported row','Dead bug'])s.trainingLogs.push({id:'t'+d+x,date:'2026-12-0'+d,createdAt:'2026-12-0'+d+'T01:00:00Z',kind:'set',planId:'foundation-v1',workoutId:'w'+d,exercise:x,reps:8,load:null});localStorage.setItem('bloom-zen-v1',JSON.stringify(s))});
   await today();const m=await saved();assert.deepStrictEqual(m.trainingCamp.awards.map(a=>a.id),['dawn','lantern','starlight']);
-  const bonus=Object.values(m.earnedScenes).filter(x=>x.milestone==='starlight');assert(bonus.length>=1,'third milestone gives a scene');
+  const bonus=Object.values(m.earnedScenes).filter(x=>x.milestone==='starlight');assert.strictEqual(bonus.length,0,'third milestone teaches a trick, not a scene');assert.strictEqual(await page.evaluate(()=>window.mossTricks()),3);
   const dialog=page.locator('.scene-preview-dialog[open] button');if(await dialog.count())await dialog.click();
   await page.locator('.tv-xp').click();assert.match(await page.locator('#content').innerText(),/0 of 6 training days/);
   await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('bloom-zen-v1'));s.trainingLogs.push({id:'walk',date:'2026-12-10',createdAt:'2026-12-10T01:00:00Z',kind:'cardio',exercise:'Walk',minutes:20});localStorage.setItem('bloom-zen-v1',JSON.stringify(s))});

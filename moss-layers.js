@@ -1,7 +1,8 @@
 (function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.MossLayers=factory()})(globalThis,function(){
 'use strict';
 const KEY='raikiba-wardrobe-v1',DIR='assets/companion/layers/',THUMB='assets/companion/thumbs/';
-// slot = where it sits. One item per slot, two items at most, so nothing crowds Moss.
+// slot = where it sits. One item per slot, two items at most plus one little friend beside him, so nothing crowds Moss.
+// fx = a few drifting lights or petals that belong to the item.
 const ITEMS=[
  {id:'glasses_round',name:'Round glasses',slot:'face',xp:100,layer:'glasses_round',z:'front'},
  {id:'crown',name:'Flower crown',slot:'hat',xp:200,layer:'crown',z:'front'},
@@ -9,28 +10,38 @@ const ITEMS=[
  {id:'beanie',name:'Knitted beanie',slot:'hat',xp:500,layer:'beanie',z:'front'},
  {id:'matcha',name:'Iced matcha',slot:'held',xp:700,layer:'matcha',z:'held'},
  {id:'cat_front',name:'Cat ears',slot:'hat',xp:1000,layer:'cat_front',back:'cat_back',z:'front'},
- {id:'glasses_star',name:'Star glasses',slot:'face',xp:1400,layer:'glasses_star',z:'front'},
- {id:'book',name:'Little book',slot:'held',xp:1800,layer:'book',z:'held'},
- {id:'straw',name:'Straw hat',slot:'hat',xp:2400,layer:'straw',z:'front'},
- {id:'bow',name:'Hair bow',slot:'clip',xp:3200,layer:'bow',z:'front'},
- {id:'bowtie',name:'Bow tie',slot:'neck',xp:4200,layer:'bowtie',z:'front'},
- {id:'sunglasses',name:'Sunglasses',slot:'face',xp:5000,layer:'sunglasses',z:'front'}
+ {id:'glasses_star',name:'Star glasses',slot:'face',xp:1300,layer:'glasses_star',z:'front'},
+ {id:'mochi',name:'Mochi',slot:'friend',xp:1600,layer:'mochi',z:'friend'},
+ {id:'velvetbow',name:'Velvet bow',slot:'hat',xp:2000,layer:'velvetbow',z:'front'},
+ {id:'sunhat',name:'Big sunhat',slot:'hat',xp:2500,layer:'sunhat',z:'front'},
+ {id:'lantern',name:'Firefly lantern',slot:'held',xp:3000,layer:'lantern',fx:'glow',z:'held'},
+ {id:'storybook',name:'Open storybook',slot:'held',xp:3500,layer:'storybook',z:'held'},
+ {id:'puff',name:'Puff',slot:'friend',xp:4100,layer:'puff',z:'friend'},
+ {id:'garland',name:'Hibiscus garland',slot:'neck',xp:4800,layer:'garland',z:'front'},
+ {id:'sunglasses',name:'Sunglasses',slot:'face',xp:5400,layer:'sunglasses',z:'front'},
+ {id:'kopi',name:'Cup of kopi',slot:'held',xp:6200,layer:'kopi',z:'held'},
+ {id:'mushroom',name:'Mushroom hat',slot:'hat',xp:7000,layer:'mushroom',z:'front'},
+ {id:'branch',name:'Blossom branch',slot:'held',xp:8000,layer:'branch',fx:'petal',z:'held'},
+ {id:'sprig',name:'Sprig',slot:'friend',xp:9000,layer:'sprig',z:'friend'},
+ {id:'moon',name:'Moonlight crown',slot:'hat',xp:10000,layer:'moon',fx:'star',z:'front'}
 ];
 const MAX=2,byId=new Map(ITEMS.map(i=>[i.id,i]));
 const unlocked=xp=>ITEMS.filter(i=>Number.isFinite(xp)&&xp>=i.xp);
 const next=xp=>ITEMS.find(i=>!(xp>=i.xp))||null;
-function clean(ids,xp){const have=new Set(unlocked(xp).map(i=>i.id)),slots=new Set(),out=[];for(const id of Array.isArray(ids)?ids:[]){const it=byId.get(id);if(!it||!have.has(id)||slots.has(it.slot)||out.length>=MAX)continue;slots.add(it.slot);out.push(id)}return out}
+const worn=ids=>ids.filter(id=>byId.get(id)?.slot!=='friend');
+function clean(ids,xp){const have=new Set(unlocked(xp).map(i=>i.id)),slots=new Set(),out=[];for(const id of Array.isArray(ids)?ids:[]){const it=byId.get(id);if(!it||!have.has(id)||slots.has(it.slot)||it.slot!=='friend'&&worn(out).length>=MAX)continue;slots.add(it.slot);out.push(id)}return out}
 function load(storage){try{const o=JSON.parse(storage.getItem(KEY)||'{}');return{equipped:Array.isArray(o.equipped)?o.equipped.filter(x=>typeof x==='string'):[],...(Array.isArray(o.seen)?{seen:o.seen.filter(x=>byId.has(x))}:{})}}catch{return{equipped:[]}}}
 function save(storage,eq,seen=load(storage).seen){try{storage.setItem(KEY,JSON.stringify({equipped:eq,...(seen?{seen}:{})}));return true}catch{return false}}
-// Tapping an item: take it off if worn; otherwise put it on, replacing the same slot, and drop the oldest if that would make three.
-function toggle(equipped,id,xp){const it=byId.get(id);if(!it||!(xp>=it.xp))return equipped.slice();if(equipped.includes(id))return equipped.filter(x=>x!==id);let out=equipped.filter(x=>byId.get(x)&&byId.get(x).slot!==it.slot);out.push(id);while(out.length>MAX)out.shift();return out}
+// Tapping an item: take it off if worn; otherwise put it on, replacing the same slot, and drop the oldest if that would make three. A friend never pushes anything off.
+function toggle(equipped,id,xp){const it=byId.get(id);if(!it||!(xp>=it.xp))return equipped.slice();if(equipped.includes(id))return equipped.filter(x=>x!==id);let out=equipped.filter(x=>byId.get(x)&&byId.get(x).slot!==it.slot);out.push(id);while(worn(out).length>MAX)out.splice(out.indexOf(worn(out)[0]),1);return out}
 const img=n=>`<img src="${DIR}${n}.webp" alt="" draggable="false">`;
 function html({mood='awake',equipped=[],label='Moss'}={}){
  const items=equipped.map(id=>byId.get(id)).filter(Boolean),has=items.some(i=>i.z==='held');
  const back=items.filter(i=>i.back).map(i=>`<span class="moss-l moss-back">${img(i.back)}</span>`).join('');
  const front=items.filter(i=>i.z==='front').map(i=>`<span class="moss-l moss-acc">${img(i.layer)}</span>`).join('');
  const held=items.filter(i=>i.z==='held').map(i=>`<span class="moss-l moss-acc">${img(i.layer)}</span>`).join('');
- return `<span class="moss" data-mood="${mood}" role="img" aria-label="${label}"><span class="moss-in">${back}<span class="moss-l moss-body">${img('body')}</span><span class="moss-l">${img('cheekL')}${img('cheekR')}</span><span class="moss-l moss-eyeL">${img('eyeL')}</span><span class="moss-l moss-eyeR">${img('eyeR')}</span><span class="moss-l">${img('mouth')}</span><span class="moss-l moss-sprout">${img('sprout')}</span>${front}${held}${has?`<span class="moss-l">${img('hands')}</span>`:''}</span></span>`}
-const css=`.moss{position:relative;display:block;width:100%;aspect-ratio:1000/1070;pointer-events:none}.moss-in{position:absolute;inset:0;display:block;transform-origin:50% 95%;animation:moss-breathe 4.2s ease-in-out infinite}.moss-l{position:absolute;inset:0;display:block}.moss-l img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:none!important;filter:none!important}.moss-eyeL{transform-origin:36.3% 54.4%;animation:moss-eyeL 16.2s infinite}.moss-eyeR{transform-origin:62.2% 53.2%;animation:moss-eyeR 16.2s infinite}.moss-sprout{transform-origin:50.5% 24.3%;animation:moss-sway 6s ease-in-out infinite}.moss[data-mood=sleep] .moss-eyeL,.moss[data-mood=sleep] .moss-eyeR{animation:none;transform:scaleY(.15)}.moss[data-mood=sleep] .moss-in{animation-duration:6s}.moss[data-mood=happy] .moss-in{animation:moss-hop .9s ease-out 2}.moss[data-mood=happy] .moss-eyeL,.moss[data-mood=happy] .moss-eyeR{animation:none;transform:scaleY(.3)}@keyframes moss-breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.012)}}@keyframes moss-sway{0%,100%{transform:rotate(-3.5deg)}50%{transform:rotate(3.5deg)}}@keyframes moss-hop{0%,100%{transform:translateY(0) scaleY(1)}30%{transform:translateY(-7%) scaleY(1.03)}60%{transform:translateY(0) scaleY(.97)}}@keyframes moss-eyeR{0%,31%,36%,64%,69%,100%{transform:scaleY(1)}33.3%,66.6%{transform:scaleY(.08)}}@keyframes moss-eyeL{0%,31%,36%,64%,69%,93%,100%{transform:scaleY(1)}33.3%,66.6%,96.5%{transform:scaleY(.08)}}@keyframes moss-pop{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}.moss.moss-pop{animation:moss-pop .45s ease-out}@media(prefers-reduced-motion:reduce){.moss,.moss *{animation:none!important}}.buddy-still .moss *{animation:none!important}`;
-return {KEY,ITEMS,MAX,byId,unlocked,next,clean,load,save,toggle,html,css,thumb:id=>THUMB+(byId.get(id)?.layer||id)+'.webp'};
+ const friend=items.filter(i=>i.z==='friend').map(i=>`<span class="moss-l moss-friend">${img(i.layer)}</span>`).join(''),fx=items.filter(i=>i.fx).map(i=>`<span class="moss-fx fx-${i.fx}" aria-hidden="true"><i></i><i></i><i></i><i></i></span>`).join('');
+ return `<span class="moss" data-mood="${mood}" role="img" aria-label="${label}"><span class="moss-in">${back}<span class="moss-l moss-body">${img('body')}</span><span class="moss-l">${img('cheekL')}${img('cheekR')}</span><span class="moss-l moss-eyeL">${img('eyeL')}</span><span class="moss-l moss-eyeR">${img('eyeR')}</span><span class="moss-l">${img('mouth')}</span><span class="moss-l moss-sprout">${img('sprout')}</span>${front}${held}${has?`<span class="moss-l">${img('hands')}</span>`:''}${fx}</span>${friend}</span>`}
+const css=`.moss{position:relative;display:block;width:100%;aspect-ratio:1000/1070;pointer-events:none}.moss-in{position:absolute;inset:0;display:block;transform-origin:50% 95%;animation:moss-breathe 4.2s ease-in-out infinite}.moss-l{position:absolute;inset:0;display:block}.moss-l img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:none!important;filter:none!important}.moss-eyeL{transform-origin:36.3% 54.4%;animation:moss-eyeL 16.2s infinite}.moss-eyeR{transform-origin:62.2% 53.2%;animation:moss-eyeR 16.2s infinite}.moss-sprout{transform-origin:50.5% 24.3%;animation:moss-sway 6s ease-in-out infinite}.moss[data-mood=sleep] .moss-eyeL,.moss[data-mood=sleep] .moss-eyeR{animation:none;transform:scaleY(.15)}.moss[data-mood=sleep] .moss-in{animation-duration:6s}.moss[data-mood=happy] .moss-in{animation:moss-hop .9s ease-out 2}.moss[data-mood=happy] .moss-eyeL,.moss[data-mood=happy] .moss-eyeR{animation:none;transform:scaleY(.3)}.moss-friend{transform-origin:82% 98%;animation:moss-friend 3.4s ease-in-out infinite}.moss[data-mood=happy] .moss-friend{animation:moss-hop .8s ease-out .15s 2}@keyframes moss-friend{0%,100%{transform:none}50%{transform:scale(1.02,.97)}}.moss-fx{position:absolute;inset:0;pointer-events:none}.moss-fx i{position:absolute;width:3.2%;aspect-ratio:1;opacity:0;animation:fx-rise 5s ease-in-out infinite}.moss-fx i:nth-child(1){left:26%;top:70%}.moss-fx i:nth-child(2){left:52%;top:78%;animation-delay:1.3s}.moss-fx i:nth-child(3){left:14%;top:84%;animation-delay:2.6s}.moss-fx i:nth-child(4){left:64%;top:66%;animation-delay:3.7s}.fx-glow i{border-radius:50%;background:#ffe59a;box-shadow:0 0 7px 2px #ffd76699}.fx-petal i{background:#f3b6bd;border-radius:80% 15%;animation-name:fx-fall;top:60%!important}.fx-star i{background:#f2c869;clip-path:polygon(50% 0,63% 36%,100% 38%,70% 60%,81% 96%,50% 75%,19% 96%,30% 60%,0 38%,37% 36%);animation-name:fx-twinkle}.fx-star i:nth-child(1){left:8%;top:14%}.fx-star i:nth-child(2){left:88%;top:10%}.fx-star i:nth-child(3){left:24%;top:4%}.fx-star i:nth-child(4){left:74%;top:3%}@keyframes fx-rise{0%{opacity:0;transform:none}25%,65%{opacity:1}100%{opacity:0;transform:translate(180%,-900%)}}@keyframes fx-fall{0%{opacity:0;transform:none}20%,70%{opacity:1}100%{opacity:0;transform:translate(260%,1100%) rotate(200deg)}}@keyframes fx-twinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.2)}}@keyframes moss-breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.012)}}@keyframes moss-sway{0%,100%{transform:rotate(-3.5deg)}50%{transform:rotate(3.5deg)}}@keyframes moss-hop{0%,100%{transform:translateY(0) scaleY(1)}30%{transform:translateY(-7%) scaleY(1.03)}60%{transform:translateY(0) scaleY(.97)}}@keyframes moss-eyeR{0%,31%,36%,64%,69%,100%{transform:scaleY(1)}33.3%,66.6%{transform:scaleY(.08)}}@keyframes moss-eyeL{0%,31%,36%,64%,69%,93%,100%{transform:scaleY(1)}33.3%,66.6%,96.5%{transform:scaleY(.08)}}@keyframes moss-pop{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}.moss.moss-pop{animation:moss-pop .45s ease-out}@media(prefers-reduced-motion:reduce){.moss,.moss *{animation:none!important}}.buddy-still .moss *{animation:none!important}`;
+return {KEY,ITEMS,MAX,worn,byId,unlocked,next,clean,load,save,toggle,html,css,thumb:id=>THUMB+(byId.get(id)?.layer||id)+'.webp'};
 });
