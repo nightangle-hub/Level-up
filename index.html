@@ -1447,19 +1447,22 @@ function realXPLine(){const x=C.trainingXP(state);return `<p class="mission-xp">
 function campCountPanel(id){
  if(!state.trainingCamp||!window.RaiKibaTrainingCamp)return '';
  try{const p=window.RaiKibaTrainingCamp.progress(state,HOME_ROUTINES,C.date()),row=window.RaiKibaTrainingCamp.diagnose(state.trainingLogs||[],HOME_ROUTINES,p,C.date(),20).find(r=>r.workoutId===id);if(!row)return '';
- const head=row.status==='no'?'Saved to your history':row.status==='banked'?'Counted. Milestone earned':'Counted toward '+p.chapter.name;
+ const got=row.status==='banked'&&p.last?.earnedOn===row.date?p.previous:null;
+ if(got){const t=window.RaiKibaTrainingCamp.trickAt(p.index-1);return `<section class="detail camp-counted camp-learned" role="status"><p class="micro">MILESTONE EARNED</p><h2>${t?'Moss learned '+escape(t.name)+'!':'A new scene, unlocked early!'}</h2>${t?`<button type="button" class="camp-trick" data-moss-trick="${t.id}"><span><small>New trick</small><strong>${escape(t.name)}</strong></span><span>Play</span></button>`:''}${got.id==='lantern'?'<p>Lantern Studio is yours too, a new background for Today.</p>':''}${pairedSceneRewards(got.id)}${open('View your milestone','training-camp-reward')}</section>`}
+ const head=row.status==='no'?'Saved to your history':row.status==='banked'?'Training day counted':'Counted toward '+p.chapter.name;
  const line=row.status==='counted'?p.count+' of '+p.goal+' training days':row.reason;
  return `<section class="detail camp-counted" role="status"><p class="micro">TRAINING MILESTONE</p><h2>${escape(head)}</h2><p>${escape(line)}</p>${open('See your journey','training-camp-journey')}</section>`}catch(e){console.warn('campCountPanel '+e.message);return ''}
 }
 function actualWorkoutSummary(id){
  const entries=(state.trainingLogs||[]).filter(e=>!e.voided&&e.workoutId===id),sets=entries.filter(e=>e.kind==='set'),session=entries.find(e=>e.kind==='session');
  const full=session&&!session.partial&&new Set(sets.map(e=>C.norm(e.exercise))).size>=3,celebrate=full&&celebrationWorkoutId===id,reveal=!!session&&revealedWorkoutId===id;
- if(celebrate){celebrationWorkoutId=null;momentId=id}
+ const counted=campCountPanel(id),learned=session&&counted.includes('camp-learned')?counted:'';
+ if(celebrate){celebrationWorkoutId=null;momentId=id;const trick=learned.match(/data-moss-trick="(\w+)"/)?.[1];if(trick)setTimeout(()=>{const spot=content.querySelector('.finish-moss');if(spot)MossTricks.play(spot,trick,!window.mossMotion())},2000)}
  const fanfare=celebrate?`<div class="workout-fanfare" aria-hidden="true">${Array.from({length:12},(_,i)=>`<i style="--n:${i};--x:${(i%6-2.5)*38}px;--r:${i*41}deg"></i>`).join('')}</div>`:'';
  const title=session?(full?'Mission complete':'Workout saved'):'Review your workout';
- return `<div class="workout-summary-screen ${celebrate?'workout-celebration':''}">${header(title,session?trainingSessionName(session):'Only recorded sets count.')}${fanfare}${full&&momentId===id?finishMoment():''}${session?`<p class="capture-note">${full?'Full exercise XP earned.':'Your completed sets are saved. Continue at your own pace.'}</p>`:''}
+ return `<div class="workout-summary-screen ${celebrate?'workout-celebration':''}">${header(title,session?trainingSessionName(session):'Only recorded sets count.')}${fanfare}${full&&momentId===id?finishMoment():''}${learned}${session?`<p class="capture-note">${full?'Full exercise XP earned.':'Your completed sets are saved. Continue at your own pace.'}</p>`:''}
  <details class="detail" ${session?'':'open'}><summary>Recorded sets · ${sets.length}</summary><section class="mission-summary">${sets.length?sets.map(e=>`<p><strong>${escape(e.exercise)}</strong><span>${e.reps} ${wx3Hold(e.exercise)?'seconds':'reps'}${e.exercise==='Dead bug'?' each side':''}${e.load===null?' · kg not recorded':' · '+e.load+' kg'}</span></p>`).join(''):'<p>No sets recorded.</p>'}</section></details>
- <p class="capture-note">${Math.min(3,new Set(sets.map(e=>C.norm(e.exercise))).size)*10} exercise XP · optional second sets add no XP.</p>${realXPLine()}${campCountPanel(id)}
+ <p class="capture-note">${Math.min(3,new Set(sets.map(e=>C.norm(e.exercise))).size)*10} exercise XP · optional second sets add no XP.</p>${realXPLine()}${learned?'':counted}
  ${reveal?`<section class="detail reward-reveal" role="status"><p class="micro">100 XP · REWARD UNLOCKED</p><h2>Mist garden</h2><p>A new setting for your companion’s profile. Saved to your rewards.</p>${btn('Try your reward','mission-look','data-look="mist" data-profile="true"')}</section>`:''}
  ${open('Companion & rewards','companion-rewards')}</div>`;
 }
@@ -1498,7 +1501,7 @@ let tryTimer=0;
 app.addEventListener('click',e=>{const b=e.target.closest('[data-moss-try]');if(!b)return;e.preventDefault();const item=MossLayers.byId.get(b.dataset.mossTry),spot=content.querySelector('.profile-moss'),label=content.querySelector('.rw-moss-label');if(!item||!spot||!label)return;
  clearTimeout(tryTimer);const usual=label.dataset.usual;spot.innerHTML=MossLayers.html({mood:'awake',equipped:MossLayers.toggle(window.mossEquipped(),item.id,Infinity),label:'Moss trying on '+item.name});label.textContent='Trying on: '+item.name+' · yours at '+item.xp.toLocaleString('en-AU')+' XP';popMoss();spot.closest('section').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
  tryTimer=setTimeout(()=>{if(!spot.isConnected)return;spot.innerHTML=MossLayers.html({mood:'awake',equipped:window.mossEquipped(),label:'Your moss companion'});label.textContent=usual},7000)});
-app.addEventListener('click',e=>{const b=e.target.closest('[data-moss-trick]');if(!b)return;e.preventDefault();const spot=content.querySelector('.profile-moss,.camp-live-moss')||document.querySelector('#bloomCompanion .buddy-art');MossTricks.play(spot,b.dataset.mossTrick,!window.mossMotion());if(spot.matches('.profile-moss'))spot.closest('section').scrollIntoView({block:'center',behavior:window.mossMotion()?'smooth':'auto'})});
+app.addEventListener('click',e=>{const b=e.target.closest('[data-moss-trick]');if(!b)return;e.preventDefault();const spot=content.querySelector('.profile-moss,.camp-live-moss,.finish-moss')||document.querySelector('#bloomCompanion .buddy-art');MossTricks.play(spot,b.dataset.mossTrick,!window.mossMotion());if(spot.matches('.profile-moss'))spot.closest('section').scrollIntoView({block:'center',behavior:window.mossMotion()?'smooth':'auto'})});
 /* One place that knows what is new, what is next and how to use it. The unlock card in levelup-today.js reads this. */
 window.rkRewards=(()=>{const M=window.MossScenes,L=MossLayers,opened=L.unlocked(C.trainingXP(state).total).map(i=>i.id);
  const seen=()=>L.load(localStorage).seen||opened;
@@ -2925,7 +2928,7 @@ if(window.WeddingQuestUI){
   const hasStarted=trainingEntries().some(log=>log.kind==='set'&&log.date===day&&homeRoutineFor(home.view)===log.homeRoutine);
   const lighter=campLighterDay===day||lighterDay===day;
   let cue;
-  if(progress.revealed)cue={status:'earned',title:progress.revealed.reward+' earned',copy:progress.revealed.id==='dawn'?'Control session unlocked. Your next chapter is ready.':progress.revealed.title+' · Moss has something to show you.',label:'View your milestone',view:'training-camp-reward'};
+  if(progress.revealed)cue={status:'earned',title:'Moss learned '+progress.revealed.reward,copy:progress.revealed.id==='dawn'?'Control session unlocked. Your next chapter is ready.':progress.revealed.title+' · Moss has something to show you.',label:'View your milestone',view:'training-camp-reward'};
   else if(progress.days.includes(day))cue={status:'logged',title:'Session complete',copy:'Today’s practice is saved. Your next chapter stays in sight.'};
   else if(wx3Pause()||kneeActive())cue={status:'recovery',title:'Recovery day',copy:'Keep your earned progress and use your existing recovery plan.',label:'Open recovery',view:wx3Pause()?home.view:'training-knee'};
   else if(lighter||state.weddingQuest?.days[day]?.recovery||localPlan?.lowImpact||!hasStarted&&followStrengthWithEasyMovement()){
@@ -2998,6 +3001,7 @@ if(window.WeddingQuestUI){
   if(Camp&&v==='camp-care')return tripOrBreakView();
   if(v==='next-event'||v==='camp-seasonal')return nextEventView();
   if(Camp&&v==='training-camp-journey')return header('Your journey')+Camp.journey(campProgress(C.date()),{routines:HOME_ROUTINES,logs:state.trainingLogs||[],today:C.date()});
+  if(Camp&&v.startsWith('training-camp-reward'))queueMicrotask(milestoneOpened);
   if(Camp&&v==='training-camp-reward')return back()+Camp.reward(campProgress(C.date()));
   if(Camp&&v.startsWith('training-camp-reward-'))return back()+Camp.reward(campProgress(C.date()),v.slice('training-camp-reward-'.length));
   if(Camp&&v==='training-camp-development')return homeProgress();
@@ -3126,7 +3130,7 @@ if(window.WeddingQuestUI){
     open('Open evening skincare','appearance-evening');
   }
   if(!homeRoutineFor(v))return beforeWeddingDetail(v);
-  if(v===HOME_ROUTINES.c.view&&!state.trainingCamp?.earnedOn)return header('Control & balance opens after Dawn Mark','Complete your first three home training days to open this session.')+open('Start Strength & core',HOME_ROUTINES.a.view);
+  if(v===HOME_ROUTINES.c.view&&!state.trainingCamp?.earnedOn)return header('Control & balance opens after your first milestone','Complete your first three home training days to open this session.')+open('Start Strength & core',HOME_ROUTINES.a.view);
   const home=HOME_ROUTINES[homeRoutineFor(v)];
   const alternatives=Object.values(HOME_ROUTINES).filter(item=>item!==home&&(item!==HOME_ROUTINES.c||state.trainingCamp?.earnedOn));
   const day=C.date(),quest=state.weddingQuest;
@@ -3311,7 +3315,7 @@ mainView=function(){
   second=homeLink+link(open('Easy day ›','training-camp-recovery'));
  }
  const pauseLink=link(open(paused?'Resume training ›':tripNow(day)?'Trip ›':'Pause','camp-care'));
- const reveal=progress.revealed?link(open(progress.revealed.reward+' earned · View ›','training-camp-reward')):'';
+ const news=progress.unseen,reveal=news?link(open((news.trick?'Moss learned '+news.reward:'New scene earned')+' · View ›','training-camp-reward')):'';
  const wedding=quest?.joined?(tpl.content.querySelector('.camp-support')?.querySelector('button')?.outerHTML||'').replace('class="subtle-button"','class="tv-link tv-wedding"'):'';
  const care=everydayCare().match(/<section class="today-care">[\s\S]*?<\/section>/)?.[0]||'';
  const event=window.RaiKibaEvents.upcoming(state,day)[0];
@@ -3637,6 +3641,8 @@ document.addEventListener('click',event=>{
  event.preventDefault();event.stopImmediatePropagation();if(view==='workout-active')rememberWorkoutFields();history.back();
 },true);
 
+/* Opening the milestone page is what clears the link on Today. */
+function milestoneOpened(){const a=state.trainingCamp?.awards?.at(-1);if((a?!a.seen:state.trainingCamp?.earnedOn)&&!storageBlocked)commit(s=>{const c=s.trainingCamp;if(!c.awards?.length)c.awards=[{id:'dawn',earnedOn:c.earnedOn}];c.awards.at(-1).seen=true})}
 function pairedSceneRewards(milestone){
  return MossScenes.ITEMS.filter(item=>state.earnedScenes?.[item.id]?.milestone===milestone).map(item=>
   '<button type="button" class="scene-reward-row" data-scene-preview="'+MossScenes.bg(item.id)+'" data-scene-name="'+escape(item.name)+'"><img src="'+MossScenes.thumb(item.id)+'" alt=""><span><small>New scene · Yours to keep</small><strong>'+escape(item.name)+'</strong></span><span aria-hidden="true">→</span></button>'

@@ -9,11 +9,12 @@
 - Growth line (`Camp.growth`) shows the clearest gain in the gym log on the milestone card and milestone pages.
 - Scenes have quiet life over the Today painting (`MossScenes.life`). Off with reduced motion.
 - Moss tricks only slide, tilt and stretch. Flat spins looked like paper, and a round turning body (commit `c601884`, `moss-turn.js`) glitched badly on the owner's iPhone, so both were removed 27 Dec 2026.
+- Each milestone has one name, the trick Moss learns. The finish page says so and plays it. The Today link stays until the milestone page is opened (`seen` on the award).
 - Scenes follow the clock: morning 5 to 10, night 20 to 5, fireworks 31 Dec 18:00 to 1 Jan 03:00 (`mood()` in `moss-scenes.js`). One switch in Rewards. Wide screens use `assets/prizes/<id>.webp`, upright ones `-tall`.
 - Today picture fills the full width on phones and upright tablets, also after rotating. Page colour and bottom bar reach both edges on tablets.
 - Fixed: finish and milestone pages showed Moss without his outfit; milestone dates read as raw codes; small Edit and recipe tag buttons; open sections could carry over by position between pages.
 
-Checked on Chromium: `rewards`, `next-event`, `postcard`, `today-v2`, `landscape`, `trip-progress`, `training-camp-progression`, `training-camp-staging`, `smoke`, plus a crawl of 120 pages at 390, 600 and 760. Unverified: physical iPhone, live sync. Cache `bloom-zen-v1-today-v2-20261227o`. Rollback: `7d34e23`.
+Checked on Chromium: `rewards`, `next-event`, `postcard`, `today-v2`, `landscape`, `trip-progress`, `training-camp-progression`, `training-camp-staging`, `smoke`, plus a crawl of 120 pages at 390, 600 and 760. Unverified: physical iPhone, live sync. Cache `bloom-zen-v1-today-v2-20261227p`. Rollback: `7d34e23`.
 
 ## Rewards review fixes, 27 December 2026 (Claude)
 

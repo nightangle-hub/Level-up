@@ -43,4 +43,6 @@ assert.deepEqual(Backup.prepare(Backup.encode(record,storage),storage).record.tr
 assert.throws(()=>Core.validate({...record,trainingCamp:{...earned,awards:[earned.awards[0],earned.awards[0]]}}),/award receipt/);
 const legacy={...record,trainingCamp:{startedOn:'2026-12-01',earnedOn:'2026-12-03'},trainingLogs:[]};
 assert.equal(Camp.progress(legacy,routines,'2026-12-31').chapter.id,'lantern','legacy Dawn Marks survive with no migration or re-award');
+{const p=Camp.progress(record,routines,'2026-12-31'),T=require('../moss-tricks.js').TRICKS;for(let i=0;i<10;i++){const c=Camp.chapterAt(i);assert.equal(c.name,T[i].name,'a milestone has one name');assert.equal(c.reward,T[i].name)}
+assert.equal(p.unseen?.id,p.awards.at(-1).id,'news stays until opened');const read=structuredClone(record);read.trainingCamp.awards.at(-1).seen=true;assert.equal(Core.validate(read),read);assert.equal(Camp.progress(read,routines,'2026-12-31').unseen,null);}
 console.log('PASS chapters, ongoing arcs, partials, duplicates, future dates, corrections, development, validation and backup');
