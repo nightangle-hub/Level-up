@@ -46,13 +46,13 @@
 .app .comp-tabs button{min-height:44px;border-radius:14px;border:1px solid var(--border);background:transparent;color:var(--text);font:600 14px inherit;cursor:pointer}
 .app .comp-tabs button[aria-pressed="true"]{background:#45624b;color:#fbfaf3;border-color:#45624b}
 .finish-moment{text-align:center;padding:16px;border:1px solid var(--border);border-radius:22px;background:var(--card)}
-.finish-moss{width:120px;height:120px;object-fit:contain;animation:finishHop .8s ease .2s 2}
+.finish-moss{width:120px;height:120px;object-fit:contain;animation:finishHop 2.4s ease-in-out .2s 1}
 .finish-xp{display:flex;justify-content:space-between;margin:8px 0 6px;font-size:13px}
 .finish-bar{display:block;height:12px;border-radius:6px;overflow:hidden;border:1px solid var(--border)}
 .finish-bar>i{display:block;height:100%;background:#c99a48;animation:finishFill 1.4s ease-out}
 .finish-next{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0 0;font-size:13px}
 .finish-next img{width:44px;height:44px;object-fit:contain}
-@keyframes finishHop{50%{transform:translateY(-10px)}}
+@keyframes finishHop{50%{transform:translateY(-4px)}}
 @keyframes finishFill{from{width:0}}
 @media(prefers-reduced-motion:reduce){.finish-moss,.finish-bar>i{animation:none}}
 .finish-moment~.capture-note,.finish-moment~.mission-xp{display:none}
