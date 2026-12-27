@@ -300,14 +300,14 @@
 /* Quiet life over the Today painting */
 .scene-life{position:absolute;inset:130px 0 0;overflow:hidden;display:block}.scene-life i{position:absolute;width:7px;height:7px;opacity:0;animation:sl-drift 11s linear infinite}.scene-life i:nth-child(1){left:8%;top:30%;animation-delay:-0.0s;animation-duration:9s}.scene-life i:nth-child(2){left:22%;top:58%;animation-delay:-1.7s;animation-duration:11s}.scene-life i:nth-child(3){left:37%;top:22%;animation-delay:-3.4s;animation-duration:13s}.scene-life i:nth-child(4){left:50%;top:70%;animation-delay:-5.1s;animation-duration:15s}.scene-life i:nth-child(5){left:63%;top:40%;animation-delay:-6.8s;animation-duration:9s}.scene-life i:nth-child(6){left:76%;top:64%;animation-delay:-8.5s;animation-duration:11s}.scene-life i:nth-child(7){left:88%;top:26%;animation-delay:-10.2s;animation-duration:13s}.scene-life i:nth-child(8){left:15%;top:80%;animation-delay:-11.9s;animation-duration:15s}.scene-life i:nth-child(9){left:70%;top:84%;animation-delay:-13.6s;animation-duration:9s}
 .l-firefly i{width:5px;height:5px;border-radius:50%;background:#ffe9a3;box-shadow:0 0 9px 3px #ffd86a88;animation-name:sl-firefly;animation-timing-function:ease-in-out}
-.l-leaf i{width:11px;height:11px;background:#d9803f;border-radius:85% 10%;animation-name:sl-fall}.l-leaf i:nth-child(2n){background:#c9a045}
-.l-petal i{width:10px;height:10px;background:#f2c3cf;border-radius:80% 15%;animation-name:sl-fall}
+.l-leaf i,.l-petal i{width:19px;height:19px;background:url(assets/companion/bits.webp) 0 50%/400% 300% no-repeat;animation-name:sl-fall}.l-leaf i:nth-child(2n){background-position:33.33% 50%}.l-leaf i:nth-child(3n){width:15px;height:15px}
+.l-petal i{width:14px;height:14px;background-position:66.67% 50%}
 .l-snow i{border-radius:50%;background:#fdfdfb;animation-name:sl-snow}
 .l-seed i{width:5px;height:5px;border-radius:50%;background:#fffdf0;box-shadow:0 0 5px 1px #fffdf099;animation-name:sl-seed}
 .l-twinkle i{width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 7px 2px #dfeaff99;animation-name:sl-twinkle;animation-timing-function:ease-in-out}.l-twinkle i{margin-top:-18%}
 .l-glint i{width:16px;height:2px;border-radius:2px;background:#ffffffcc;animation-name:sl-twinkle;animation-timing-function:ease-in-out}.l-glint i{margin-top:26%}
 @keyframes sl-firefly{0%,100%{opacity:0;transform:none}20%{opacity:1}45%{opacity:.25;transform:translate(26px,-34px)}70%{opacity:1;transform:translate(-14px,-58px)}}
-@keyframes sl-fall{0%{opacity:0;transform:translateY(-60px)}12%,80%{opacity:.9}100%{opacity:0;transform:translate(70px,240px) rotate(320deg)}}
+@keyframes sl-fall{0%{opacity:0;transform:translateY(-60px) rotate(-30deg)}12%,80%{opacity:.95}25%{transform:translate(34px,10px) rotate(35deg)}45%{transform:translate(12px,75px) rotate(-28deg)}65%{transform:translate(52px,140px) rotate(38deg)}85%{transform:translate(34px,200px) rotate(-20deg)}100%{opacity:0;transform:translate(62px,240px) rotate(20deg)}}
 @keyframes sl-snow{0%{opacity:0;transform:translateY(-70px)}12%,85%{opacity:.85}50%{transform:translate(18px,80px)}100%{opacity:0;transform:translate(-8px,230px)}}
 @keyframes sl-seed{0%{opacity:0;transform:none}20%,75%{opacity:.9}100%{opacity:0;transform:translate(130px,-70px)}}
 @keyframes sl-twinkle{0%,100%{opacity:0;transform:scale(.6)}50%{opacity:.95;transform:scale(1.1)}}
