@@ -345,3 +345,5 @@
  .app.today-v2:not(.scene-only) #todayArt::after{background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 86%,transparent) 0,color-mix(in srgb,var(--bg) 84%,transparent) 130px,color-mix(in srgb,var(--bg) 66%,transparent) 225px,color-mix(in srgb,var(--bg) 26%,transparent) 330px,transparent 450px,transparent 74%,color-mix(in srgb,var(--bg) 50%,transparent))}
  .app.today-v2:not(.scene-only) #todayArt::after,.app.today-v2:not(.scene-only) .scene-sky,.app.today-v2:not(.scene-only) .scene-life{top:auto;bottom:0;height:calc(100dvh + 60px)}
 }
+/* Rewards on a computer: the background preview and scene tiles stay a sensible size */
+@media (min-width:1000px){.app .rw-now{max-width:520px}.app .scenes{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}

@@ -35,7 +35,7 @@ const life=id=>LIFE[id]||'';
 /* The wide painting of the same place, for screens that are wider than tall. Mirrored where its best part would sit behind the cards on the right. */
 const wide=id=>'assets/prizes/'+id+'.webp',MIRROR=new Set(['s07','s14','r05','r03','m04','m02','m09']),mirrored=id=>MIRROR.has(id);
 /* Where the best part of each tall painting is: how far across to slide it (%), and how far down it sits (0 to 1). Phones use this to keep it in the clear space above the card. */
-const FOCUS={s07:[85,.6],s08:[8,.64],s09:[35,.6],s10:[2,.69],s11:[75,.57],s12:[8,.61],s14:[65,.47],r02:[0,.58],r05:[92,.57],r03:[60,.58],m03:[4,.63],m07:[60,.6],r01:[10,.63],m06:[92,.645],m04:[92,.54],m08:[38,.69],m02:[100,.6],m09:[70,.52],r04:[60,.64],r06:[6,.655]};
+const FOCUS={lantern:[50,.62],s07:[85,.6],s08:[8,.64],s09:[35,.6],s10:[2,.69],s11:[75,.57],s12:[8,.61],s14:[65,.47],r02:[0,.58],r05:[92,.57],r03:[60,.58],m03:[4,.63],m07:[60,.6],r01:[10,.63],m06:[92,.645],m04:[92,.54],m08:[38,.69],m02:[100,.6],m09:[70,.52],r04:[60,.64],r06:[6,.655]};
 const focus=id=>FOCUS[id]||[50,.5];
 /* The light over each place follows the clock on her phone, and a few special nights add their own touch. Nothing is redrawn while the app is open: the light is part of the background, and fireworks only fade and grow. */
 const DARK=new Set(['s07','s14','r02','m09','r01']),NOSKY=new Set(['r02']);
