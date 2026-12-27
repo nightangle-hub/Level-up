@@ -4,7 +4,8 @@ const KEY='raikiba-scene-v1';
 const ITEMS=[['s07','Firefly footbridge',150],['s08','Little herb terrace',350],['s09','Seashell inlet',550],['s10','Autumn picnic',800],['s11','Snowdrop path',1100],['s12','Quiet station',1400],['s14','Aurora cove',1800],['r02','Glowmoss hollow',2200],['r05','Tidewind meadow',2700],['r03','Cotton cloud stairs',3200],['m03','Maple lantern walk',3800],['m07','The waking woodland',4400],['r01','Lantern moon creek',5100],['m06','Festival of little lights',5800],['m04','Crystal spring',6600],['m08','Drifting cloud harbour',7500],['m02','Floating tea house',8500],['m09','Moonlit paper garden',9500],['r04','Harbour of paper boats',10500],['r06','Starlit tea garden',11000]].map(([id,name,xp])=>({id,name,xp}));
 const byId=id=>ITEMS.find(i=>i.id===id)||null;
 function choice(){try{const v=JSON.parse(localStorage.getItem(KEY)||'{}').choice;return v==='none'||byId(v)?v:'auto'}catch(e){return 'auto'}}
-function setChoice(v){try{localStorage.setItem(KEY,JSON.stringify({choice:v}));if(localStorage.getItem('raikiba-camp-room')==='lantern')localStorage.removeItem('raikiba-camp-room')}catch(e){}}
+const saved=()=>{try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');return o&&typeof o==='object'?o:{}}catch(e){return {}}};
+function setChoice(v){try{localStorage.setItem(KEY,JSON.stringify({...saved(),choice:v}));if(localStorage.getItem('raikiba-camp-room')==='lantern')localStorage.removeItem('raikiba-camp-room')}catch(e){}}
 function unlocked(xp,earned){return ITEMS.filter(i=>xp>=i.xp||earned?.[i.id])}
 function current(xp,earned){const c=choice(),u=unlocked(xp,earned);if(c==='none')return null;return u.find(i=>i.id===c)||u.at(-1)||null}
 function next(xp,earned){return ITEMS.find(i=>xp<i.xp&&!earned?.[i.id])}
@@ -33,5 +34,17 @@ const LIFE={s07:'firefly',r02:'firefly',m06:'firefly',r01:'firefly',s10:'leaf',m
 const life=id=>LIFE[id]||'';
 /* The wide painting of the same place, for screens that are wider than tall. Mirrored where its best part would sit behind the cards on the right. */
 const wide=id=>'assets/prizes/'+id+'.webp',MIRROR=new Set(['s07','s14','r05','r03','m04','m02','m09']),mirrored=id=>MIRROR.has(id);
-window.MossScenes={ITEMS,life,KEY,choice,setChoice,unlocked,current,next,recordEarned,bg,tall,wide,mirrored,thumb,apply,html};
+/* The light over each place follows the clock on her phone, and a few special nights add their own touch. Nothing is redrawn while the app is open: the light is part of the background, and fireworks only fade and grow. */
+const DARK=new Set(['s07','s14','r02','m09','r01']),NOSKY=new Set(['r02']);
+const moodsOn=()=>saved().moods!==false;
+function setMoods(on){try{const o=saved();if(on)delete o.moods;else o.moods=false;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+function mood(d=new Date()){const h=d.getHours(),m=d.getMonth(),day=d.getDate();
+ if(m===11&&day===31&&h>=18||m===0&&day===1&&h<3)return 'newyear';
+ return h>=5&&h<10?'morning':h>=20||h<5?'night':''}
+const burst=(()=>{let s='';for(const [n,r0,r1,w,o] of [[26,18,46,1.25,1],[18,10,33,1,.9],[11,4,19,.9,.8]])for(let i=0;i<n;i++){const a=(i+(n%2)/2)/n*6.2832,c=Math.cos(a),q=Math.sin(a),r=r1*(.93+.07*Math.sin(i*5)),f=v=>v.toFixed(1);s+=`<path d="M${f(50+c*r0)} ${f(50+q*r0)}Q${f(50+c*r*.75)} ${f(50+q*r*.75)} ${f(50+c*r)} ${f(50+q*r+r*.07)}" stroke-width="${w}" opacity="${(o*.9).toFixed(2)}"/><circle cx="${f(50+c*r)}" cy="${f(50+q*r+r*.07)}" r="${(w*1.05).toFixed(2)}" fill="#fff3d0" stroke="none" opacity="${o}"/>`}return `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round">${s}</svg>`})();
+/* Fixed scatter, denser towards the top of the sky. */
+const stars=(()=>{const g=(i,k)=>{const x=Math.sin((i+1)*k)*1e4;return x-Math.floor(x)};let s='';for(let i=0;i<64;i++)s+=`<circle cx="${(g(i,12.9)*400).toFixed(1)}" cy="${(Math.pow(g(i,78.2),1.25)*300).toFixed(1)}" r="${(.45+g(i,3.3)*.85).toFixed(2)}" opacity="${(.35+.6*g(i,5.1)).toFixed(2)}"/>`;return `<svg class="sky-stars" viewBox="0 0 400 300" preserveAspectRatio="xMidYMin slice" fill="#fff">${s}</svg>`})();
+function dress(art,id,now){const m=id&&moodsOn()?mood(now):'',key=m?m+'|'+id:'';if((art.dataset.mood||'')===key)return m;art.dataset.mood=key;art.classList.toggle('is-dark',DARK.has(id));art.querySelector('.scene-sky')?.remove();
+ if(m){const el=document.createElement('span');el.className='scene-sky k-'+m+(DARK.has(id)?' is-dark':'');el.innerHTML=(m!=='morning'&&!NOSKY.has(id)?stars:'')+(m==='morning'?'<b></b>':'')+(m==='newyear'?`<i class="fw">${burst}</i>`.repeat(5):'');art.appendChild(el)}return m}
+window.MossScenes={moodsOn,setMoods,mood,dress,ITEMS,life,KEY,choice,setChoice,unlocked,current,next,recordEarned,bg,tall,wide,mirrored,thumb,apply,html};
 })();

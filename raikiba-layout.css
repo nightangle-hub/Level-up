@@ -320,5 +320,21 @@
 /* Tablets held upright: the page colour and bottom bar reach both edges too */
 @media (min-width:541px) and (max-width:999px){.app{box-shadow:0 0 0 100vmax var(--bg)}.app .bottom{left:0!important;right:0!important;width:100%!important;max-width:none!important;transform:none!important;padding-left:max(14px,calc(50% - 256px))!important;padding-right:max(14px,calc(50% - 256px))!important}}
 /* Today picture: the tall painting on upright screens, the wide painting of the same place on wide ones */
-.app.today-v2 #todayArt{background-image:var(--tall,none)}
-@media (min-width:1000px) and (min-aspect-ratio:11/10),(orientation:landscape) and (max-height:500px){.app.today-v2 #todayArt{background-image:var(--wide,none);background-position:center 42%!important}.app.today-v2 #todayArt.is-mirrored{transform:scaleX(-1)!important}}
+.app.today-v2 #todayArt{background-image:var(--light),var(--tall,none);background-blend-mode:multiply}
+@media (min-width:1000px) and (min-aspect-ratio:11/10),(orientation:landscape) and (max-height:500px){.app.today-v2 #todayArt{background-image:var(--light),var(--wide,none);background-position:center 42%!important}.app.today-v2 #todayArt.is-mirrored{transform:scaleX(-1)!important}}
+/* Light of the day and special nights over the Today picture */
+.scene-sky,.scene-sky>*{position:absolute;pointer-events:none}.scene-sky{inset:0;overflow:hidden}
+.scene-sky.k-morning{background:linear-gradient(180deg,#ffd9ad57,#ffe6c640 45%,#ffeed414 80%)}.scene-sky.k-morning.is-dark{background:linear-gradient(180deg,#ffcda06b,#f7d3b05c 45%,#f3dcc02e 85%)}
+.k-morning b{left:-12%;top:22%;width:85%;max-width:520px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff2ccb8 0,#ffe3a85c 28%,#ffe3a800 68%)}
+.scene-sky.k-night,.scene-sky.k-newyear{z-index:1}
+/* The light is mixed into the painting itself, once, so nothing extra has to be drawn while the app is open. */
+#todayArt{--light:linear-gradient(#fff,#fff)}#todayArt[data-mood^=night],#todayArt[data-mood^=newyear]{--light:linear-gradient(180deg,#5468b8,#8094dc 55%,#7389c6)}#todayArt.is-dark[data-mood^=night],#todayArt.is-dark[data-mood^=newyear]{--light:linear-gradient(180deg,#7f92d8,#a9b7ec 60%,#a3b2dc)}
+.sky-stars{left:0;top:21%;width:100%;height:32%;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+.fw{color:#ffd166;width:46%;max-width:250px;aspect-ratio:1;left:4%;top:31%;opacity:0;transform:scale(.35);animation:fw 6s ease-out infinite}.fw svg{display:block;width:100%;height:100%}
+.fw:nth-of-type(2){color:#ff8fa8;width:33%;left:60%;top:28%;animation-delay:1.3s}.fw:nth-of-type(3){color:#8fd3ff;width:28%;left:40%;top:43%;animation-delay:2.5s}.fw:nth-of-type(4){color:#c9a3ff;width:26%;left:14%;top:45%;animation-delay:3.8s}.fw:nth-of-type(5){color:#9be3b0;width:31%;left:64%;top:40%;animation-delay:4.8s}
+@keyframes fw{0%{opacity:0;transform:scale(.3)}8%{opacity:1}30%{opacity:.95;transform:scale(1)}52%,100%{opacity:0;transform:translateY(5%) scale(1.04)}}
+@media (min-width:1000px) and (min-aspect-ratio:11/10),(orientation:landscape) and (max-height:500px){#todayArt.is-mirrored .scene-sky{transform:scaleX(-1)}.sky-stars{top:15%;height:30%}.fw{width:19%;left:20%;top:7%}.fw:nth-of-type(2){width:14%;left:43%;top:9%}.fw:nth-of-type(3){width:11%;left:35%;top:23%}.fw:nth-of-type(4){width:10%;left:8%;top:27%}.fw:nth-of-type(5){width:12%;left:49%;top:25%}}
+@media (prefers-reduced-motion:reduce){.fw{animation:none;opacity:.9;transform:none}}
+.rw-light{display:flex;align-items:center;gap:10px;min-height:44px;margin:4px 2px 0;font-size:14px}.rw-light input{width:20px;height:20px;flex:none;accent-color:var(--accent,#7d9f78)}
+/* No picture filter while fireworks play: a filter would make the phone redraw the whole scene for every spark */
+.app.dark #todayArt[data-mood^=newyear]{filter:none}
