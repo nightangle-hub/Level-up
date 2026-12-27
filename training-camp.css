@@ -189,3 +189,34 @@ body>.wx3-rest{inset:auto 0 auto;top:var(--rk-visible-top,0px);height:var(--rk-v
 .app .scene-preview-dialog h2 { font-size: 28px; margin: 5px 0 12px; }
 .app .scene-preview-dialog img { display: block; width: 100%; height: auto; max-height: 58dvh; object-fit: contain; }
 .app .scene-preview-dialog form { display: flex; justify-content: center; margin-top: 12px; }
+
+/* Your usual, log all sets, walk minutes, cook it again */
+.app .wx2 .wx3-allsets{display:block;width:100%!important;min-height:48px;margin:10px 0 0;border:1px solid var(--border)!important;border-radius:14px;background:none!important;box-shadow:none!important;color:var(--text)!important;font-weight:600;font-size:15px}
+.app .wx2 .wx3-ready{margin:14px 0 0;font-size:13px;line-height:1.5;color:var(--muted);text-align:center}
+.app .wx2 .wx3-ready button{display:inline-block;width:auto!important;min-height:44px;padding:0 4px!important;border:0!important;background:none!important;box-shadow:none!important;color:var(--text)!important;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.app .wx3-guided{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.app .wx3-guided button{display:inline-block;width:auto!important;min-height:44px;padding:0 4px!important;border:0!important;background:none!important;box-shadow:none!important;color:var(--text)!important;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.app .wx3-walk{margin:16px 0;padding:14px 16px 16px;border:1px solid var(--border);border-radius:18px}
+.app .wx3-walk h2{margin:0 0 10px;font-size:16px}
+.app .wx3-walk p{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.app .wx3-walk-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.app .wx3-walk button{min-height:46px;margin:0;padding:0!important;border:1px solid var(--border);border-radius:14px;background:none;box-shadow:none;color:var(--text);font-size:16px}
+.app .wx3-walk button[aria-pressed=true]{background:var(--accent)!important;border-color:var(--accent);color:var(--bg)!important;font-weight:700}
+.app .wx3-walk-set{display:flex;align-items:center;gap:8px;margin-top:10px}
+.app .wx3-walk-set>button{flex:0 0 46px}
+.app .wx3-walk-set label{display:flex;align-items:center;gap:6px;margin:0;font-size:14px;flex:1 1 0;min-width:0}
+.app .wx3-walk-set input{width:100%;min-width:44px;min-height:46px;margin:0;padding:0 4px;text-align:center;font-size:16px;-moz-appearance:textfield;appearance:textfield}
+.app .wx3-walk-set input::-webkit-inner-spin-button{display:none}
+.app .wx3-walk-set select{flex:0 1 112px;min-width:0;min-height:46px;margin:0;font-size:16px}
+.app .cook-again{margin:6px 0 22px}
+.app .cook-again h2{margin:0 0 10px;font-size:16px}
+.app .cook-again>div{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding-bottom:4px}
+.app .cook-again>div::-webkit-scrollbar{display:none}
+.app .cook-again button{flex:0 0 138px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;width:138px;margin:0;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:var(--text)!important;text-align:left;font-size:14px;line-height:1.3;scroll-snap-align:start;white-space:normal}
+.app .cook-again button img,.app .cook-again button svg{display:block;width:138px;height:104px;object-fit:cover;border-radius:14px;margin:0 0 4px}
+.app .cook-again small{color:var(--muted);font-size:12px}
+.app .food-shopping-tools{margin-top:22px}
+.app .food-shopping-tools>summary{min-height:48px;display:flex;align-items:center;color:var(--muted)}
+.app .food-shopping-tools .food-tool-list{margin-top:0}
+@media(max-width:374px){.app .wx3-walk-set{flex-wrap:wrap}.app .wx3-walk-set select{flex:1 0 100%}}
+@media(min-width:700px){.app .wx3-walk{max-width:520px}}
