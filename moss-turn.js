@@ -4,14 +4,14 @@
 'use strict';
 const DIR='assets/companion/layers/',W=560,H=600,CX=280,TAU=Math.PI*2;
 /* dome = solid hat. ring = a band with things on it. held = a solid thing in his paws or on top. face = painted on the face.
-   half: the clean half copied for the back. bend: how far the ends dip (or rise) compared with the middle, so brims stay level while turning. cut: no tails below this line at the back. */
-const HOW={beanie:{k:'dome',half:'L',bend:48},mushroom:{k:'dome',half:'L',bend:62},sunhat:{k:'dome',half:'R',bend:52},crown:{k:'ring',half:'L',bend:40},moon:{k:'ring',half:'L',bend:75},cat_front:{k:'held',r:.01},
- scarf:{k:'ring',half:'L',bend:-62,cut:468},garland:{k:'ring',half:'L',bend:-105},velvetbow:{k:'held',r:.5},
+   half: the clean half copied for the back. bend: how far the ends dip (or rise) compared with the middle, so brims stay level while turning. cut: no tails below this line at the back. plug: the middle ornament is only at the front. settle: how much of the bend is left once he is turned. own: a tidied picture just for turning. */
+const HOW={beanie:{k:'dome',half:'L',bend:48},mushroom:{k:'dome',bend:62,own:'mushroom_turn'},sunhat:{k:'dome',half:'R',bend:52},crown:{k:'ring',half:'L',bend:40},moon:{k:'ring',half:'L',bend:75,plug:34},cat_front:{k:'held',r:.01},
+ scarf:{k:'ring',half:'L',bend:-62,cut:468,settle:.75},garland:{k:'ring',half:'L',bend:-105,settle:.6},velvetbow:{k:'held',r:.5},
  glasses_round:{k:'face'},glasses_star:{k:'face'},sunglasses:{k:'face'},matcha:{k:'held',thin:.95},lantern:{k:'held',thin:.95},storybook:{k:'held'},kopi:{k:'held',thin:.85},branch:{k:'held'}};
 const own={};
-function load(){for(const n of ['ball','ball_back','ears','feet'])if(!own[n]){own[n]=new Image();own[n].decoding='async';own[n].src=DIR+n+'.webp'}}
+function load(){for(const n of ['ball','ball_back','ears','feet','mushroom_turn'])if(!own[n]){own[n]=new Image();own[n].decoding='async';own[n].src=DIR+n+'.webp'}}
 const ok=i=>i&&i.complete&&i.naturalWidth>0;
-const ready=()=>['ball','ball_back','ears','feet'].every(n=>ok(own[n]));
+const ready=()=>['ball','ball_back','ears','feet','mushroom_turn'].every(n=>ok(own[n]));
 function sheet(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});draw(x);return x.getImageData(0,0,w,h)}
 /* Left and right filled edge of every row, so each row turns on its own radius. */
 function rows(img){const {width:w,height:h,data}=img,l=new Float32Array(h),r=new Float32Array(h);for(let y=0;y<h;y++){let a=-1,b=-1;for(let x=0;x<w;x++)if(data[(y*w+x)*4+3]>120){if(a<0)a=x;b=x}l[y]=a<0?0:a-w/2;r[y]=a<0?0:b+1-w/2}return {l,r}}
@@ -32,13 +32,15 @@ function angles(rad,w,h){const g=new Float32Array(w*h);for(let y=0;y<h;y++)if(ra
 /* Paint a strip as a round thing at a turn angle. Light stays still while he turns. */
 function wrap(out,p,turn,far){const w=out.width,h=out.height,cx=w/2,T=p.strip,O=out.data,spin=(turn/TAU*N)%N,G=p.angles||(p.angles=angles(p.rad,w,h)),TINT=[.17,.21,.28];
  for(let y=0;y<h;y++){const rad=(p.edge||p.rad)[y];if(rad<1)continue;const x0=Math.max(0,Math.floor(cx-rad)),x1=Math.min(w-1,Math.ceil(cx+rad));
-  for(let x=x0;x<=x1;x++){const d=x+.5-cx,s=Math.max(-1,Math.min(1,d/p.rad[y])),edge=Math.min(1,rad-Math.abs(d)+.5);if(edge<=0)continue;const g=G[y*w+x];let u=((far?N/2-g:g)-spin+N/2-.5+2*N)%N,i=u|0;const f=u-i,j=i+1===N?0:i+1,P=(y*N+i)*4,Q=(y*N+j)*4,al=(T[P+3]*(1-f)+T[Q+3]*f)*edge/255;if(al<.01)continue;
+  for(let x=x0;x<=x1;x++){const d=x+.5-cx,s=Math.max(-1,Math.min(1,d/p.rad[y])),edge=Math.min(1,rad-Math.abs(d)+.5);if(edge<=0)continue;const g=G[y*w+x];let u=((far?N/2-g:g)-spin+N/2-.5+2*N)%N,i=u|0;const f=u-i,j=i+1===N?0:i+1,P=(y*N+i)*4,Q=(y*N+j)*4,thin=p.cut&&y>p.cut?1-smooth(.86,.99,Math.abs(s)):1,al=(T[P+3]*(1-f)+T[Q+3]*f)*edge*thin/255;if(al<.01)continue;
    const e=p.bend?d/p.wide:0,oy=y+(p.bend?Math.round(p.bend*Math.min(1,e*e)):0);if(oy<0||oy>=h)continue;
-   const lit=(far?.72:1)*(1-(p.solid==='ball'?.08*Math.max(0,s):0)),s4=s*s*s*s,o=(oy*w+x)*4,k=1-al;
-   for(let c=0;c<3;c++)O[o+c]=(T[P+c]*(1-f)+T[Q+c]*f)*edge*lit*(1-TINT[c]*s4)+O[o+c]*k;O[o+3]=al*255+O[o+3]*k}}}
+   /* Neck things follow his curve in at the bottom. */
+   let hug=1;if(p.hug&&!(p.cut&&y>p.cut)){hug=Math.min(1,p.hug[oy]*1.025-Math.abs(d)+.5);if(hug<=0)continue}
+   const lit=(far?.72:1)*(1-(p.solid==='ball'?.08*Math.max(0,s):0)),s4=s*s*s*s,o=(oy*w+x)*4,k=1-al*hug;
+   for(let c=0;c<3;c++)O[o+c]=(T[P+c]*(1-f)+T[Q+c]*f)*edge*thin*hug*lit*(1-TINT[c]*s4)+O[o+c]*k;O[o+3]=al*hug*255+O[o+3]*k}}}
 /* The painter above works premultiplied; canvas pictures do not. */
 function plain(img){const D=img.data;for(let i=0;i<D.length;i+=4){const a=D[i+3];if(a&&a<255){const k=255/a;D[i]*=k;D[i+1]*=k;D[i+2]*=k}}return img}
-function half(img,side,cut){const {width:w,height:h,data}=img,o=new ImageData(new Uint8ClampedArray(data),w,h),D=o.data;for(let y=0;y<h;y++)for(let x=0;x<w>>1;x++){const l=(y*w+x)*4,r=(y*w+w-1-x)*4;for(let c=0;c<4;c++)if(side==='L')D[r+c]=data[l+c];else D[l+c]=data[r+c];if(cut&&y>cut)D[l+3]=D[r+3]=0}return o}
+function half(img,side,cut,plug){const {width:w,height:h,data}=img,o=new ImageData(new Uint8ClampedArray(data),w,h),D=o.data;for(let y=0;y<h;y++)for(let x=0;x<w>>1;x++){const l=(y*w+x)*4,r=(y*w+w-1-x)*4;for(let c=0;c<4;c++)if(side==='L')D[r+c]=data[l+c];else D[l+c]=data[r+c];if(cut&&y>cut)D[l+3]=D[r+3]=0}if(plug)for(let y=0;y<h;y++)for(let q=0;q<plug;q++)for(const d of [-1,1]){const t=(y*w+Math.round(w/2+d*q))*4,z=(y*w+Math.round(w/2+d*(2*plug-q)))*4;for(let c=0;c<4;c++)D[t+c]=D[z+c]}return o}
 /* Straighten a curved brim or band before it is wrapped; wrap() curves it again on screen. */
 function level(img,bend,wide){const {width:w,height:h,data}=img,o=new ImageData(w,h),D=o.data;for(let x=0;x<w;x++){const s=Math.min(1,Math.abs(x+.5-w/2)/wide),d=Math.round(bend*s*s);for(let y=0;y<h;y++){const q=y+d;if(q<0||q>=h)continue;const a=(q*w+x)*4,b=(y*w+x)*4;D[b]=data[a];D[b+1]=data[a+1];D[b+2]=data[a+2];D[b+3]=data[a+3]}}return o}
 function build(moss,size){const w=size,h=Math.round(size*H/W),u=w/W,pics=new Map([...moss.querySelectorAll('.moss-in .moss-l img')].map(i=>[i.src.split('/').pop().replace('.webp',''),i])),get=n=>ok(pics.get(n))&&pics.get(n);
@@ -49,12 +51,12 @@ function build(moss,size){const w=size,h=Math.round(size*H/W),u=w/W,pics=new Map
  const round=fr.s.map((v,y)=>v<1||y>bottom-5*u?0:Math.max(v,R*Math.pow(Math.max(0,1-Math.pow(Math.abs((y-my)/ry),2.25)),1/2.25)));
  fr.m.fill(0);br.m.fill(0);fr.s=round.slice();br.s=round.slice();
  const ball={solid:'ball',rad:round,edge:round.map((v,y)=>v<1?0:v+((fr.r[y]-fr.l[y])/2-mean(fr.r.map((q,i)=>(q-fr.l[i])/2),y,7,q=>fr.r[q]-fr.l[q]>1))*1.05),strip:strip(ballF,ballB,fr,br)};
- const rings=[...is('ring'),...is('dome')].map(n=>{const o=HOW[n],raw=sheet(w,h,x=>put(x,get(n))),e=rows(raw),wide0=Math.max(...e.r,...e.l.map(v=>-v)),bend=o.bend*u,f=level(raw,bend,wide0),b=half(f,o.half,o.cut&&o.cut*u),solid=o.k==='dome',rf=calm(rows(f),6),rb=calm(rows(b),6);let rad,edge,wide=wide0;
+ const rings=[...is('ring'),...is('dome')].map(n=>{const o=HOW[n],raw=sheet(w,h,x=>put(x,o.own?own[o.own]:get(n))),e=rows(raw),wide0=Math.max(...e.r,...e.l.map(v=>-v)),bend=o.bend*u,f=level(raw,bend,wide0),b=o.half?half(f,o.half,o.cut&&o.cut*u,o.plug&&Math.round(o.plug*u)):f,solid=o.k==='dome',rf=calm(rows(f),6),rb=calm(rows(b),6);let rad,edge,wide=wide0;
   if(solid){rad=rf.s;edge=rf.r.map((v,y)=>(v-rf.l[y])/2)}
-  else{const ys=[];for(let y=0;y<h;y++)if(rb.r[y]-rb.l[y]>1)ys.push(y);const at=Math.round((ys[0]+ys[ys.length-1])/2+bend*.6);wide=Math.max(wide0*.9,(round[Math.max(0,Math.min(h-1,at))]||wide0)*1.02);rad=rf.r.map((v,y)=>v-rf.l[y]>1?wide:0);for(const q of [rf,rb])for(let y=0;y<h;y++)if(q.r[y]-q.l[y]>1){q.r[y]=wide0;q.l[y]=-wide0;q.m[y]=0;q.s[y]=wide0*.985}}
-  return {solid,bend,wide,wide0,rad,edge,strip:strip(f,b,rf,rb)}});
+  else{const ys=[];for(let y=0;y<h;y++)if(rb.r[y]-rb.l[y]>1)ys.push(y);const at=Math.round((ys[0]+ys[ys.length-1])/2+bend*.6);wide=Math.max(wide0*.9,(round[Math.max(0,Math.min(h-1,at))]||wide0)*(bend<0?1.02:.96));rad=rf.r.map((v,y)=>v-rf.l[y]>1?wide:0);for(const q of [rf,rb])for(let y=0;y<h;y++)if(q.r[y]-q.l[y]>1){q.r[y]=wide0;q.l[y]=-wide0;q.m[y]=0;q.s[y]=wide0*.985}}
+  return {solid,bend,settle:o.settle||1,cut:o.cut&&o.cut*u,hug:bend<0&&!solid?round:null,wide,wide0,rad,edge,strip:strip(f,b,rf,rb)}});
  const held=is('held').map(n=>{const o=HOW[n],c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');put(x,get(n));const e=rows(x.getImageData(0,0,w,h)),lo=Math.min(...e.l),hi=Math.max(...e.r),rad=R*(o.r||1.02);return {thin:o.thin||.5,c,mid:(lo+hi)/2,at:Math.asin(Math.max(-1,Math.min(1,(lo+hi)/2/rad))),rad}});
- if(get('hands')&&held.length){const c=document.createElement('canvas');c.width=w;c.height=h;put(c.getContext('2d'),get('hands'));held.push({thin:.7,c,mid:0,at:0,rad:R*.98})}
+ if(get('hands')&&held.length){const c=document.createElement('canvas');c.width=w;c.height=h;put(c.getContext('2d'),get('hands'));held.push({paws:true,thin:.7,c,mid:0,at:0,rad:R*.98})}
  const still=document.createElement('canvas');still.width=w;still.height=h;{const x=still.getContext('2d');put(x,get('cat_back'));for(const i of moss.querySelectorAll('.moss-in .moss-l:not(.moss-back) img'))if(ok(i))put(x,i)}
  return {w,h,ball,rings,held,still,sprout:get('sprout')}}
 function flat(x,img,cx,scale,m){x.save();x.translate(cx,0);x.scale(scale,1);x.drawImage(img,-m.w/2,0,m.w,m.h);x.restore()}
@@ -64,12 +66,12 @@ function ears(x,m,turn,near){for(const side of [-1,1]){const a=turn+side*Math.PI
   const sx=side<0?0:W*.72,sw=W*.28;if(side<0){x.scale(-1,1);x.drawImage(own.ears,sx,0,sw,H,-(root/m.w*m.w*1+out)+root,0,sw/W*m.w,m.h)}else x.drawImage(own.ears,sx,0,sw,H,W*.72/W*m.w-m.w/2-root,0,sw/W*m.w,m.h);x.restore()}}
 function feet(x,m,turn){for(const d of [-1,1]){const u=m.w/W,home=d*71*u,to=home*Math.cos(turn)+18*u*Math.sin(turn);x.save();x.beginPath();x.rect(m.w/2+to-46*u,0,92*u,m.h);x.clip();x.drawImage(own.feet,to-home,0,m.w,m.h);x.restore()}}
 /* A held thing keeps its own shape and travels round with his tummy. */
-function carry(x,m,turn,near){for(const t of m.held){const a=turn+t.at,z=Math.cos(a);if((z>-.12)!==near)continue;x.save();x.translate(m.w/2+t.rad*Math.sin(a),0);x.scale(Math.min(1.05,Math.max(t.thin,Math.abs(z)/Math.cos(t.at))),1);x.drawImage(t.c,-m.w/2-t.mid,0);x.restore()}}
+function carry(x,m,turn,near){for(const t of m.held){const a=turn+t.at,z=Math.cos(a);if((z>-.12)!==near)continue;const show=t.paws?smooth(.55,.85,z):1;if(show<=0)continue;x.save();x.globalAlpha*=show;x.translate(m.w/2+t.rad*Math.sin(a),0);x.scale(Math.min(1.05,Math.max(t.thin,Math.abs(z)/Math.cos(t.at))),1);x.drawImage(t.c,-m.w/2-t.mid,0);x.restore()}}
 /* k: 0 is exactly his usual picture, 1 is the round body. */
 function draw(ctx,m,turn,k=1){const M=Math.round(m.w*PAD);ctx.clearRect(0,0,m.w+2*M,m.h);ctx.save();ctx.translate(M,0);
  if(k<=0)ctx.drawImage(m.still,0,0);else if(k>=1)body(ctx,m,turn);else{const t=draw.t||(draw.t=document.createElement('canvas'));t.width=m.w+2*M;t.height=m.h;const x=t.getContext('2d');x.translate(M,0);body(x,m,turn);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=1-k;ctx.drawImage(m.still,0,0);ctx.globalAlpha=k;ctx.drawImage(t,-M,0)}ctx.restore()}
 /* A scarf or crown hugs his front, then opens out to go all the way round him. */
-function loosen(p,turn){if(p.solid)return p;const g=smooth(0,40*RAD,Math.abs(clampAngle(turn))),v=p.wide0+(p.wide-p.wide0)*g;return g===1?p:{...p,angles:null,edge:null,wide:v,rad:p.rad.map(q=>q?v:0)}}
+function loosen(p,turn){if(p.solid)return p;const g=smooth(0,40*RAD,Math.abs(clampAngle(turn))),v=p.wide0+(p.wide-p.wide0)*g;return {...p,angles:null,edge:null,bend:p.bend*(1-(1-p.settle)*g),wide:v,rad:p.rad.map(q=>q?v:0)}}
 function body(ctx,m,turn){const rings=m.rings.map(p=>loosen(p,turn));const layer=body.c||(body.c=document.createElement('canvas'));layer.width=m.w;layer.height=m.h;const lx=layer.getContext('2d'),paint=(list,far)=>{if(!list.length)return;const d=new ImageData(m.w,m.h);for(const p of list)wrap(d,p,turn,far);lx.putImageData(plain(d),0,0);ctx.drawImage(layer,0,0)};
  carry(ctx,m,turn,false);paint(rings.filter(p=>p.solid),true);ears(ctx,m,turn,false);feet(ctx,m,turn);paint([m.ball],false);
  if(m.sprout){const c=Math.cos(turn);flat(ctx,m.sprout,m.w/2,(c<0?-1:1)*Math.max(.4,Math.abs(c)),m)}
@@ -79,5 +81,5 @@ function play(moss,ms,path){const inner=moss.querySelector('.moss-in');if(!inner
  const css=inner.getBoundingClientRect().width||150,size=Math.max(160,Math.min(330,Math.round(css*Math.min(2.5,window.devicePixelRatio||1))));const key=size+[...inner.querySelectorAll('.moss-l img')].map(i=>i.src.split('/').pop()).join();try{m=play.key===key?play.m:build(moss,size)}catch{return null}play.key=key;play.m=m;
  const c=document.createElement('canvas');c.className='moss-turn';c.width=m.w+2*Math.round(m.w*PAD);c.height=m.h;c.setAttribute('aria-hidden','true');const x=c.getContext('2d');draw(x,m,0,0);inner.appendChild(c);moss.classList.add('is-turning');
  let id=0,done=false;const t0=performance.now(),stop=()=>{if(done)return;done=true;cancelAnimationFrame(id);c.remove();moss.classList.remove('is-turning')},tick=now=>{if(done)return;const t=now-t0;if(t>=ms||!c.isConnected)return stop();{const q=t/ms;draw(x,m,path(q),Math.min(smooth(0,.07,q),smooth(0,.1,1-q)))}id=requestAnimationFrame(tick)};id=requestAnimationFrame(tick);return stop}
-return {load,ready,build,draw,play,css:'.moss-turn{position:absolute;top:0;left:-16%;width:132%;height:100%;max-width:none}.moss.is-turning .moss-in>.moss-l{visibility:hidden}'};
+return {load,ready,build,draw,play,css:'.moss-turn{position:absolute;top:0;left:-16%;width:132%;height:100%;max-width:none}.moss.is-turning .moss-in>.moss-l,.moss.is-turning .moss-in>.moss-fx{visibility:hidden}'};
 });

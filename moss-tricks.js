@@ -45,6 +45,9 @@ ${S}[data-trick=stars] .moss-in{animation-name:mt-stars;animation-duration:2.7s}
 @keyframes mt-twirl{0%,100%{transform:translateY(0) scale(1,1)}10%{transform:translateY(0) scale(1.06,.88)}20%{transform:translateY(-12%) scale(1,1)}32%{transform:translateY(-14%) scale(-1,1)}44%{transform:translateY(-14%) scale(1,1)}56%{transform:translateY(-14%) scale(-1,1)}68%{transform:translateY(-12%) scale(1,1)}80%{transform:translateY(0) scale(1.08,.86)}90%{transform:translateY(-3%) scale(.98,1.03)}}
 .moss.is-turning[data-trick][data-trick][data-trick=twirl] .moss-in{animation-name:mt-turn}
 @keyframes mt-turn{0%,100%{transform:none}13%{transform:scale(1.05,.9)}26%{transform:translateY(-7%) scale(.98,1.03)}60%{transform:translateY(-7%)}78%{transform:scale(1.07,.88)}90%{transform:translateY(-2%) scale(.99,1.02)}}
+/* His little friend hops along with every trick. */
+.moss[data-trick] .moss-friend{transform-origin:82% 96%;animation:mt-friend .7s ease-in-out .25s 2}
+@keyframes mt-friend{0%,100%{transform:none}20%{transform:scale(1.05,.9)}50%{transform:translateY(-7%) rotate(3deg)}80%{transform:scale(1.04,.93)}}
 @keyframes mt-dance{0%,100%{transform:none}12%,44%,76%{transform:translateX(-7%) rotate(-8deg)}28%,60%,90%{transform:translateX(7%) rotate(8deg)}}
 @keyframes mt-bounce{0%,100%{transform:none}14%{transform:scale(1.08,.8)}38%{transform:translateY(-12%) scale(.96,1.05)}60%{transform:scale(1.1,.82)}76%{transform:translateY(-12%)}90%{transform:scale(1.04,.93)}}
 @keyframes mt-blush{0%,100%{transform:none}25%,75%{transform:rotate(-5deg) scale(.95)}35%,55%{transform:rotate(-5deg) scale(.95) translateX(-2%)}45%,65%{transform:rotate(-5deg) scale(.95) translateX(2%)}}
