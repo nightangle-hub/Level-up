@@ -19,10 +19,14 @@ const learned=count=>TRICKS.slice(0,Math.max(0,count));
 const forMilestone=index=>TRICKS[index]||null;
 let last='';
 function pick(count,random=Math.random){const have=learned(count);if(!have.length)return null;const pool=have.length>1?have.filter(t=>t.id!==last):have;const t=pool[Math.floor(random()*pool.length)%pool.length];last=t.id;return t}
-const timers=new WeakMap();
+const timers=new WeakMap(),stopTurn=new WeakMap();
+/* Real turns for a round Moss (moss-turn.js). A small wind up, once all the way round, then a soft settle. */
+const ease=x=>x*x*(3-2*x),FULL=Math.PI*2;
+const TURNS={twirl:{ms:2050,at:t=>t<.14?-.3*ease(t/.14):t<.78?-.3+(FULL+.45)*ease((t-.14)/.64):FULL+.15*(1-ease((t-.78)/.22))},
+ dance:{ms:2050,at:t=>.8*Math.sin(t*FULL*1.5)*Math.min(1,t*6,(1-t)*6)}};
 function play(host,id,still=false){const t=byId.get(id),moss=host?.querySelector?.('.moss');if(!t||!moss)return 0;
  clearTimeout(timers.get(moss));moss.querySelector('.moss-burst')?.remove();delete moss.dataset.trick;void moss.offsetWidth;
- const burst=document.createElement('span');burst.className='moss-burst b-'+t.burst+(still?' is-still':'');burst.setAttribute('aria-hidden','true');burst.innerHTML='<i></i>'.repeat(9);moss.appendChild(burst);if(!still)moss.dataset.trick=id;
+ const burst=document.createElement('span');burst.className='moss-burst b-'+t.burst+(still?' is-still':'');burst.setAttribute('aria-hidden','true');burst.innerHTML='<i></i>'.repeat(9);moss.appendChild(burst);if(!still){moss.dataset.trick=id;stopTurn.get(moss)?.();const turn=globalThis.MossTurn,path=TURNS[id];if(turn&&path)stopTurn.set(moss,turn.play(moss,path.ms,path.at)||(()=>{}))}
  timers.set(moss,setTimeout(()=>{burst.remove();delete moss.dataset.trick},t.ms));return t.ms}
 const S='.moss[data-trick][data-trick]';
 const spots=[[8,70],[20,38],[34,18],[50,8],[66,18],[80,38],[92,70],[0,46],[100,46]];
@@ -37,8 +41,10 @@ ${S}[data-trick=peek] .moss-in{animation-name:mt-peek;animation-duration:2.2s}
 ${S}[data-trick=fireflies] .moss-in{animation-name:mt-sway;animation-duration:2.7s}
 ${S}[data-trick=float] .moss-in{animation-name:mt-float;animation-duration:2.9s}
 ${S}[data-trick=stars] .moss-in{animation-name:mt-stars;animation-duration:2.7s}
-/* Flat flips, not 3D rotation: they look the same in every browser. */
+/* Flat flips are only the spare, for when the turning pictures have not loaded. */
 @keyframes mt-twirl{0%,100%{transform:translateY(0) scale(1,1)}10%{transform:translateY(0) scale(1.06,.88)}20%{transform:translateY(-12%) scale(1,1)}32%{transform:translateY(-14%) scale(-1,1)}44%{transform:translateY(-14%) scale(1,1)}56%{transform:translateY(-14%) scale(-1,1)}68%{transform:translateY(-12%) scale(1,1)}80%{transform:translateY(0) scale(1.08,.86)}90%{transform:translateY(-3%) scale(.98,1.03)}}
+.moss.is-turning[data-trick][data-trick][data-trick=twirl] .moss-in{animation-name:mt-turn}
+@keyframes mt-turn{0%,100%{transform:none}13%{transform:scale(1.05,.9)}26%{transform:translateY(-7%) scale(.98,1.03)}60%{transform:translateY(-7%)}78%{transform:scale(1.07,.88)}90%{transform:translateY(-2%) scale(.99,1.02)}}
 @keyframes mt-dance{0%,100%{transform:none}12%,44%,76%{transform:translateX(-7%) rotate(-8deg)}28%,60%,90%{transform:translateX(7%) rotate(8deg)}}
 @keyframes mt-bounce{0%,100%{transform:none}14%{transform:scale(1.08,.8)}38%{transform:translateY(-12%) scale(.96,1.05)}60%{transform:scale(1.1,.82)}76%{transform:translateY(-12%)}90%{transform:scale(1.04,.93)}}
 @keyframes mt-blush{0%,100%{transform:none}25%,75%{transform:rotate(-5deg) scale(.95)}35%,55%{transform:rotate(-5deg) scale(.95) translateX(-2%)}45%,65%{transform:rotate(-5deg) scale(.95) translateX(2%)}}
