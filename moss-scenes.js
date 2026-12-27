@@ -34,6 +34,9 @@ const LIFE={s07:'firefly',r02:'firefly',m06:'firefly',r01:'firefly',s10:'leaf',m
 const life=id=>LIFE[id]||'';
 /* The wide painting of the same place, for screens that are wider than tall. Mirrored where its best part would sit behind the cards on the right. */
 const wide=id=>'assets/prizes/'+id+'.webp',MIRROR=new Set(['s07','s14','r05','r03','m04','m02','m09']),mirrored=id=>MIRROR.has(id);
+/* Where the best part of each tall painting is: how far across to slide it (%), and how far down it sits (0 to 1). Phones use this to keep it in the clear space above the card. */
+const FOCUS={s07:[85,.6],s08:[8,.64],s09:[35,.6],s10:[2,.69],s11:[75,.57],s12:[8,.61],s14:[65,.47],r02:[0,.58],r05:[92,.57],r03:[60,.58],m03:[4,.63],m07:[60,.6],r01:[10,.63],m06:[92,.645],m04:[92,.54],m08:[38,.69],m02:[100,.6],m09:[70,.52],r04:[60,.64],r06:[6,.655]};
+const focus=id=>FOCUS[id]||[50,.5];
 /* The light over each place follows the clock on her phone, and a few special nights add their own touch. Nothing is redrawn while the app is open: the light is part of the background, and fireworks only fade and grow. */
 const DARK=new Set(['s07','s14','r02','m09','r01']),NOSKY=new Set(['r02']);
 const moodsOn=()=>saved().moods!==false;
@@ -46,5 +49,5 @@ const burst=(()=>{let s='';for(const [n,r0,r1,w,o] of [[26,18,46,1.25,1],[18,10,
 const stars=(()=>{const g=(i,k)=>{const x=Math.sin((i+1)*k)*1e4;return x-Math.floor(x)};let s='';for(let i=0;i<64;i++)s+=`<circle cx="${(g(i,12.9)*400).toFixed(1)}" cy="${(Math.pow(g(i,78.2),1.25)*300).toFixed(1)}" r="${(.45+g(i,3.3)*.85).toFixed(2)}" opacity="${(.35+.6*g(i,5.1)).toFixed(2)}"/>`;return `<svg class="sky-stars" viewBox="0 0 400 300" preserveAspectRatio="xMidYMin slice" fill="#fff">${s}</svg>`})();
 function dress(art,id,now){const m=id&&moodsOn()?mood(now):'',key=m?m+'|'+id:'';if((art.dataset.mood||'')===key)return m;art.dataset.mood=key;art.classList.toggle('is-dark',DARK.has(id));art.querySelector('.scene-sky')?.remove();
  if(m){const el=document.createElement('span');el.className='scene-sky k-'+m+(DARK.has(id)?' is-dark':'');el.innerHTML=(m!=='morning'&&!NOSKY.has(id)?stars:'')+(m==='morning'?'<b></b>':'')+(m==='newyear'?`<i class="fw">${burst}</i>`.repeat(5):'');art.appendChild(el)}return m}
-window.MossScenes={moodsOn,setMoods,mood,dress,ITEMS,life,KEY,choice,setChoice,unlocked,current,next,recordEarned,bg,tall,wide,mirrored,thumb,apply,html};
+window.MossScenes={moodsOn,setMoods,mood,dress,focus,ITEMS,life,KEY,choice,setChoice,unlocked,current,next,recordEarned,bg,tall,wide,mirrored,thumb,apply,html};
 })();

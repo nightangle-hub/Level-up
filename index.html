@@ -3337,7 +3337,7 @@ render=function(){
  const place=M.current(C.trainingXP(state).total,state.earnedScenes);
  const src=M.choice()==='none'?'':Camp.studioActive(Camp.progress(state,HOME_ROUTINES,C.date()))?'assets/chapters/lantern-studio-v1.webp':rkSceneSrc(place,app.classList.contains('dark'));
  const painted=src&&place&&src===M.tall(place.id),url=u=>'url("'+new URL(u,document.baseURI).href+'")';
- art.style.setProperty('--tall',src?url(src):'none');art.style.setProperty('--wide',painted?url(M.wide(place.id)):src?url(src):'none');art.classList.toggle('is-mirrored',!!painted&&M.mirrored(place.id));
+ art.style.setProperty('--tall',src?url(src):'none');art.style.setProperty('--wide',painted?url(M.wide(place.id)):src?url(src):'none');{const [fx,fy]=painted?M.focus(place.id):[50,.5];art.style.setProperty('--fx',fx+'%');art.style.setProperty('--fy',fy)}art.classList.toggle('is-mirrored',!!painted&&M.mirrored(place.id));
  const kind=src&&place&&src===M.tall(place.id)?M.life(place.id):'';if((art.dataset.life||'')!==kind){art.dataset.life=kind;art.innerHTML=kind?'<span class="scene-life l-'+kind+'">'+'<i></i>'.repeat(9)+'</span>':'';delete art.dataset.mood}
  M.dress(art,painted?place.id:'');art.dataset.place=painted?place.id:'';
  const box=content.getBoundingClientRect();art.style.left=box.width?box.left+box.width/2+'px':'50%';

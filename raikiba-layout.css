@@ -338,3 +338,10 @@
 .rw-light{display:flex;align-items:center;gap:10px;min-height:44px;margin:4px 2px 0;font-size:14px}.rw-light input{width:20px;height:20px;flex:none;accent-color:var(--accent,#7d9f78)}
 /* No picture filter while fireworks play: a filter would make the phone redraw the whole scene for every spark */
 .app.dark #todayArt[data-mood^=newyear]{filter:none}
+/* Phones: slide and size each painting so its best part sits in the clear space above the card. View scene still shows the whole painting. */
+@media (max-width:540px) and (orientation:portrait){
+ .app.today-v2 #todayArt{background-position:var(--fx,50%) center}
+ .app.today-v2:not(.scene-only) #todayArt{top:auto;bottom:70px;height:max(calc(100dvh + 60px),calc((100dvh - 70px - min(44dvh,372px)) / (1 - var(--fy,.5))))}
+ .app.today-v2:not(.scene-only) #todayArt::after{background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 86%,transparent) 0,color-mix(in srgb,var(--bg) 84%,transparent) 130px,color-mix(in srgb,var(--bg) 66%,transparent) 225px,color-mix(in srgb,var(--bg) 26%,transparent) 330px,transparent 450px,transparent 74%,color-mix(in srgb,var(--bg) 50%,transparent))}
+ .app.today-v2:not(.scene-only) #todayArt::after,.app.today-v2:not(.scene-only) .scene-sky,.app.today-v2:not(.scene-only) .scene-life{top:auto;bottom:0;height:calc(100dvh + 60px)}
+}
