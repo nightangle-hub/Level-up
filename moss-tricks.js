@@ -3,7 +3,7 @@
 'use strict';
 const TRICKS=[
  {id:'twirl',name:'Settling leaves',ms:2600,burst:''},
- {id:'dance',name:'Slow waltz',ms:5400,burst:'light'},
+ {id:'dance',name:'Slow waltz',ms:5400,burst:'waltz'},
  {id:'bounce',name:'Light leap',ms:2400,burst:''},
  {id:'blush',name:'Quiet glance',ms:3000,burst:''},
  {id:'roll',name:'Long stretch',ms:3200,burst:''},
@@ -15,8 +15,8 @@ const TRICKS=[
 ];
 /* Small everyday gestures he always knows, so taps vary from the first day. They are not milestones and are not listed anywhere. */
 const EVERYDAY=[{id:'nod',ms:2400,burst:''},{id:'tilt',ms:2800,burst:''},{id:'blink',ms:2600,burst:''}];
-/* Movement and light are separate. Anything without its own look borrows the next one here: a glow, two glints, one petal, or a few lights. */
-const ACCENTS=['breath','glint','one','few'];let turn=-1;const accent=()=>ACCENTS[turn=(turn+1)%ACCENTS.length];
+/* Movement and light are separate. Anything without its own look borrows the next one here: a heart, a spark or a note, small and one at a time. Glow, glints and lights were tried and looked alike. */
+const ACCENTS=['m0','m1','m2'];let turn=-1;const accent=()=>ACCENTS[turn=(turn+1)%ACCENTS.length];
 const byId=new Map([...TRICKS,...EVERYDAY].map(t=>[t.id,t]));
 /* Milestones are earned in order, so the number earned is the number of tricks learned. */
 const learned=count=>TRICKS.slice(0,Math.max(0,count));
@@ -26,7 +26,7 @@ function pick(count,random=Math.random){const pool=[...learned(count),...EVERYDA
 const timers=new WeakMap();
 function play(host,id,still=false){const t=byId.get(id),moss=host?.querySelector?.('.moss');if(!t||!moss)return 0;
  clearTimeout(timers.get(moss));moss.querySelector('.moss-burst')?.remove();delete moss.dataset.trick;void moss.offsetWidth;
- const kind=t.burst||(still?'light':accent()),burst=document.createElement('span');burst.className='moss-burst b-'+kind+(still?' is-still':'');burst.setAttribute('aria-hidden','true');burst.innerHTML='<i></i>'.repeat({light:6,glow:7,star:7,petal:6,breath:1,glint:2,one:1,few:3}[kind]||0);moss.appendChild(burst);if(!still)moss.dataset.trick=id;timers.set(moss,setTimeout(()=>{burst.remove();delete moss.dataset.trick},t.ms)); return t.ms}
+ const kind=t.burst||accent(),burst=document.createElement('span');burst.className='moss-burst b-'+kind+(still?' is-still':'');burst.setAttribute('aria-hidden','true');burst.innerHTML='<i></i>'.repeat({light:6,glow:7,star:7,petal:6,breath:1,m0:1,m1:1,m2:1,waltz:2}[kind]||0);moss.appendChild(burst);if(!still)moss.dataset.trick=id;timers.set(moss,setTimeout(()=>{burst.remove();delete moss.dataset.trick},t.ms)); return t.ms}
 const S='.moss[data-trick][data-trick]';
 /* Everything here is slow and small on purpose: weight shifts, breath and light. No squash and stretch, no symbols. Only slides, tilts and gentle scaling of the usual picture (a flat Moss that spins looks like paper, and drawing a round one glitched on her iPhone). */
 const MOTE='radial-gradient(circle,#fff4d2 0 14%,#f3cd7e 34%,#eebd5f55 52%,#eebd5f00 72%)';
@@ -81,8 +81,9 @@ ${spots.map(([x,y,w,dx],i)=>`.moss-burst i:nth-child(${i+1}){left:${x}%;top:${y}
 ${[[8,0],[72,.12],[34,.2],[90,.3],[18,.36],[58,.42]].map(([x,d],i)=>`.moss-burst.b-petal i:nth-child(${i+1}){left:${x}%;animation-delay:calc(var(--t,2.4s)*${d})}`).join('')}.moss-burst.b-petal i:nth-child(3n){width:5.5%}
 @keyframes mt-petal{0%{opacity:0;transform:rotate(-30deg)}14%{opacity:.95}30%{transform:translate(110%,330%) rotate(28deg)}52%{transform:translate(-10%,650%) rotate(-24deg)}76%{opacity:.9;transform:translate(100%,1010%) rotate(22deg)}100%{opacity:0;transform:translate(40%,1330%) rotate(-10deg)}}
 .moss-burst.b-breath{z-index:-1}.moss-burst.b-breath i{left:-6%;top:-6%;width:112%;background:radial-gradient(closest-side,#f3d28a66,#f3d28a22 62%,#f3d28a00);animation:mt-breath var(--t,2.4s) ease-in-out both}@keyframes mt-breath{0%{opacity:0;transform:scale(.72)}36%,48%{opacity:1;transform:scale(1.04)}90%,100%{opacity:0;transform:scale(.76)}}
-.moss-burst.b-one i{left:70%;top:-8%;width:7%;background:url(assets/companion/bits.webp) 66.67% 50%/400% 300% no-repeat;animation:mt-petal var(--t,2.4s) ease-in-out both}
-.moss-burst.b-glint i{width:13%;background:radial-gradient(50% 5% at 50% 50%,#ffe7ae,#ffe7ae00),radial-gradient(5% 50% at 50% 50%,#ffe7ae,#ffe7ae00),radial-gradient(15% 15% at 50% 50%,#fff8e2,#f6cf7a00);animation:mt-glint calc(var(--t,2.4s)*.5) ease-in-out both}.moss-burst.b-glint i:nth-child(1){left:82%;top:16%;animation-delay:calc(var(--t,2.4s)*.12)}.moss-burst.b-glint i:nth-child(2){left:5%;top:34%;width:9%;animation-delay:calc(var(--t,2.4s)*.42)}@keyframes mt-glint{0%,100%{opacity:0;transform:scale(.5)}50%{opacity:.95;transform:none}}
+.moss-burst:is(.b-m0,.b-m1,.b-m2,.b-waltz) i{left:4%;top:22%;width:15%;background:url(assets/companion/marks.webp) 0 0/300% 100% no-repeat;animation:mt-mark var(--t,2.4s) ease-in-out both}.moss-burst.b-m1 i{background-position:50% 0}.moss-burst:is(.b-m2,.b-waltz) i{background-position:100% 0}
+.moss-burst.b-waltz i{animation-duration:calc(var(--t,2.4s)*.46);animation-delay:calc(var(--t,2.4s)*.06)}.moss-burst.b-waltz i:nth-child(2){left:81%;top:24%;animation-delay:calc(var(--t,2.4s)*.48)}
+@keyframes mt-mark{0%{opacity:0;transform:translateY(35%)}25%{opacity:1}70%{opacity:.95}100%{opacity:0;transform:translateY(-60%)}}
 .moss-burst.is-still i{animation:mt-still 2s ease both}@keyframes mt-still{0%,100%{opacity:0}30%,70%{opacity:.85}}
 @media(prefers-reduced-motion:reduce){.moss .moss-burst i{animation:mt-still 2s ease both!important}}`;
 return {TRICKS,byId,learned,forMilestone,pick,play,css};
