@@ -78,7 +78,7 @@ ${S}:is([data-trick=dance],[data-trick=roll],[data-trick=float],[data-trick=peek
 @keyframes mt-earL{0%,20%,40%,60%,80%,100%{transform:none}13%,53%{transform:rotate(-4deg)}33%,73%{transform:rotate(5deg)}91%{transform:rotate(-5deg)}}@keyframes mt-earR{0%,20%,40%,60%,80%,100%{transform:none}13%,53%{transform:rotate(-5deg)}33%,73%{transform:rotate(4deg)}91%{transform:rotate(5deg)}}
 @keyframes mt-sprout{0%,20%,40%,60%,80%,100%{transform:none}14%,54%{transform:rotate(6deg)}34%,72%{transform:rotate(-6deg)}91%{transform:rotate(4deg)}}
 ${S}[data-trick=dance] .p-footL{animation:mt-footL var(--t) ease-in-out both}${S}[data-trick=dance] .p-footR{animation:mt-footR var(--t) ease-in-out both}${S}[data-trick=dance] .p-earL{animation:mt-earL var(--t) ease-in-out both}${S}[data-trick=dance] .p-earR{animation:mt-earR var(--t) ease-in-out both}${S}[data-trick=dance] .moss-sprout{animation:mt-sprout var(--t) ease-in-out both}
-#bloomCompanion .moss{transition:transform .5s ease}#bloomCompanion .moss[data-trick]{transform:translateY(16%) scale(1.14)}
+
 /* Light: small warm motes that drift, fade and never spin. */
 .moss-burst{position:absolute;inset:-12%;z-index:3;pointer-events:none}.moss-burst i{position:absolute;aspect-ratio:1;opacity:0;background:${MOTE};animation:mt-mote calc(var(--t,2.4s)*.62) ease-in-out both}
 ${spots.map(([x,y,w,dx],i)=>`.moss-burst i:nth-child(${i+1}){left:${x}%;top:${y}%;width:${w}%;--dx:${dx}%;animation-delay:calc(var(--t,2.4s)*${(i*.055).toFixed(3)})}`).join('')}
