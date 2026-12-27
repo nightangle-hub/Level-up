@@ -1376,11 +1376,12 @@ dinnerRequestView=function(){if(!dinnerRequest.includes('MEALS ALONGSIDE TRAININ
  function updateFace(){const hour=new Date().getHours(),asleep=(hour>=22||hour<8)&&Date.now()>wakeUntil;root.classList.toggle('buddy-asleep',asleep);sleepMark.hidden=!asleep;const frame=Date.now()<happyUntil?'happy':asleep?'sleep':'awake',m=root.querySelector('.moss');if(m&&m.dataset.mood!==frame)m.dataset.mood=frame}
  function apply(){root.classList.toggle('buddy-dark',app.classList.contains('dark'));root.hidden=prefs.hidden;root.classList.toggle('buddy-mini',prefs.mini);root.classList.toggle('buddy-still',!prefs.motion||reduce.matches);motion.checked=prefs.motion;handle.setAttribute('aria-label',prefs.mini?'Restore companion':'Pet companion; hold for controls. Drag to play, release to keep its position.');updateFace();place()}
  function show(){prefs.hidden=false;prefs.mini=false;persist();apply();handle.focus()}
- let petCount=0;
-  function pet(){close();happyUntil=Date.now()+2200;wakeUntil=Date.now()+10000;updateFace();
-   /* Every second tap is a surprise: one of the tricks he has learned. */
-   const trick=++petCount%2?MossTricks.pick(window.mossTricks()):null;if(trick){bubble.hidden=true;clearTimeout(timer);root.classList.remove('buddy-celebrate');const ms=MossTricks.play(root,trick.id,!window.mossMotion());happyUntil=Date.now()+ms;setTimeout(updateFace,ms+50);setTimeout(updateFace,10100);return}
-   {const k=reaction++%3;bubble.dataset.k=k;bubble.textContent=['♥','✦','♪'][k]}bubble.hidden=false;root.classList.remove('buddy-celebrate');clearTimeout(timer);requestAnimationFrame(()=>{requestAnimationFrame(()=>{root.classList.add('buddy-celebrate');timer=setTimeout(()=>{bubble.hidden=true;root.classList.remove('buddy-celebrate');updateFace()},1800)})});setTimeout(updateFace,10100)}
+ function pet(){close();happyUntil=Date.now()+2200;wakeUntil=Date.now()+10000;updateFace();
+   /* Every tap: a heart, star or note, plus one of the tricks he has learned. */
+   const trick=MossTricks.pick(window.mossTricks());
+   {const k=reaction++%3;bubble.dataset.k=k;bubble.textContent=['♥','✦','♪'][k]}bubble.hidden=false;root.classList.remove('buddy-celebrate');clearTimeout(timer);
+   if(trick){const ms=MossTricks.play(root,trick.id,!window.mossMotion());happyUntil=Date.now()+ms;timer=setTimeout(()=>{bubble.hidden=true;updateFace()},ms+50);setTimeout(updateFace,10100);return}
+   requestAnimationFrame(()=>{requestAnimationFrame(()=>{root.classList.add('buddy-celebrate');timer=setTimeout(()=>{bubble.hidden=true;root.classList.remove('buddy-celebrate');updateFace()},1800)})});setTimeout(updateFace,10100)}
  handle.addEventListener('click',()=>{if(suppressClick){suppressClick=false;return}if(prefs.mini){prefs.mini=false;persist();apply();return}pet()});
  let hopTimer;document.addEventListener('raikiba-moss-happy',()=>{if(prefs.hidden||prefs.mini)return;happyUntil=Date.now()+1800;updateFace();root.classList.remove('buddy-celebrate');void root.offsetWidth;root.classList.add('buddy-celebrate');clearTimeout(hopTimer);hopTimer=setTimeout(()=>{root.classList.remove('buddy-celebrate');updateFace()},1400)});
  function openControls(){show();panel.hidden=false;place();panel.querySelector('button').focus()}
