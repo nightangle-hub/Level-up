@@ -29,7 +29,7 @@ const upcoming=ITEMS.filter(i=>!owned.has(i.id)).map(i=>tile(i.id,i.name,null,fa
 return '<h2 class="wd-h">My scenes</h2><p class="capture-note">'+have+' of '+ITEMS.length+' owned.'+(nx?' Next: '+nx.name+' at '+nx.xp+' XP.':'')+'</p><div class="scenes">'+tile('auto','Newest',null,true,c==='auto')+tile('none','None',null,true,c==='none')+mine+'</div>'+(upcoming?'<details class="detail"><summary>Upcoming scenes</summary><div class="scenes">'+upcoming+'</div></details>':'')}
 
 /* Each place has its own quiet life: a few drifting lights, leaves, petals, snow or glints over the painting. */
-const LIFE={s07:'firefly',r02:'firefly',m06:'firefly',r01:'firefly',s10:'leaf',m03:'leaf',m07:'leaf',s08:'leaf',s11:'snow',s12:'snow',m09:'petal',s14:'twinkle',r06:'twinkle',r05:'seed',r03:'seed',m08:'seed',s09:'glint',m04:'glint',m02:'glint',r04:'glint'};
+const LIFE={s07:'firefly',r02:'firefly',m06:'firefly',r01:'firefly',s10:'leaf',m03:'leaf',m07:'leaf',s08:'leaf',s11:'snow',s12:'firefly',m09:'petal',s14:'twinkle',r06:'twinkle',r05:'seed',r03:'seed',m08:'seed',s09:'glint',m04:'glint',m02:'glint',r04:'glint'};
 const life=id=>LIFE[id]||'';
 window.MossScenes={ITEMS,life,KEY,choice,setChoice,unlocked,current,next,recordEarned,bg,tall,thumb,apply,html};
 })();

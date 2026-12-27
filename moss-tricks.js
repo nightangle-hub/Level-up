@@ -40,7 +40,7 @@ ${S}[data-trick=stars] .moss-in{animation-name:mt-stars;animation-duration:2.7s}
 /* Flat flips, not 3D rotation: they look the same in every browser. */
 @keyframes mt-twirl{0%,100%{transform:translateY(0) scale(1,1)}10%{transform:translateY(0) scale(1.06,.88)}20%{transform:translateY(-12%) scale(1,1)}32%{transform:translateY(-14%) scale(-1,1)}44%{transform:translateY(-14%) scale(1,1)}56%{transform:translateY(-14%) scale(-1,1)}68%{transform:translateY(-12%) scale(1,1)}80%{transform:translateY(0) scale(1.08,.86)}90%{transform:translateY(-3%) scale(.98,1.03)}}
 @keyframes mt-dance{0%,100%{transform:none}12%,44%,76%{transform:translateX(-7%) rotate(-8deg)}28%,60%,90%{transform:translateX(7%) rotate(8deg)}}
-@keyframes mt-bounce{0%,100%{transform:none}14%{transform:scale(1.08,.8)}38%{transform:translateY(-20%) scale(.95,1.07)}60%{transform:scale(1.1,.82)}76%{transform:translateY(-12%)}90%{transform:scale(1.04,.93)}}
+@keyframes mt-bounce{0%,100%{transform:none}14%{transform:scale(1.08,.8)}38%{transform:translateY(-12%) scale(.96,1.05)}60%{transform:scale(1.1,.82)}76%{transform:translateY(-12%)}90%{transform:scale(1.04,.93)}}
 @keyframes mt-blush{0%,100%{transform:none}25%,75%{transform:rotate(-5deg) scale(.95)}35%,55%{transform:rotate(-5deg) scale(.95) translateX(-2%)}45%,65%{transform:rotate(-5deg) scale(.95) translateX(2%)}}
 @keyframes mt-roll{0%,100%{transform:none}15%{transform:scale(1.04,.88)}80%{transform:translateY(-4%) rotate(360deg)}90%{transform:rotate(360deg) scale(1.05,.92)}}
 @keyframes mt-sneeze{0%,100%{transform:none}30%{transform:rotate(-9deg) scaleY(1.06)}44%{transform:rotate(-11deg) scaleY(1.08)}52%{transform:rotate(10deg) scale(1.08,.86)}66%{transform:rotate(-3deg)}}
@@ -48,7 +48,8 @@ ${S}[data-trick=stars] .moss-in{animation-name:mt-stars;animation-duration:2.7s}
 @keyframes mt-sway{0%,100%{transform:none}25%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}75%{transform:rotate(-3deg)}}
 @keyframes mt-float{0%,100%{transform:none}25%{transform:translateY(-10%) rotate(-3deg)}50%{transform:translateY(-13%) rotate(3deg)}75%{transform:translateY(-10%) rotate(-2deg)}}
 @keyframes mt-stars{0%,100%{transform:none}20%{transform:scale(.96,.92)}35%,70%{transform:translateY(-7%) scale(1.03)}}
-#bloomCompanion .moss{transition:transform .25s ease}#bloomCompanion .moss[data-trick]{transform:scale(1.22)}
+#bloomCompanion .moss{transition:transform .25s ease}#bloomCompanion .moss[data-trick]{transform:translateY(20%) scale(1.2)}
+#bloomCompanion .moss-burst i{width:14%}#bloomCompanion .b-glow i{width:9%}
 .moss-burst{position:absolute;inset:-12%;container-type:inline-size;z-index:3;pointer-events:none}.moss-burst i{position:absolute;width:9%;aspect-ratio:1;opacity:0;animation:mt-out 1.5s ease-out both}
 ${spots.map(([x,y],i)=>`.moss-burst i:nth-child(${i+1}){left:${x-4}%;top:${y-4}%;--dx:${Math.round((x-50)*.9)}%;--dy:${Math.round((y-70)*.9)}%;animation-delay:${(.25+(i*5%9)*.09).toFixed(2)}s}`).join('')}
 @keyframes mt-out{0%{opacity:0;transform:scale(.3)}25%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(80deg) scale(1)}}
