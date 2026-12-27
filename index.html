@@ -1349,8 +1349,8 @@ dinnerRequestView=function(){if(!dinnerRequest.includes('MEALS ALONGSIDE TRAININ
  function close(){panel.hidden=true}
  let keyboardHeight=null;
  const clamp=(n,min,max)=>Math.max(min,Math.min(n,Math.max(min,max)));
- function bounds(){const css=getComputedStyle(document.documentElement),safe=name=>parseFloat(css.getPropertyValue('--rk-safe-'+name))||0;return {width:innerWidth,height:keyboardHeight||innerHeight,top:safe('top'),bottom:safe('bottom'),left:safe('left'),right:safe('right')}}
- function defaultPosition(){const a=app.getBoundingClientRect();return {left:Math.min(innerWidth,a.right)-68-(root.offsetWidth||56),top:Math.max(14,bounds().top+14)}}
+ function bounds(){const css=getComputedStyle(document.documentElement),safe=name=>parseFloat(css.getPropertyValue('--rk-safe-'+name))||0;return {width:document.documentElement.clientWidth||innerWidth,height:keyboardHeight||innerHeight,top:safe('top'),bottom:safe('bottom'),left:safe('left'),right:safe('right')}}
+ function defaultPosition(){const a=app.getBoundingClientRect();return {left:Math.min(bounds().width,a.right)-68-(root.offsetWidth||56),top:Math.max(14,bounds().top+14)}}
  function place(){
   const nav=document.querySelector('.bottom'),size=bounds();
   root.classList.remove('buddy-crowded','buddy-autocompact','buddy-docked');
