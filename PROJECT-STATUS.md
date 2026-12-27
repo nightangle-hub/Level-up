@@ -1,6 +1,6 @@
 # RaiKiba | Shared project status
 
-## Rewards v4, 27 December 2026 (Claude). TEST COPY, not live until Crystal says go
+## Rewards v4, 27 December 2026 (Claude)
 
 - Each reward type has one job. XP brings things: outfits, little friends and scenes (40 in all, last at 11,000 XP). Training days teach Moss tricks (10, one per milestone, `moss-tricks.js`). After ten tricks a milestone gives the next scene early, as before.
 - New art by ChatGPT, drawn for the real Moss: velvet bow, big sunhat, firefly lantern, open storybook, hibiscus garland, cup of kopi, mushroom hat, blossom branch, moonlight crown, and friends Mochi, Puff and Sprig. Little book, straw hat, hair bow and bow tie retired. Nothing covers his face.
