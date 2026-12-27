@@ -2,11 +2,11 @@
 (function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.MossTricks=factory()})(globalThis,function(){
 'use strict';
 const TRICKS=[
- {id:'twirl',name:'Happy wiggle',ms:1800,burst:'leaf'},
+ {id:'twirl',name:'Happy wiggle',ms:1800,burst:''},
  {id:'dance',name:'Little dance',ms:3900,burst:'note'},
- {id:'bounce',name:'Big bounce',ms:1700,burst:'leaf'},
+ {id:'bounce',name:'Big bounce',ms:1700,burst:''},
  {id:'blush',name:'Shy blush',ms:2200,burst:'heart'},
- {id:'roll',name:'Big stretch',ms:2100,burst:'leaf'},
+ {id:'roll',name:'Big stretch',ms:2100,burst:''},
  {id:'sneeze',name:'Flower sneeze',ms:1700,burst:'petal'},
  {id:'peek',name:'Peekaboo',ms:2300,burst:'heart'},
  {id:'fireflies',name:'Firefly call',ms:2800,burst:'glow'},
@@ -29,7 +29,8 @@ function loosen(moss){const inner=moss.querySelector('.moss-in'),body=moss.query
 function tighten(moss){moss.querySelectorAll('.moss-part').forEach(e=>e.remove());moss.classList.remove('is-loose')}
 function play(host,id,still=false){const t=byId.get(id),moss=host?.querySelector?.('.moss');if(!t||!moss)return 0;
  clearTimeout(timers.get(moss));moss.querySelector('.moss-burst')?.remove();delete moss.dataset.trick;tighten(moss);void moss.offsetWidth;
- const burst=document.createElement('span');burst.className='moss-burst b-'+t.burst+(still?' is-still':'');burst.setAttribute('aria-hidden','true');burst.innerHTML='<i></i>'.repeat(9);const go=()=>{if(!moss.isConnected)return;moss.appendChild(burst);if(!still)moss.dataset.trick=id;timers.set(moss,setTimeout(()=>{burst.remove();delete moss.dataset.trick;tighten(moss)},t.ms))};const token=(moss.mossPlay=(moss.mossPlay||0)+1);
+ /* Some tricks are movement only. With Reduce Motion on there is no movement, so those show a few hearts instead. */
+ const kind=t.burst||(still?'heart':''),burst=document.createElement('span');burst.className='moss-burst b-'+kind+(still?' is-still':'');burst.setAttribute('aria-hidden','true');burst.innerHTML='<i></i>'.repeat(kind==='note'?3:kind?9:0);const go=()=>{if(!moss.isConnected)return;moss.appendChild(burst);if(!still)moss.dataset.trick=id;timers.set(moss,setTimeout(()=>{burst.remove();delete moss.dataset.trick;tighten(moss)},t.ms))};const token=(moss.mossPlay=(moss.mossPlay||0)+1);
  if(id==='dance'&&!still&&loaded){loosen(moss);go()}else if(id==='dance'&&!still)Promise.race([preload(),new Promise(r=>setTimeout(r,500,false))]).then(ok=>{if(moss.mossPlay!==token)return;if(ok)loosen(moss);go()});else go();
  return t.ms}
 const S='.moss[data-trick][data-trick]';
@@ -77,18 +78,18 @@ ${S}[data-trick=stars] .moss-in{animation-name:mt-stars;animation-duration:2.7s}
 .moss-burst{position:absolute;inset:-12%;container-type:inline-size;z-index:3;pointer-events:none}.moss-burst i{position:absolute;width:15%;aspect-ratio:1;opacity:0;animation:mt-out 1.5s ease-out both}
 ${spots.map(([x,y],i)=>`.moss-burst i:nth-child(${i+1}){left:${x-4}%;top:${y-4}%;--dx:${Math.round((x-50)*.9)}%;--dy:${Math.round((y-70)*.9)}%;animation-delay:${(.25+(i*5%9)*.09).toFixed(2)}s}`).join('')}
 @keyframes mt-out{0%{opacity:0;transform:scale(.3)}25%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
-/* Leaves and petals are tossed up, then rock from side to side on the way down like real ones. */
+/* Petals are tossed up, then rock from side to side on the way down like real ones. */
 @keyframes mt-flutter{0%{opacity:0;transform:translateY(40%) rotate(var(--r)) scale(.4)}18%{opacity:1}35%{transform:translate(calc(var(--dx)*.7),-70%) rotate(calc(var(--r) + 38deg))}58%{transform:translate(calc(var(--dx)*1.15),-15%) rotate(calc(var(--r) - 24deg))}78%{opacity:1;transform:translate(calc(var(--dx)*.95),55%) rotate(calc(var(--r) + 26deg))}100%{opacity:0;transform:translate(calc(var(--dx)*1.2),130%) rotate(calc(var(--r) - 14deg))}}
 /* Notes stay upright and sway as they rise. */
 @keyframes mt-note{0%{opacity:0;transform:translateY(30%) rotate(-8deg) scale(.5)}16%{opacity:1;transform:translate(0,0) rotate(7deg)}45%{transform:translate(22%,-65%) rotate(-7deg)}75%{opacity:1;transform:translate(-14%,-130%) rotate(7deg)}100%{opacity:0;transform:translate(8%,-185%) rotate(-4deg)}}
-.b-leaf i,.b-petal i,.b-heart i,.b-star i,.b-note i{background:url(assets/companion/bits.webp) 0 0/400% 300% no-repeat}.b-leaf i,.b-petal i{animation-name:mt-flutter;animation-duration:1.55s}
+.b-petal i,.b-heart i,.b-star i,.b-note i{background:url(assets/companion/bits.webp) 0 0/400% 300% no-repeat}.b-petal i{animation-name:mt-flutter;animation-duration:1.55s}
 .moss-burst i:nth-child(1){--r:-35deg}.moss-burst i:nth-child(2){--r:20deg}.moss-burst i:nth-child(3){--r:-10deg}.moss-burst i:nth-child(4){--r:45deg}.moss-burst i:nth-child(5){--r:-50deg}.moss-burst i:nth-child(6){--r:10deg}.moss-burst i:nth-child(7){--r:30deg}.moss-burst i:nth-child(8){--r:-20deg}.moss-burst i:nth-child(9){--r:55deg}
-.b-leaf i:nth-child(4n+1){background-position:0.00% 0%}.b-leaf i:nth-child(4n+2){background-position:33.33% 0%}.b-leaf i:nth-child(4n+3){background-position:100.00% 0%}.b-leaf i:nth-child(4n+4){background-position:66.67% 0%}.b-petal i:nth-child(3n+1){background-position:66.67% 50%}.b-petal i:nth-child(3n+2){background-position:66.67% 50%}.b-petal i:nth-child(3n+3){background-position:100.00% 50%}
+.b-petal i:nth-child(3n+1){background-position:66.67% 50%}.b-petal i:nth-child(3n+2){background-position:66.67% 50%}.b-petal i:nth-child(3n+3){background-position:100.00% 50%}
 .b-heart i{background-position:66.67% 100%}
 .b-star i{background-position:100.00% 100%}
 .b-glow i{width:6%;border-radius:50%;background:#ffe59a;box-shadow:0 0 8px 3px #ffd76699;animation:mt-glow 2.5s ease-in-out both}
 @keyframes mt-glow{0%,100%{opacity:0}20%,70%{opacity:1}45%{opacity:.35;transform:translate(60%,-70%)}80%{transform:translate(-40%,-130%)}}
-.b-puff i{background:#f5f7f6;border-radius:50%;opacity:0;animation-duration:2.4s}.b-note i{width:17%;animation:mt-note 1.7s ease-in-out both}.b-note i:nth-child(n+7){display:none}.b-note i:nth-child(2n+1){background-position:0.00% 100%}.b-note i:nth-child(2n+2){background-position:33.33% 100%}.b-note i:nth-child(1){left:1%;top:42%;animation-delay:0.10s}.b-note i:nth-child(2){left:82%;top:40%;animation-delay:0.52s}.b-note i:nth-child(3){left:11%;top:40%;animation-delay:0.94s}.b-note i:nth-child(4){left:72%;top:38%;animation-delay:1.36s}.b-note i:nth-child(5){left:0%;top:44%;animation-delay:1.78s}.b-note i:nth-child(6){left:83%;top:42%;animation-delay:2.20s}
+.b-puff i{background:#f5f7f6;border-radius:50%;opacity:0;animation-duration:2.4s}.b-note i{width:11%;animation:mt-note 1.8s ease-in-out both}.b-note i:nth-child(1){left:3%;top:36%;animation-delay:.2s;background-position:0% 100%}.b-note i:nth-child(2){left:86%;top:34%;animation-delay:1.1s;background-position:33.33% 100%}.b-note i:nth-child(3){left:6%;top:32%;animation-delay:2s;background-position:0% 100%}#bloomCompanion .b-note i{width:14%}
 .moss-burst.is-still i{animation:mt-still 1.6s ease both}@keyframes mt-still{0%,100%{opacity:0}30%,70%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.moss .moss-burst i{animation:mt-still 1.6s ease both!important}}`;
 if(typeof document!=='undefined')setTimeout(preload,1500);
