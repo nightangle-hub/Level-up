@@ -31,5 +31,7 @@ return '<h2 class="wd-h">My scenes</h2><p class="capture-note">'+have+' of '+ITE
 /* Each place has its own quiet life: a few drifting lights, leaves, petals, snow or glints over the painting. */
 const LIFE={s07:'firefly',r02:'firefly',m06:'firefly',r01:'firefly',s10:'leaf',m03:'leaf',m07:'leaf',s08:'leaf',s11:'snow',s12:'firefly',m09:'petal',s14:'twinkle',r06:'twinkle',r05:'seed',r03:'seed',m08:'seed',s09:'glint',m04:'glint',m02:'glint',r04:'glint'};
 const life=id=>LIFE[id]||'';
-window.MossScenes={ITEMS,life,KEY,choice,setChoice,unlocked,current,next,recordEarned,bg,tall,thumb,apply,html};
+/* The wide painting of the same place, for screens that are wider than tall. Mirrored where its best part would sit behind the cards on the right. */
+const wide=id=>'assets/prizes/'+id+'.webp',MIRROR=new Set(['s07','s14','r05','r03','m04','m02','m09']),mirrored=id=>MIRROR.has(id);
+window.MossScenes={ITEMS,life,KEY,choice,setChoice,unlocked,current,next,recordEarned,bg,tall,wide,mirrored,thumb,apply,html};
 })();

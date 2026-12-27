@@ -319,3 +319,6 @@
 @media (max-width:999px){.app.today-v2 #todayArt{left:0!important;right:0!important;width:100%!important;transform:none!important;-webkit-mask-image:none!important;mask-image:none!important}}
 /* Tablets held upright: the page colour and bottom bar reach both edges too */
 @media (min-width:541px) and (max-width:999px){.app{box-shadow:0 0 0 100vmax var(--bg)}.app .bottom{left:0!important;right:0!important;width:100%!important;max-width:none!important;transform:none!important;padding-left:max(14px,calc(50% - 256px))!important;padding-right:max(14px,calc(50% - 256px))!important}}
+/* Today picture: the tall painting on upright screens, the wide painting of the same place on wide ones */
+.app.today-v2 #todayArt{background-image:var(--tall,none)}
+@media (min-width:1000px) and (min-aspect-ratio:11/10),(orientation:landscape) and (max-height:500px){.app.today-v2 #todayArt{background-image:var(--wide,none);background-position:center 42%!important}.app.today-v2 #todayArt.is-mirrored{transform:scaleX(-1)!important}}
