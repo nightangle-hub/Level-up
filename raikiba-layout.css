@@ -347,3 +347,7 @@
 }
 /* Rewards on a computer: the background preview and scene tiles stay a sensible size */
 @media (min-width:1000px){.app .rw-now{max-width:520px}.app .scenes{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+/* Special days: one painted branch reaching in from the edge */
+.hol{top:246px;right:-22px;width:60%;max-width:330px;aspect-ratio:515/398;background:center top/contain no-repeat}.h-christmas{background-image:url(assets/holidays/christmas.webp)}.h-easter{background-image:url(assets/holidays/easter.webp)}.h-australia{background-image:url(assets/holidays/australia.webp)}.h-footy{background-image:url(assets/holidays/footy.webp)}
+@media (min-width:1000px) and (min-aspect-ratio:11/10),(orientation:landscape) and (max-height:500px){.hol{top:186px;right:auto;left:-20px;width:27%;transform:scaleX(-1)}}
+.scene-sky.has-day{z-index:1}
