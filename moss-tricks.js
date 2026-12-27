@@ -22,8 +22,8 @@ function pick(count,random=Math.random){const have=learned(count);if(!have.lengt
 const timers=new WeakMap(),stopTurn=new WeakMap();
 /* Real turns for a round Moss (moss-turn.js). A small wind up, once all the way round, then a soft settle. */
 const ease=x=>x*x*(3-2*x),FULL=Math.PI*2;
-const TURNS={twirl:{ms:2050,at:t=>t<.14?-.3*ease(t/.14):t<.78?-.3+(FULL+.45)*ease((t-.14)/.64):FULL+.15*(1-ease((t-.78)/.22))},
- dance:{ms:2050,at:t=>.8*Math.sin(t*FULL*1.5)*Math.min(1,t*6,(1-t)*6)}};
+const TURNS={twirl:{ms:2050,at:t=>t<.05?0:t<.17?-.28*ease((t-.05)/.12):t<.76?-.28+(FULL+.38)*ease((t-.17)/.59):t<.9?FULL+.1*(1-ease((t-.76)/.14)):FULL},
+ dance:{ms:2050,at:t=>.8*Math.sin((t-.06)/.86*FULL*1.5)*ease(Math.max(0,Math.min(1,(t-.06)*8,(.92-t)*8)))}};
 function play(host,id,still=false){const t=byId.get(id),moss=host?.querySelector?.('.moss');if(!t||!moss)return 0;
  clearTimeout(timers.get(moss));moss.querySelector('.moss-burst')?.remove();delete moss.dataset.trick;void moss.offsetWidth;
  const burst=document.createElement('span');burst.className='moss-burst b-'+t.burst+(still?' is-still':'');burst.setAttribute('aria-hidden','true');burst.innerHTML='<i></i>'.repeat(9);moss.appendChild(burst);if(!still){moss.dataset.trick=id;stopTurn.get(moss)?.();const turn=globalThis.MossTurn,path=TURNS[id];if(turn&&path)stopTurn.set(moss,turn.play(moss,path.ms,path.at)||(()=>{}))}
