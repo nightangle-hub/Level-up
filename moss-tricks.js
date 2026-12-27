@@ -14,7 +14,7 @@ const TRICKS=[
  {id:'stars',name:'Starlight',ms:3800,burst:'star'}
 ];
 /* Small everyday gestures he always knows, so taps vary from the first day. They are not milestones and are not listed anywhere. */
-const EVERYDAY=[{id:'nod',ms:2400,burst:''},{id:'tilt',ms:2800,burst:''},{id:'blink',ms:2600,burst:''}];
+const EVERYDAY=[{id:'nod',ms:2400,burst:''},{id:'tilt',ms:2800,burst:''},{id:'blink',ms:2600,burst:''},{id:'steps',name:'Little dance',ms:4000,burst:'waltz'}];
 /* Movement and light are separate. Anything without its own look borrows the next one here: a heart, a spark or a note, small and one at a time. Glow, glints and lights were tried and looked alike. */
 const ACCENTS=['m0','m1','m2'];let turn=-1;const accent=()=>ACCENTS[turn=(turn+1)%ACCENTS.length];
 const byId=new Map([...TRICKS,...EVERYDAY].map(t=>[t.id,t]));
@@ -44,6 +44,7 @@ ${S}[data-trick=fireflies]{--t:3.65s}${S}[data-trick=fireflies] .moss-in{animati
 ${S}[data-trick=float]{--t:5.05s}${S}[data-trick=float] .moss-in{animation-name:mt-float;animation-duration:var(--t)}
 ${S}[data-trick=stars]{--t:3.65s}${S}[data-trick=stars] .moss-in{animation-name:mt-stars;animation-duration:var(--t)}
 ${S}[data-trick=tilt]{--t:2.65s}${S}[data-trick=tilt] .moss-in{animation-name:mt-tilt;animation-duration:var(--t)}${S}[data-trick=blink]{--t:2.45s}${S}[data-trick=blink] .moss-in{animation-name:mt-blink;animation-duration:var(--t)}
+${S}[data-trick=steps]{--t:3.85s}${S}[data-trick=steps] .moss-in{animation-name:mt-steps;animation-duration:var(--t);animation-timing-function:ease-in-out}
 ${S}[data-trick=nod]{--t:2.25s}${S}[data-trick=nod] .moss-in{animation-name:mt-nod;animation-duration:var(--t)}
 ${S} .moss-friend{animation-name:mt-friend;animation-duration:var(--t)}@keyframes mt-friend{0%,100%{transform:none}35%{transform:translateY(-1.5%) rotate(2.5deg)}70%{transform:rotate(-2deg)}}
 /* Eyes: closed while he enjoys it, half closed when he is shy. */
@@ -62,6 +63,8 @@ ${S}[data-mood=drowsy]:is([data-trick=dance],[data-trick=roll],[data-trick=float
 /* In, hold, and a longer breath out. The light behind him grows and fades with it. */
 @keyframes mt-float{0%,100%{transform:none}36%{transform:translateY(-1.2%) scale(1.03,1.05)}48%{transform:translateY(-1.2%) scale(1.032,1.052)}88%{transform:scale(1.004,.975)}}
 @keyframes mt-stars{0%,100%{transform:none}30%,74%{transform:translateY(-1%) rotate(-2.6deg) scaleY(1.012)}}
+/* Four side steps, two small hops, then a lean to finish. The whole picture moves; his feet never come apart from him. */
+@keyframes mt-steps{0%,100%{transform:none}7%,31%{transform:translate(-4%,.3%) rotate(-6.5deg)}13%,25%,37%{transform:translateY(-2.4%)}19%,43%{transform:translate(4%,.3%) rotate(6.5deg)}50%{transform:translateY(.6%) scale(1.012,.968)}57%{transform:translateY(-8%) rotate(-4deg)}64%{transform:translateY(.6%) scale(1.012,.968)}71%{transform:translateY(-8%) rotate(4deg)}78%{transform:translateY(.6%) scale(1.012,.97)}85%,93%{transform:translate(2.6%,0) rotate(6deg)}}
 @keyframes mt-tilt{0%,100%{transform:none}30%,68%{transform:rotate(4.2deg) translateY(-.4%)}50%{transform:rotate(4.8deg) translateY(-.5%)}}
 @keyframes mt-blink{0%,100%{transform:none}50%{transform:translateY(.4%) scaleY(.988)}}
 @keyframes mt-nod{0%,100%{transform:none}36%{transform:translateY(.5%) rotate(1.6deg) scaleY(.982)}66%{transform:rotate(-.6deg)}}
@@ -74,16 +77,16 @@ ${S}[data-trick=dance] .moss-sprout{animation:mt-sprout var(--t) ease-in-out bot
 .moss-burst{position:absolute;inset:-12%;z-index:3;pointer-events:none}.moss-burst i{position:absolute;aspect-ratio:1;opacity:0;background:${MOTE};animation:mt-mote calc(var(--t,2.4s)*.62) ease-in-out both}
 ${spots.map(([x,y,w,dx],i)=>`.moss-burst i:nth-child(${i+1}){left:${x}%;top:${y}%;width:calc(${w}%*var(--k,1));--dx:${dx}%;animation-delay:calc(var(--t,2.4s)*${(i*.055).toFixed(3)})}`).join('')}
 @keyframes mt-mote{0%{opacity:0;transform:none}30%{opacity:.9}65%{opacity:.7}100%{opacity:0;transform:translate(var(--dx),-520%)}}
-#bloomCompanion .moss-burst{--k:1.35}
+#bloomCompanion .moss-burst{--k:1.35}#bloomCompanion .moss-burst:is(.b-m0,.b-m1,.b-m2,.b-waltz){--k:2}
 .b-glow i{animation-name:mt-glow}@keyframes mt-glow{0%,100%{opacity:0;transform:none}22%{opacity:.95}45%{opacity:.25;transform:translate(var(--dx),-160%)}70%{opacity:.9;transform:translate(calc(var(--dx)*-.6),-300%)}}
 .b-star i{animation-name:mt-fall}@keyframes mt-fall{0%{opacity:0;transform:translate(var(--dx),-600%)}35%{opacity:.95}100%{opacity:0;transform:translateY(120%)}}
 .moss-burst.b-petal i{width:7%;top:-8%;background:url(assets/companion/bits.webp) 66.67% 50%/400% 300% no-repeat;animation-name:mt-petal}
 ${[[8,0],[72,.12],[34,.2],[90,.3],[18,.36],[58,.42]].map(([x,d],i)=>`.moss-burst.b-petal i:nth-child(${i+1}){left:${x}%;animation-delay:calc(var(--t,2.4s)*${d})}`).join('')}.moss-burst.b-petal i:nth-child(3n){width:5.5%}
 @keyframes mt-petal{0%{opacity:0;transform:rotate(-30deg)}14%{opacity:.95}30%{transform:translate(110%,330%) rotate(28deg)}52%{transform:translate(-10%,650%) rotate(-24deg)}76%{opacity:.9;transform:translate(100%,1010%) rotate(22deg)}100%{opacity:0;transform:translate(40%,1330%) rotate(-10deg)}}
 .moss-burst.b-breath{z-index:-1}.moss-burst.b-breath i{left:-6%;top:-6%;width:112%;background:radial-gradient(closest-side,#f3d28a66,#f3d28a22 62%,#f3d28a00);animation:mt-breath var(--t,2.4s) ease-in-out both}@keyframes mt-breath{0%{opacity:0;transform:scale(.72)}36%,48%{opacity:1;transform:scale(1.04)}90%,100%{opacity:0;transform:scale(.76)}}
-.moss-burst:is(.b-m0,.b-m1,.b-m2,.b-waltz) i{left:4%;top:22%;width:15%;background:url(assets/companion/marks.webp) 0 0/300% 100% no-repeat;animation:mt-mark var(--t,2.4s) ease-in-out both}.moss-burst.b-m1 i{background-position:50% 0}.moss-burst:is(.b-m2,.b-waltz) i{background-position:100% 0}
-.moss-burst.b-waltz i{animation-duration:calc(var(--t,2.4s)*.46);animation-delay:calc(var(--t,2.4s)*.06)}.moss-burst.b-waltz i:nth-child(2){left:81%;top:24%;animation-delay:calc(var(--t,2.4s)*.48)}
-@keyframes mt-mark{0%{opacity:0;transform:translateY(35%)}25%{opacity:1}70%{opacity:.95}100%{opacity:0;transform:translateY(-60%)}}
+.moss-burst:is(.b-m0,.b-m1,.b-m2,.b-waltz) i{left:calc(16% - 17%*var(--k,1));top:12%;width:calc(17%*var(--k,1));background:url(assets/companion/marks-v2.webp) 0 0/300% 100% no-repeat;animation:mt-mark var(--t,2.4s) ease-in-out both}.moss-burst.b-m1 i{background-position:50% 0}.moss-burst:is(.b-m2,.b-waltz) i{background-position:100% 0}
+.moss-burst.b-waltz i{animation-duration:calc(var(--t,2.4s)*.46);animation-delay:calc(var(--t,2.4s)*.06)}.moss-burst.b-waltz i:nth-child(2){left:84%;top:12%;animation-delay:calc(var(--t,2.4s)*.48)}
+@keyframes mt-mark{0%{opacity:0;transform:translateY(24%) scale(.8)}14%{opacity:1;transform:none}76%{opacity:1}100%{opacity:0;transform:translateY(-34%)}}
 .moss-burst.is-still i{animation:mt-still 2s ease both}@keyframes mt-still{0%,100%{opacity:0}30%,70%{opacity:.85}}
 @media(prefers-reduced-motion:reduce){.moss .moss-burst i{animation:mt-still 2s ease both!important}}`;
 return {TRICKS,byId,learned,forMilestone,pick,play,css};
