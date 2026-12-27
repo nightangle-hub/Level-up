@@ -2,16 +2,16 @@
 (function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.MossTricks=factory()})(globalThis,function(){
 'use strict';
 const TRICKS=[
- {id:'twirl',name:'Happy wiggle',ms:2600,burst:''},
- {id:'dance',name:'Little dance',ms:5400,burst:'light'},
- {id:'bounce',name:'Big bounce',ms:2400,burst:''},
- {id:'blush',name:'Shy blush',ms:3000,burst:''},
- {id:'roll',name:'Big stretch',ms:3200,burst:''},
- {id:'sneeze',name:'Flower sneeze',ms:2800,burst:'petal'},
- {id:'peek',name:'Peekaboo',ms:3200,burst:''},
+ {id:'twirl',name:'Settling leaves',ms:2600,burst:''},
+ {id:'dance',name:'Slow waltz',ms:5400,burst:'light'},
+ {id:'bounce',name:'Light leap',ms:2400,burst:''},
+ {id:'blush',name:'Quiet glance',ms:3000,burst:''},
+ {id:'roll',name:'Long stretch',ms:3200,burst:''},
+ {id:'sneeze',name:'Cherry blossom',ms:4200,burst:'petal'},
+ {id:'peek',name:'Hidden in moss',ms:3200,burst:''},
  {id:'fireflies',name:'Firefly call',ms:3800,burst:'glow'},
- {id:'float',name:'Cloud float',ms:4000,burst:'mist'},
- {id:'stars',name:'Star shower',ms:3800,burst:'star'}
+ {id:'float',name:'Deep breath',ms:5200,burst:'breath'},
+ {id:'stars',name:'Starlight',ms:3800,burst:'star'}
 ];
 /* Not a trick he learns: a slow nod, for people who have not reached a milestone yet. */
 const NOD={id:'nod',ms:2400,burst:'light'};
@@ -32,7 +32,7 @@ function tighten(moss){moss.querySelectorAll('.moss-part').forEach(e=>e.remove()
 function play(host,id,still=false){const t=byId.get(id),moss=host?.querySelector?.('.moss');if(!t||!moss)return 0;
  clearTimeout(timers.get(moss));moss.querySelector('.moss-burst')?.remove();delete moss.dataset.trick;tighten(moss);void moss.offsetWidth;
  /* Some tricks are movement only. With Reduce Motion on there is no movement, so those show a little light instead. */
- const kind=t.burst||(still?'light':''),burst=document.createElement('span');burst.className='moss-burst b-'+kind+(still?' is-still':'');burst.setAttribute('aria-hidden','true');burst.innerHTML='<i></i>'.repeat({light:6,glow:7,star:7,petal:3,mist:3}[kind]||0);const go=()=>{if(!moss.isConnected)return;moss.appendChild(burst);if(!still)moss.dataset.trick=id;timers.set(moss,setTimeout(()=>{burst.remove();delete moss.dataset.trick;tighten(moss)},t.ms))};const token=(moss.mossPlay=(moss.mossPlay||0)+1);
+ const kind=t.burst||(still?'light':''),burst=document.createElement('span');burst.className='moss-burst b-'+kind+(still?' is-still':'');burst.setAttribute('aria-hidden','true');burst.innerHTML='<i></i>'.repeat({light:6,glow:7,star:7,petal:6,breath:1}[kind]||0);const go=()=>{if(!moss.isConnected)return;moss.appendChild(burst);if(!still)moss.dataset.trick=id;timers.set(moss,setTimeout(()=>{burst.remove();delete moss.dataset.trick;tighten(moss)},t.ms))};const token=(moss.mossPlay=(moss.mossPlay||0)+1);
  if(id==='dance'&&!still&&loaded){loosen(moss);go()}else if(id==='dance'&&!still)Promise.race([preload(),new Promise(r=>setTimeout(r,500,false))]).then(ok=>{if(moss.mossPlay!==token)return;if(ok)loosen(moss);go()});else go();
  return t.ms}
 const S='.moss[data-trick][data-trick]';
@@ -46,10 +46,10 @@ ${S}[data-trick=dance]{--t:5.25s}${S}[data-trick=dance] .moss-in{animation-name:
 ${S}[data-trick=bounce]{--t:2.25s}${S}[data-trick=bounce] .moss-in{animation-name:mt-bounce;animation-duration:var(--t)}
 ${S}[data-trick=blush]{--t:2.85s}${S}[data-trick=blush] .moss-in{animation-name:mt-blush;animation-duration:var(--t)}
 ${S}[data-trick=roll]{--t:3.05s}${S}[data-trick=roll] .moss-in{animation-name:mt-roll;animation-duration:var(--t)}
-${S}[data-trick=sneeze]{--t:2.65s}${S}[data-trick=sneeze] .moss-in{animation-name:mt-sneeze;animation-duration:var(--t)}
+${S}[data-trick=sneeze]{--t:4.05s}${S}[data-trick=sneeze] .moss-in{animation-name:mt-sneeze;animation-duration:var(--t)}
 ${S}[data-trick=peek]{--t:3.05s}${S}[data-trick=peek] .moss-in{animation-name:mt-peek;animation-duration:var(--t)}
 ${S}[data-trick=fireflies]{--t:3.65s}${S}[data-trick=fireflies] .moss-in{animation-name:mt-fireflies;animation-duration:var(--t)}
-${S}[data-trick=float]{--t:3.85s}${S}[data-trick=float] .moss-in{animation-name:mt-float;animation-duration:var(--t)}
+${S}[data-trick=float]{--t:5.05s}${S}[data-trick=float] .moss-in{animation-name:mt-float;animation-duration:var(--t)}
 ${S}[data-trick=stars]{--t:3.65s}${S}[data-trick=stars] .moss-in{animation-name:mt-stars;animation-duration:var(--t)}
 ${S}[data-trick=nod]{--t:2.25s}${S}[data-trick=nod] .moss-in{animation-name:mt-nod;animation-duration:var(--t)}
 ${S} .moss-friend{animation-name:mt-friend;animation-duration:var(--t)}@keyframes mt-friend{0%,100%{transform:none}35%{transform:translateY(-1.5%) rotate(2.5deg)}70%{transform:rotate(-2deg)}}
@@ -62,10 +62,12 @@ ${S}:is([data-trick=dance],[data-trick=roll],[data-trick=float],[data-trick=peek
 @keyframes mt-bounce{0%,100%{transform:none}20%{transform:translateY(.6%) scale(1.012,.97)}46%{transform:translateY(-10%) scale(.995,1.012)}56%{transform:translateY(-10.4%)}76%{transform:translateY(.5%) scale(1.01,.978)}}
 @keyframes mt-blush{0%,100%{transform:none}28%,72%{transform:translateX(-1.6%) rotate(-4.5deg) scale(.985)}50%{transform:translateX(-1.9%) rotate(-5.2deg) scale(.983)}}
 @keyframes mt-roll{0%,100%{transform:none}14%{transform:scale(1.01,.98)}44%{transform:scale(.982,1.055)}60%{transform:scale(.982,1.06) rotate(1.5deg)}82%{transform:scale(1.006,.988)}}
-@keyframes mt-sneeze{0%,100%{transform:none}32%{transform:rotate(-3deg) scaleY(1.018)}42%{transform:rotate(-3.4deg) scaleY(1.02)}54%{transform:rotate(3.6deg) scaleY(.982)}74%{transform:rotate(1deg)}}
+/* He looks up and watches the petals come down. */
+@keyframes mt-sneeze{0%,100%{transform:none}22%{transform:rotate(-3.4deg) scaleY(1.012)}50%{transform:rotate(-1deg) scaleY(1.01)}78%{transform:rotate(3deg) scaleY(1.008)}}
 @keyframes mt-peek{0%,100%{transform:none}30%,58%{transform:translateY(1%) scale(1.02,.88)}78%{transform:scale(.995,1.012)}}
 @keyframes mt-fireflies{0%,100%{transform:none}25%{transform:rotate(-2deg)}50%{transform:rotate(2.2deg)}75%{transform:rotate(-1.4deg)}}
-@keyframes mt-float{0%,100%{transform:none}30%{transform:translateY(-7%) rotate(-1.4deg)}52%{transform:translateY(-8.5%) rotate(1.2deg)}74%{transform:translateY(-6.5%) rotate(-.8deg)}}
+/* In, hold, and a longer breath out. The light behind him grows and fades with it. */
+@keyframes mt-float{0%,100%{transform:none}36%{transform:translateY(-1.2%) scale(1.03,1.05)}48%{transform:translateY(-1.2%) scale(1.032,1.052)}88%{transform:scale(1.004,.975)}}
 @keyframes mt-stars{0%,100%{transform:none}30%,74%{transform:translateY(-1%) rotate(-2.6deg) scaleY(1.012)}}
 @keyframes mt-nod{0%,100%{transform:none}36%{transform:translateY(.5%) rotate(1.6deg) scaleY(.982)}66%{transform:rotate(-.6deg)}}
 /* The dance is a slow waltz: sway and lift one foot, sway and lift the other, rise together, then a small bow. */
@@ -81,11 +83,13 @@ ${S}[data-trick=dance] .p-footL{animation:mt-footL var(--t) ease-in-out both}${S
 .moss-burst{position:absolute;inset:-12%;z-index:3;pointer-events:none}.moss-burst i{position:absolute;aspect-ratio:1;opacity:0;background:${MOTE};animation:mt-mote calc(var(--t,2.4s)*.62) ease-in-out both}
 ${spots.map(([x,y,w,dx],i)=>`.moss-burst i:nth-child(${i+1}){left:${x}%;top:${y}%;width:${w}%;--dx:${dx}%;animation-delay:calc(var(--t,2.4s)*${(i*.055).toFixed(3)})}`).join('')}
 @keyframes mt-mote{0%{opacity:0;transform:none}30%{opacity:.9}65%{opacity:.7}100%{opacity:0;transform:translate(var(--dx),-520%)}}
-#bloomCompanion .moss-burst i{scale:1.35}
+#bloomCompanion .moss-burst i{scale:1.35}#bloomCompanion .b-breath i{scale:1}
 .b-glow i{animation-name:mt-glow}@keyframes mt-glow{0%,100%{opacity:0;transform:none}22%{opacity:.95}45%{opacity:.25;transform:translate(var(--dx),-160%)}70%{opacity:.9;transform:translate(calc(var(--dx)*-.6),-300%)}}
 .b-star i{animation-name:mt-fall}@keyframes mt-fall{0%{opacity:0;transform:translate(var(--dx),-600%)}35%{opacity:.95}100%{opacity:0;transform:translateY(120%)}}
-.moss-burst.b-petal i{width:8%;background:url(assets/companion/bits.webp) 66.67% 50%/400% 300% no-repeat;animation-name:mt-petal}@keyframes mt-petal{0%{opacity:0;transform:rotate(-20deg)}20%{opacity:.9}45%{transform:translate(120%,-90%) rotate(25deg)}72%{opacity:.8;transform:translate(260%,40%) rotate(-12deg)}100%{opacity:0;transform:translate(360%,210%) rotate(18deg)}}
-.moss-burst.b-mist i{width:62%;aspect-ratio:3.4;top:74%;background:radial-gradient(closest-side,#f4f7f4aa,#f4f7f400);animation-name:mt-mist}.moss-burst.b-mist i:nth-child(1){left:-4%}.moss-burst.b-mist i:nth-child(2){left:40%}.moss-burst.b-mist i:nth-child(3){left:18%;top:80%}@keyframes mt-mist{0%{opacity:0;transform:none}35%,60%{opacity:.8}100%{opacity:0;transform:translateX(9%)}}
+.moss-burst.b-petal i{width:7%;top:-8%;background:url(assets/companion/bits.webp) 66.67% 50%/400% 300% no-repeat;animation-name:mt-petal}
+${[[8,0],[72,.12],[34,.2],[90,.3],[18,.36],[58,.42]].map(([x,d],i)=>`.moss-burst.b-petal i:nth-child(${i+1}){left:${x}%;animation-delay:calc(var(--t,2.4s)*${d})}`).join('')}.moss-burst.b-petal i:nth-child(3n){width:5.5%}
+@keyframes mt-petal{0%{opacity:0;transform:rotate(-30deg)}14%{opacity:.95}30%{transform:translate(110%,330%) rotate(28deg)}52%{transform:translate(-10%,650%) rotate(-24deg)}76%{opacity:.9;transform:translate(100%,1010%) rotate(22deg)}100%{opacity:0;transform:translate(40%,1330%) rotate(-10deg)}}
+.moss[data-trick]{isolation:isolate}.moss-burst.b-breath{z-index:-1}.moss-burst.b-breath i{left:-6%;top:-6%;width:112%;background:radial-gradient(closest-side,#f3d28a66,#f3d28a22 62%,#f3d28a00);animation:mt-breath var(--t,2.4s) ease-in-out both}@keyframes mt-breath{0%{opacity:0;transform:scale(.72)}36%,48%{opacity:1;transform:scale(1.04)}90%,100%{opacity:0;transform:scale(.76)}}
 .moss-burst.is-still i{animation:mt-still 2s ease both}@keyframes mt-still{0%,100%{opacity:0}30%,70%{opacity:.85}}
 @media(prefers-reduced-motion:reduce){.moss .moss-burst i{animation:mt-still 2s ease both!important}}`;
 if(typeof document!=='undefined')setTimeout(preload,1500);
