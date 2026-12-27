@@ -1379,11 +1379,11 @@ dinnerRequestView=function(){if(!dinnerRequest.includes('MEALS ALONGSIDE TRAININ
  function apply(){root.classList.toggle('buddy-dark',app.classList.contains('dark'));root.hidden=prefs.hidden;root.classList.toggle('buddy-mini',prefs.mini);root.classList.toggle('buddy-still',!prefs.motion||reduce.matches);motion.checked=prefs.motion;handle.setAttribute('aria-label',prefs.mini?'Restore companion':'Pet companion; hold for controls. Drag to play, release to keep its position.');updateFace();place()}
  function show(){prefs.hidden=false;prefs.mini=false;persist();apply();handle.focus()}
  function pet(){close();wakeUntil=Date.now()+10000;updateFace();
-   /* Every tap plays one of the tricks he has learned, or a slow nod before the first one. */
-   const trick=MossTricks.pick(window.mossTricks());
-   MossTricks.play(root,trick?trick.id:'nod',!window.mossMotion());setTimeout(updateFace,10100)}
+   /* One meaning each. Tap: hello (nod, heart). Tap again soon: the newest trick he has learned. */
+   MossTricks.play(root,MossTricks.reply(window.mossTricks()).id,!window.mossMotion());setTimeout(updateFace,10100)}
  handle.addEventListener('click',()=>{if(suppressClick){suppressClick=false;return}if(prefs.mini){prefs.mini=false;persist();apply();return}pet()});
- let hopTimer;document.addEventListener('raikiba-moss-happy',()=>{if(prefs.hidden||prefs.mini)return;happyUntil=Date.now()+2200;updateFace();root.classList.remove('buddy-celebrate');void root.offsetWidth;root.classList.add('buddy-celebrate');clearTimeout(hopTimer);hopTimer=setTimeout(()=>{root.classList.remove('buddy-celebrate');updateFace()},2250)});
+ /* Something was just logged: he winks, with a spark. A finished workout gets the little dance on its own page. */
+ document.addEventListener('raikiba-moss-happy',()=>{if(prefs.hidden||prefs.mini)return;wakeUntil=Math.max(wakeUntil,Date.now()+4000);updateFace();MossTricks.play(root,'wink',!window.mossMotion());setTimeout(updateFace,4100)});
  function openControls(){show();panel.hidden=false;place();panel.querySelector('button').focus()}
  document.addEventListener('levelup-companion-controls',openControls);
  handle.addEventListener('contextmenu',e=>{e.preventDefault();openControls()});
@@ -1462,7 +1462,7 @@ function actualWorkoutSummary(id){
  const entries=(state.trainingLogs||[]).filter(e=>!e.voided&&e.workoutId===id),sets=entries.filter(e=>e.kind==='set'),session=entries.find(e=>e.kind==='session');
  const full=session&&!session.partial&&new Set(sets.map(e=>C.norm(e.exercise))).size>=3,celebrate=full&&celebrationWorkoutId===id,reveal=!!session&&revealedWorkoutId===id;
  const counted=campCountPanel(id),learned=session&&counted.includes('camp-learned')?counted:'';
- if(celebrate){celebrationWorkoutId=null;momentId=id;const trick=learned.match(/data-moss-trick="(\w+)"/)?.[1];if(trick)setTimeout(()=>{const spot=content.querySelector('.finish-moss');if(spot)MossTricks.play(spot,trick,!window.mossMotion())},2000)}
+ if(celebrate){celebrationWorkoutId=null;momentId=id;const trick=learned.match(/data-moss-trick="(\w+)"/)?.[1];setTimeout(()=>{const spot=content.querySelector('.finish-moss');if(spot)MossTricks.play(spot,trick||'steps',!window.mossMotion())},2000)}
  const fanfare=celebrate?`<div class="workout-fanfare" aria-hidden="true">${Array.from({length:8},(_,i)=>`<i style="--n:${i};--x:${[-120,96,-64,128,-140,70,-90,110][i]}px"></i>`).join('')}</div>`:'';
  const title=session?(full?'Mission complete':'Workout saved'):'Review your workout';
  return `<div class="workout-summary-screen ${celebrate?'workout-celebration':''}">${header(title,session?trainingSessionName(session):'Only recorded sets count.')}${fanfare}${full&&momentId===id?finishMoment():''}${learned}${session?`<p class="capture-note">${full?'Full exercise XP earned.':'Your completed sets are saved. Continue at your own pace.'}</p>`:''}

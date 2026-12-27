@@ -13,15 +13,16 @@ const TRICKS=[
  {id:'float',name:'Deep breath',ms:5200,burst:'breath'},
  {id:'stars',name:'Starlight',ms:3800,burst:'star'}
 ];
-/* Small everyday gestures he always knows, so taps vary from the first day. They are not milestones and are not listed anywhere. */
+/* Small everyday gestures he always knows, one for each occasion: nod when tapped, wink when something is logged, little dance when a workout is finished. They are not milestones and are not listed anywhere. */
 const EVERYDAY=[{id:'nod',ms:2600,burst:'m0'},{id:'wink',ms:2400,burst:'m1'},{id:'steps',name:'Little dance',ms:4000,burst:'waltz'}];
 /* Each symbol belongs to one thing: heart = nod, spark = wink, note = dancing. Other movements have none, unless they have a look of their own (petals, fireflies, starlight, breath). */
 const byId=new Map([...TRICKS,...EVERYDAY].map(t=>[t.id,t]));
 /* Milestones are earned in order, so the number earned is the number of tricks learned. */
 const learned=count=>TRICKS.slice(0,Math.max(0,count));
 const forMilestone=index=>TRICKS[index]||null;
-let last='';
-function pick(count,random=Math.random){const pool=[...learned(count),...EVERYDAY].filter(t=>t.id!==last),t=pool[Math.floor(random()*pool.length)%pool.length];last=t.id;return t}
+/* What a tap means. The first is always hello; another within six seconds asks for his newest trick; then hello again. */
+let hello=0;
+function reply(count,now=Date.now()){const again=now-hello<6000&&now>=hello;hello=again?0:now;return again?learned(count).at(-1)||byId.get('steps'):byId.get('nod')}
 const timers=new WeakMap();
 function play(host,id,still=false){const t=byId.get(id),moss=host?.querySelector?.('.moss');if(!t||!moss)return 0;
  clearTimeout(timers.get(moss));moss.querySelector('.moss-burst')?.remove();delete moss.dataset.trick;void moss.offsetWidth;
@@ -92,5 +93,5 @@ ${[[8,0],[72,.12],[34,.2],[90,.3],[18,.36],[58,.42]].map(([x,d],i)=>`.moss-burst
 @keyframes mt-mark{0%{opacity:0;transform:translateY(24%) scale(.8)}14%{opacity:1;transform:none}76%{opacity:1}100%{opacity:0;transform:translateY(-34%)}}
 .moss-burst.is-still i{animation:mt-still 2s ease both}@keyframes mt-still{0%,100%{opacity:0}30%,70%{opacity:.85}}
 @media(prefers-reduced-motion:reduce){.moss .moss-burst i{animation:mt-still 2s ease both!important}}`;
-return {TRICKS,byId,learned,forMilestone,pick,play,css};
+return {TRICKS,byId,learned,forMilestone,reply,play,css};
 });
