@@ -315,3 +315,7 @@
 /* Easier taps: these two sat under the 44px finger size */
 .app .review-records button[data-view^="training-edit-"]{min-width:44px}
 .app .recipe-tag-row button{min-height:44px}
+/* Today picture: always the full width of the screen, on any phone or tablet, and after turning it */
+@media (max-width:999px){.app.today-v2 #todayArt{left:0!important;right:0!important;width:100%!important;transform:none!important;-webkit-mask-image:none!important;mask-image:none!important}}
+/* Tablets held upright: the page colour and bottom bar reach both edges too */
+@media (min-width:541px) and (max-width:999px){.app{box-shadow:0 0 0 100vmax var(--bg)}.app .bottom{left:0!important;right:0!important;width:100%!important;max-width:none!important;transform:none!important;padding-left:max(14px,calc(50% - 256px))!important;padding-right:max(14px,calc(50% - 256px))!important}}
