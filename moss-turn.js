@@ -20,7 +20,7 @@ const mean=(v,y,n,on)=>{let t=0,c=0;for(let q=Math.max(0,y-n);q<=Math.min(v.leng
 function calm(e,n){const on=q=>e.r[q]-e.l[q]>1,h=e.r.length;e.m=new Float32Array(h);e.s=new Float32Array(h);for(let y=0;y<h;y++)if(on(y)){const a=mean(e.l,y,n,on),b=mean(e.r,y,n,on);e.m[y]=(a+b)/2;e.s[y]=(b-a)/2}return e}
 const clampAngle=a=>a-TAU*Math.floor((a+Math.PI)/TAU),smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)},RAD=Math.PI/180;
 /* A picture only shows his sides squashed thin, so each layer becomes one long strip that goes all the way round: front picture, side, back, side. Every part is taken from the middle of a picture, where nothing is squashed. */
-const N=900,PAD=.16;
+const N=900,PAD=.16,TALL=.2;
 function strip(f,b,fr,br){const w=f.width,h=f.height,o=new Uint8ClampedArray(N*h*4),views=[[f,0,fr],[b,Math.PI/2,br],[b,-Math.PI/2,br],[b,Math.PI,br]];
  for(let i=0;i<N;i++){const a=(i+.5)/N*TAU-Math.PI,A=Math.abs(a),wf=1-smooth(50*RAD,60*RAD,A),wb=smooth(122*RAD,138*RAD,A),ws=(1-wf)*(1-wb),W4=[wf,a>0?ws:0,a>0?0:ws,wb];
   for(let v=0;v<4;v++){const g=W4[v];if(g<.004)continue;const [img,c,e]=views[v],D=img.data,sn=Math.sin(clampAngle(a-c));
@@ -54,11 +54,11 @@ function build(moss,size){const w=size,h=Math.round(size*H/W),u=w/W,pics=new Map
  const rings=[...is('ring'),...is('dome')].map(n=>{const o=HOW[n],raw=sheet(w,h,x=>put(x,o.own?own[o.own]:get(n))),e=rows(raw),wide0=Math.max(...e.r,...e.l.map(v=>-v)),bend=o.bend*u,f=level(raw,bend,wide0),b=o.half?half(f,o.half,o.cut&&o.cut*u,o.plug&&Math.round(o.plug*u)):f,solid=o.k==='dome',rf=calm(rows(f),6),rb=calm(rows(b),6);let rad,edge,wide=wide0;
   if(solid){rad=rf.s;edge=rf.r.map((v,y)=>(v-rf.l[y])/2)}
   else{const ys=[];for(let y=0;y<h;y++)if(rb.r[y]-rb.l[y]>1)ys.push(y);const at=Math.round((ys[0]+ys[ys.length-1])/2+bend*.6);wide=Math.max(wide0*.9,(round[Math.max(0,Math.min(h-1,at))]||wide0)*(bend<0?1.02:.96));rad=rf.r.map((v,y)=>v-rf.l[y]>1?wide:0);for(const q of [rf,rb])for(let y=0;y<h;y++)if(q.r[y]-q.l[y]>1){q.r[y]=wide0;q.l[y]=-wide0;q.m[y]=0;q.s[y]=wide0*.985}}
-  return {solid,bend,settle:o.settle||1,cut:o.cut&&o.cut*u,hug:bend<0&&!solid?round:null,wide,wide0,rad,edge,strip:strip(f,b,rf,rb)}});
+  return {solid,bend,settle:o.settle||1,cut:o.cut&&o.cut*u,hug:bend<0&&!solid?round:null,wide,wide0,rad,edge,strip:Object.assign(strip(f,b,rf,rb),{plainTop:!!o.own})}});
  const held=is('held').map(n=>{const o=HOW[n],c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');put(x,get(n));const e=rows(x.getImageData(0,0,w,h)),lo=Math.min(...e.l),hi=Math.max(...e.r),rad=R*(o.r||1.02);return {thin:o.thin||.5,c,mid:(lo+hi)/2,at:Math.asin(Math.max(-1,Math.min(1,(lo+hi)/2/rad))),rad}});
  if(get('hands')&&held.length){const c=document.createElement('canvas');c.width=w;c.height=h;put(c.getContext('2d'),get('hands'));held.push({paws:true,thin:.7,c,mid:0,at:0,rad:R*.98})}
  const still=document.createElement('canvas');still.width=w;still.height=h;{const x=still.getContext('2d');put(x,get('cat_back'));for(const i of moss.querySelectorAll('.moss-in .moss-l:not(.moss-back) img'))if(ok(i))put(x,i)}
- return {w,h,ball,rings,held,still,sprout:get('sprout')}}
+ return {w,h,ball,rings,held,still,round,my,R,top,bottom,sprout:get('sprout')}}
 function flat(x,img,cx,scale,m){x.save();x.translate(cx,0);x.scale(scale,1);x.drawImage(img,-m.w/2,0,m.w,m.h);x.restore()}
 function ears(x,m,turn,near){for(const side of [-1,1]){const a=turn+side*Math.PI/2,s=Math.sin(a),z=Math.cos(a);if((z>.001)!==near)continue;const root=m.w*.262,out=m.w*.21;
   /* Out to the side he shows the whole ear; pointing at you or away it is short. */
@@ -76,10 +76,28 @@ function body(ctx,m,turn){const rings=m.rings.map(p=>loosen(p,turn));const layer
  carry(ctx,m,turn,false);paint(rings.filter(p=>p.solid),true);ears(ctx,m,turn,false);feet(ctx,m,turn);paint([m.ball],false);
  if(m.sprout){const c=Math.cos(turn);flat(ctx,m.sprout,m.w/2,(c<0?-1:1)*Math.max(.4,Math.abs(c)),m)}
  ears(ctx,m,turn,true);paint(rings,false);carry(ctx,m,turn,true)}
+/* ---- Head over heels. Every layer becomes a cloud of coloured points on a round shape, which is tipped forward and painted nearest first. ---- */
+function cloud(m){const X=[],Y=[],Z=[],C=[],w=m.w,u=w/W,h=m.h,ballAt=y=>m.round[Math.max(0,Math.min(h-1,Math.round(y)))]||0,first=m.round.findIndex(v=>v>0),last=h-1-[...m.round].reverse().findIndex(v=>v>0);
+ const ring=(T,row,y,r,bend,grow,wide)=>{const n=Math.max(8,Math.ceil(TAU*r/.8)),low=T===m.ball.strip&&row>500*u?500*u-Math.min(20*u,(row-500*u)*.4):T.plainTop&&r<36*u?74*u:row,bare=T.plainTop&&r>=36*u&&row<112*u,k=Math.max(0,Math.min(h-1,Math.round(low)))*N;for(let i=0;i<n;i++){const a=i/n*TAU-Math.PI,q=(k+(bare?Math.round(N*.625):T.plainTop&&r<36*u?N>>1:Math.min(N-1,Math.floor((a+Math.PI)/TAU*N))))*4,al=T[q+3];if(al<140)continue;const sn=Math.sin(a),yy=y+(wide?bend*Math.pow(sn*r/wide,2):0),rr=grow?grow(yy,r,row):r,g=255/al;
+  X.push(rr*sn);Y.push(yy-m.my);Z.push(rr*Math.cos(a));C.push(Math.min(255,T[q]*g)|Math.min(255,T[q+1]*g)<<8|Math.min(255,T[q+2]*g)<<16)}};
+ /* rows close enough together that no gaps show, and a cap of fur over the flat ends */
+ const solid=(T,rad,a,b,bend,grow,capTop,capEnd,wide)=>{for(let y=a;y<b;y++){const r0=rad[y],r1=rad[y+1]||r0,steps=Math.max(1,Math.ceil(Math.hypot(1,r1-r0)/.8));for(let i=0;i<steps;i++){const t=i/steps;ring(T,y+t,y+t,r0+(r1-r0)*t,bend,grow,wide)}}
+  if(capTop)for(let r=rad[a];r>0;r-=.8)ring(T,a+3+Math.min(26,(rad[a]-r)*.5),a-(1-r/rad[a])*3,r,0);if(capEnd)for(let r=rad[b];r>0;r-=.8)ring(T,b-8-Math.min(30,(rad[b]-r)*.5),b+(1-r/rad[b])*3,r,0)};
+ solid(m.ball.strip,m.ball.rad,first,last,0,null,true,true);const split=X.length;
+ for(const p of m.rings){const f=p.rad.findIndex(v=>v>1);let l=p.rad.length-1;while(l>f&&!(p.rad[l]>1))l--;solid(p.strip,p.rad,f,l,p.bend*p.settle,p.solid?(y,r)=>Math.max(r,ballAt(y)+2):(y,r,row)=>p.cut&&row>p.cut?p.wide*.3+ballAt(Math.min(y,last-24))*.7+4:ballAt(y)+3,!!p.solid,false,p.wide)}
+ return {split,X:Float32Array.from(X),Y:Float32Array.from(Y),Z:Float32Array.from(Z),C:Uint32Array.from(C)}}
+function tumble(ctx,m,turn){const P=m.cloud||(m.cloud=cloud(m)),w=m.w,U=Math.round(m.h*TALL),h=m.h+2*U,M=Math.round(w*PAD),W2=w+2*M,cs=Math.cos(turn),sn=Math.sin(turn),out=new ImageData(W2,h),px=new Uint32Array(out.data.buffer),zb=new Float32Array(W2*h).fill(-1e9),cx=M+w/2,cy=U+m.my,R=m.R,{X,Y,Z,C,split}=P;
+ for(let i=0;i<X.length;i++){const z=Z[i]*cs-Y[i]*sn;if(i<split&&z<-2)continue;const sx=(cx+X[i])|0,sy=(cy+Y[i]*cs+Z[i]*sn)|0;if(sx<0||sy<0||sx>=W2-1||sy>=h-1)continue;const e=1-Math.max(0,Math.min(1,z/R)),lit=1-(i<split?.24:.1)*e*e*e,c=C[i],v=0xff000000|((c>>16&255)*lit)<<16|((c>>8&255)*lit)<<8|(c&255)*lit;
+  for(let k=0;k<4;k++){const o=(sy+(k>>1))*W2+sx+(k&1),zz=z-(k?.6:0);if(zz>zb[o]){zb[o]=zz;px[o]=v}}}
+ /* Flat little bits (ears, sprout, feet, cup) ride along on the body: on top when they are on your side, behind when they are not. */
+ const bit=(img,yAt,zAt,thin,near,deep)=>{const y=yAt*cs+zAt*sn,z=zAt*cs-yAt*sn;if((z>-.02*R)!==near)return;const s=(cs<0?-1:1)*Math.max(thin,Math.abs(cs)+(deep||0)*Math.abs(sn));ctx.save();ctx.translate(M,U+m.my+y);ctx.scale(1,s);ctx.drawImage(img,0,-m.my-yAt,w,m.h);ctx.restore()},u=w/W;
+ const bits=near=>{bit(own.ears,-105*u,0,.35,near);bit(own.feet,m.bottom-m.my-8*u,20*u,.5,near,1.75);if(m.sprout&&!m.rings.some(p=>p.solid))bit(m.sprout,m.top-m.my,0,.45,near);for(const t of m.held)if(t.at===0||!t.paws){const top=t.rad<R*.6;bit(t.c,top?m.top-m.my+12*u:95*u,top?t.rad:R*1.02,t.paws?.6:t.thin,near)}};
+ ctx.clearRect(0,0,W2,h);bits(false);const layer=tumble.c||(tumble.c=document.createElement('canvas'));layer.width=W2;layer.height=h;layer.getContext('2d').putImageData(out,0,0);ctx.drawImage(layer,0,0);bits(true)}
+function drawRoll(ctx,m,turn,k){const U=Math.round(m.h*TALL),M=Math.round(m.w*PAD);if(k>=1)return tumble(ctx,m,turn);const t=drawRoll.t||(drawRoll.t=document.createElement('canvas'));t.width=m.w+2*M;t.height=m.h+2*U;ctx.clearRect(0,0,t.width,t.height);if(k<=0){ctx.drawImage(m.still,M,U);return}tumble(t.getContext('2d'),m,turn);ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=1-k;ctx.drawImage(m.still,M,U);ctx.globalAlpha=k;ctx.drawImage(t,0,0);ctx.restore()}
 /* path: seconds in, angle out. */
-function play(moss,ms,path){const inner=moss.querySelector('.moss-in');if(!inner||!ready())return null;let m;
+function play(moss,ms,path,roll){const inner=moss.querySelector('.moss-in');if(!inner||!ready())return null;let m;
  const css=inner.getBoundingClientRect().width||150,size=Math.max(160,Math.min(330,Math.round(css*Math.min(2.5,window.devicePixelRatio||1))));const key=size+[...inner.querySelectorAll('.moss-l img')].map(i=>i.src.split('/').pop()).join();try{m=play.key===key?play.m:build(moss,size)}catch{return null}play.key=key;play.m=m;
- const c=document.createElement('canvas');c.className='moss-turn';c.width=m.w+2*Math.round(m.w*PAD);c.height=m.h;c.setAttribute('aria-hidden','true');const x=c.getContext('2d');draw(x,m,0,0);inner.appendChild(c);moss.classList.add('is-turning');
- let id=0,done=false;const t0=performance.now(),stop=()=>{if(done)return;done=true;cancelAnimationFrame(id);c.remove();moss.classList.remove('is-turning')},tick=now=>{if(done)return;const t=now-t0;if(t>=ms||!c.isConnected)return stop();{const q=t/ms;draw(x,m,path(q),Math.min(smooth(0,.07,q),smooth(0,.1,1-q)))}id=requestAnimationFrame(tick)};id=requestAnimationFrame(tick);return stop}
-return {load,ready,build,draw,play,css:'.moss-turn{position:absolute;top:0;left:-16%;width:132%;height:100%;max-width:none}.moss.is-turning .moss-in>.moss-l,.moss.is-turning .moss-in>.moss-fx{visibility:hidden}'};
+ const c=document.createElement('canvas');c.className='moss-turn'+(roll?' is-roll':'');const paint=roll?drawRoll:draw;c.width=m.w+2*Math.round(m.w*PAD);c.height=m.h+(roll?2*Math.round(m.h*TALL):0);c.setAttribute('aria-hidden','true');const x=c.getContext('2d');paint(x,m,0,0);inner.appendChild(c);moss.classList.add('is-turning');
+ let id=0,done=false;const t0=performance.now(),stop=()=>{if(done)return;done=true;cancelAnimationFrame(id);c.remove();moss.classList.remove('is-turning')},tick=now=>{if(done)return;const t=now-t0;if(t>=ms||!c.isConnected)return stop();{const q=t/ms;paint(x,m,path(q),Math.min(smooth(0,.07,q),smooth(0,.1,1-q)))}id=requestAnimationFrame(tick)};id=requestAnimationFrame(tick);return stop}
+return {load,ready,build,draw,drawRoll,play,css:'.moss-turn{position:absolute;top:0;left:-16%;width:132%;height:100%;max-width:none}.moss-turn.is-roll{top:-20%;height:140%}.moss.is-turning .moss-in>.moss-l,.moss.is-turning .moss-in>.moss-fx{visibility:hidden}'};
 });

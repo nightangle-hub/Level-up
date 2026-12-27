@@ -6,7 +6,7 @@ const TRICKS=[
  {id:'dance',name:'Little dance',ms:2200,burst:'note'},
  {id:'bounce',name:'Big bounce',ms:1700,burst:'leaf'},
  {id:'blush',name:'Shy blush',ms:2200,burst:'heart'},
- {id:'roll',name:'Forward roll',ms:1500,burst:'leaf'},
+ {id:'roll',name:'Forward roll',ms:2050,burst:'leaf'},
  {id:'sneeze',name:'Flower sneeze',ms:1700,burst:'petal'},
  {id:'peek',name:'Peekaboo',ms:2300,burst:'heart'},
  {id:'fireflies',name:'Firefly call',ms:2800,burst:'glow'},
@@ -23,10 +23,11 @@ const timers=new WeakMap(),stopTurn=new WeakMap();
 /* Real turns for a round Moss (moss-turn.js). A small wind up, once all the way round, then a soft settle. */
 const ease=x=>x*x*(3-2*x),FULL=Math.PI*2;
 const TURNS={twirl:{ms:2050,at:t=>t<.05?0:t<.17?-.28*ease((t-.05)/.12):t<.76?-.28+(FULL+.38)*ease((t-.17)/.59):t<.9?FULL+.1*(1-ease((t-.76)/.14)):FULL},
- dance:{ms:2050,at:t=>.8*Math.sin((t-.06)/.86*FULL*1.5)*ease(Math.max(0,Math.min(1,(t-.06)*8,(.92-t)*8)))}};
+ dance:{ms:2050,at:t=>.8*Math.sin((t-.06)/.86*FULL*1.5)*ease(Math.max(0,Math.min(1,(t-.06)*8,(.92-t)*8)))},
+ roll:{ms:1950,roll:true,at:t=>t<.06?0:t<.2?-.22*ease((t-.06)/.14):t<.8?-.22+(FULL+.34)*ease((t-.2)/.6):t<.91?FULL+.12*(1-ease((t-.8)/.11)):FULL}};
 function play(host,id,still=false){const t=byId.get(id),moss=host?.querySelector?.('.moss');if(!t||!moss)return 0;
  clearTimeout(timers.get(moss));moss.querySelector('.moss-burst')?.remove();delete moss.dataset.trick;void moss.offsetWidth;
- const burst=document.createElement('span');burst.className='moss-burst b-'+t.burst+(still?' is-still':'');burst.setAttribute('aria-hidden','true');burst.innerHTML='<i></i>'.repeat(9);moss.appendChild(burst);if(!still){moss.dataset.trick=id;stopTurn.get(moss)?.();const turn=globalThis.MossTurn,path=TURNS[id];if(turn&&path)stopTurn.set(moss,turn.play(moss,path.ms,path.at)||(()=>{}))}
+ const burst=document.createElement('span');burst.className='moss-burst b-'+t.burst+(still?' is-still':'');burst.setAttribute('aria-hidden','true');burst.innerHTML='<i></i>'.repeat(9);moss.appendChild(burst);if(!still){moss.dataset.trick=id;stopTurn.get(moss)?.();const turn=globalThis.MossTurn,path=TURNS[id];if(turn&&path)stopTurn.set(moss,turn.play(moss,path.ms,path.at,path.roll)||(()=>{}))}
  timers.set(moss,setTimeout(()=>{burst.remove();delete moss.dataset.trick},t.ms));return t.ms}
 const S='.moss[data-trick][data-trick]';
 const spots=[[8,70],[20,38],[34,18],[50,8],[66,18],[80,38],[92,70],[0,46],[100,46]];
@@ -48,6 +49,8 @@ ${S}[data-trick=stars] .moss-in{animation-name:mt-stars;animation-duration:2.7s}
 /* His little friend hops along with every trick. */
 .moss[data-trick] .moss-friend{transform-origin:82% 96%;animation:mt-friend .7s ease-in-out .25s 2}
 @keyframes mt-friend{0%,100%{transform:none}20%{transform:scale(1.05,.9)}50%{transform:translateY(-7%) rotate(3deg)}80%{transform:scale(1.04,.93)}}
+.moss.is-turning[data-trick][data-trick][data-trick=roll] .moss-in{animation-name:mt-tumble;animation-duration:1.95s;transform-origin:50% 95%}
+@keyframes mt-tumble{0%,100%{transform:none}14%{transform:scale(1.06,.88)}30%{transform:translateY(-9%)}50%{transform:translateY(-15%)}68%{transform:translateY(-9%)}81%{transform:scale(1.08,.87)}91%{transform:translateY(-2%) scale(.99,1.02)}}
 @keyframes mt-dance{0%,100%{transform:none}12%,44%,76%{transform:translateX(-7%) rotate(-8deg)}28%,60%,90%{transform:translateX(7%) rotate(8deg)}}
 @keyframes mt-bounce{0%,100%{transform:none}14%{transform:scale(1.08,.8)}38%{transform:translateY(-12%) scale(.96,1.05)}60%{transform:scale(1.1,.82)}76%{transform:translateY(-12%)}90%{transform:scale(1.04,.93)}}
 @keyframes mt-blush{0%,100%{transform:none}25%,75%{transform:rotate(-5deg) scale(.95)}35%,55%{transform:rotate(-5deg) scale(.95) translateX(-2%)}45%,65%{transform:rotate(-5deg) scale(.95) translateX(2%)}}
