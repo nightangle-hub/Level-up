@@ -105,9 +105,9 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
     const t = await page.locator('#app').innerText();
     assert(/Sync across devices/i.test(t) || /Settings/i.test(t), 'settings not shown');
   });
-  await ok('bottom bar is Today, Food, Train, Looks (More sits in the header)', async () => {
+  await ok('bottom bar is Today, Food, Train (More sits in the header)', async () => {
     const n = await page.evaluate(() => [...document.querySelectorAll('.bottom button')].map(b => b.innerText.trim().replace(/\s+/g, ' ')));
-    assert.deepStrictEqual(n, ['Today', 'Food', 'Train', 'Looks']);
+    assert.deepStrictEqual(n, ['Today', 'Food', 'Train']);
   });
   await ok('Today keeps the Level strip and This week card accessible', async () => {
     await page.evaluate(() => document.querySelector('[data-page="today"]').click());

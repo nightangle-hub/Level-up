@@ -1,5 +1,11 @@
 # RaiKiba | Shared project status
 
+## One dish, and Looks in the menu, 28 December 2026 (Claude)
+
+- Food opens on one dish (`dishPick` in `index.html`): Cook this, Something else, I cooked this. Changes daily, skips anything cooked in the last 7 days, breakfasts and avoided foods. Quiet on a trip or once a meal is logged. Nothing stored except the meal record. Without saved recipes it offers a starter meal.
+- Bottom bar is Today, Food, Train. Looks is in the menu for the owner only and opens on look tiles (`looksHome`), routines below. Finish routine and Done for today are gone; old ticks stay in the save.
+- Tests: `tests/dish-pick.cjs`, `tests/newcomer.cjs`. Rollback: `3f2383b`.
+
 ## Rewards v4, 27 December 2026 (Claude)
 
 - Each reward type has one job. XP brings things: outfits, little friends and scenes (40 in all, last at 11,000 XP). Training days teach Moss tricks (10, one per milestone, `moss-tricks.js`). After ten tricks a milestone gives the next scene early, as before.
@@ -19,7 +25,7 @@
 - Today picture fills the full width on phones and upright tablets, also after rotating. Page colour and bottom bar reach both edges on tablets.
 - Fixed: finish and milestone pages showed Moss without his outfit; milestone dates read as raw codes; small Edit and recipe tag buttons; open sections could carry over by position between pages.
 
-Checked on Chromium: `rewards`, `next-event`, `postcard`, `today-v2`, `landscape`, `trip-progress`, `training-camp-progression`, `training-camp-staging`, `smoke`, plus a crawl of 120 pages at 390, 600 and 760. Unverified: physical iPhone, live sync. Cache `bloom-zen-v1-today-v2-20261228d`. Rollback: `7d34e23`.
+Checked on Chromium: `rewards`, `next-event`, `postcard`, `today-v2`, `landscape`, `trip-progress`, `training-camp-progression`, `training-camp-staging`, `smoke`, plus a crawl of 120 pages at 390, 600 and 760. Unverified: physical iPhone, live sync. Cache `bloom-zen-v1-today-v2-20261229a`. Rollback: `7d34e23`.
 
 ## Rewards review fixes, 27 December 2026 (Claude)
 

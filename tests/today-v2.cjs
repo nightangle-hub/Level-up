@@ -24,7 +24,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
         nav: [...document.querySelectorAll('.bottom button')].map(b => b.innerText.trim()),
         chips: document.querySelectorAll('.tv [data-action="care-tap"]').length
       }));
-      assert.deepStrictEqual(o, { wide: 0, small: 0, nav: ['Today', 'Food', 'Train', 'Looks'], chips: 8 });
+      assert.deepStrictEqual(o, { wide: 0, small: 0, nav: ['Today', 'Food', 'Train'], chips: 8 });
       for (const [selector, expected] of [['.tv-go', /FOUNDATION|knee/i], ['.tv-xp', /Rewards[\s\S]*Training days/i],
         ['.tv-link:has-text("At home")', /REPS|Rest/i], ['.tv-link:has-text("Easy day")', /./], ['.tv-link:has-text("Pause")', /Trip or break/i], ['#moreMenu', /MORE/i]]) {
         await home(); await page.locator(selector).first().click();

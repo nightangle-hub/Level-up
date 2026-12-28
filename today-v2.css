@@ -1,6 +1,6 @@
 /* Today v2 */
 .app #moreMenu{font-size:18px;line-height:1}
-.app .bottom{grid-template-columns:repeat(4,minmax(0,1fr))}
+.app .bottom{grid-template-columns:repeat(3,minmax(0,1fr))}
 .app .bottom button span{display:flex;justify-content:center}
 .app.today-v2{background:var(--bg);isolation:isolate}
 .app.today-v2 #todayArt{position:fixed;top:-130px;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,430px);background-size:cover;background-position:center;z-index:-1;pointer-events:none}
@@ -70,3 +70,26 @@
 .tv-welcome h2{margin:0 0 4px;font-size:20px}
 .tv-welcome p{margin:0 0 6px;font-size:14px;line-height:1.5}
 .app .tv-welcome button{min-height:44px;margin:4px 0 0;padding:0 18px}
+
+/* One dish, already chosen */
+.dish-pick{margin:4px 0 22px}
+.app .dish-pick-open{display:block;width:100%;margin:0;padding:0;border:0;background:none;box-shadow:none}
+.app .dish-pick-open img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:18px}
+.dish-pick h2{margin:12px 0 2px;font-size:22px;line-height:1.25}
+.dish-pick .small{margin:0}
+.dish-pick-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:12px 0 0}
+.app .dish-pick-row button{width:100%;min-height:50px;margin:0;border-radius:14px}
+.app .dish-pick-row [data-action="open"]{background:var(--accent);color:var(--bg);font-weight:700}
+.app .dish-pick>[data-action="dish-cooked"]{display:block;width:100%;min-height:46px;margin:4px 0 0;border:0;background:none;box-shadow:none;color:var(--text);text-decoration:underline;text-underline-offset:3px}
+.dish-done{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;font-size:15px}
+.app .dish-done button{width:auto;min-height:44px;margin:0;padding:0 6px;border:0;background:none;box-shadow:none;color:var(--text);text-decoration:underline;text-underline-offset:3px}
+/* Looks */
+.look-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 26px}
+.app .look-tile{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:3px;min-width:0;min-height:84px;margin:0;padding:12px;border:1px solid var(--border);border-radius:16px;background:var(--card);box-shadow:none;color:var(--text);text-align:left;white-space:normal}
+.look-tile strong{font-size:15px;line-height:1.3}.look-tile small{font-size:12px;line-height:1.4;color:var(--muted)}
+.look-photo{display:none;width:100%;margin-bottom:6px}.look-tile:has(img[src]) .look-photo{display:block}
+.look-photo img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px}
+.app .looks-more{margin:0 0 6px;font-size:18px}
+#luApp #chips,#luApp details:has(#more),#luApp .row:has(#finish){display:none!important}
+@media(min-width:900px){.look-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.dish-pick{max-width:560px}}
+@media(min-width:700px){.dish-pick{max-width:none;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);column-gap:22px;align-content:start}.dish-pick-open{grid-row:1/6}.app .dish-pick-open img{max-height:210px}.dish-pick h2{margin-top:4px}.dish-pick-row{max-width:420px}.app .dish-pick>[data-action="dish-cooked"]{max-width:420px}}
