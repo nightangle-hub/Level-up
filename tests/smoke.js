@@ -143,11 +143,11 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
     await page.waitForTimeout(600);
     const o = await page.evaluate(() => {
       const chips = [...document.querySelectorAll('[data-action="mood"]')].map(b => b.dataset.mood);
-      return { chips, heading: !!document.querySelector('#content h1') && /What do you feel like/i.test(document.querySelector('#content h1').textContent) };
+      return { chips, heading: !!document.querySelector('#content h1') && /What do you feel like|How about this/i.test(document.querySelector('#content h1').textContent) };
     });
     assert(o.chips.length === 6, '6 mood chips expected, got ' + o.chips.length);
     assert(['quick','light','spicy','soupy','comforting','high-protein'].every(m => o.chips.includes(m)), 'Missing mood chips: ' + o.chips.join(','));
-    assert(o.heading, 'Pick a meal title not "What do you feel like?"');
+    assert(o.heading, 'Food title not "How about this?"');
   });
   await ok('Food shows saved recipes even with no stock, mood chip filters, no false Nothing matches', async () => {
     const R = (id, title, ing) => ({ id, title, ingredients: ing, steps: ['Cook.'], servings: '2', notes: '', createdAt: new Date().toISOString() });

@@ -3559,14 +3559,19 @@ function dishPool(){
  const own=r=>saved&&(ever.has(r.id)||!everydayDraft(r)||everydayEdited(r));
  return {saved,list:[...order(pool.filter(own)),...order(pool.filter(r=>!own(r)))]}}
 const dateKeyOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+/* The few things worth checking at home. Amounts, optional extras and cupboard basics are left out. */
+function dishNeeds(r){
+ const basics=/^(water|salt|pepper|sugar|cornflour|garlic(?: cloves?)?|ginger|pinch of .*|.*\boil|.*\bsauce|.*\bvinegar|.*\bsyrup|.*\bstock|.*\bpaprika|.*\bcumin|.*\boregano|.*\bcinnamon|sesame seeds?|spring onions?|lemon wedge|lime wedge|lemon|lime)$/i;
+ const names=r.ingredients.map(line=>C.parse(line)).filter(i=>i&&!i.optional).map(i=>String(i.name||'').split(/[,(]/)[0].replace(/^[\d\s.\/–-]+/,'').replace(/^(?:tsp|tbsp|cups?|cloves?|sheets?|tins?|cans?|packs?)\s+/i,'').replace(/^(?:grated|minced|chopped|sliced|peeled|boneless|skinless|cooked|canned|crushed|plain|shelled)\s+/i,'').trim()).filter(n=>n&&!basics.test(n.replace(/^(?:grated|minced|fresh)\s+/i,'')));
+ return [...new Set(names)].slice(0,5)}
 function dishPick(){
  if(tripNow())return '';
  const done=(state.cookedMeals||[]).filter(m=>m.date===C.date()).at(-1);
  if(done)return `<p class="dish-done" role="status">Cooked today: ${escape(done.recipeTitle)} ${open('View',foodRecordRoute(done.id))}</p>`;
  const {saved,list}=dishPool();if(!list.length)return '';
  if(pickTurn.day!==C.date())pickTurn={day:C.date(),n:0};
- const r=list[pickTurn.n%list.length],mins=LevelUpFood.recipeMinutes(r),view=saved?'user-recipe-'+r.id:'starter-meal-'+r.key;
- return `<section class="dish-pick" aria-label="A dish for today"><button type="button" class="dish-pick-open" data-action="open" data-view="${escape(view)}" aria-label="Open ${escape(r.title)}">${recipePicture(r,true)}</button><h2>${escape(r.title)}</h2>${mins?`<p class="small">${mins} min</p>`:''}<div class="dish-pick-row">${btn('Cook this','open',`data-view="${escape(view)}"`)}${list.length>1?btn('Something else','dish-next'):''}</div>${saved?btn('I cooked this','dish-cooked',`data-id="${escape(r.id)}"`):''}</section>`}
+ const r=list[pickTurn.n%list.length],mins=LevelUpFood.recipeMinutes(r),needs=dishNeeds(r),view=saved?'user-recipe-'+r.id:'starter-meal-'+r.key;
+ return `<section class="dish-pick" aria-label="A dish for today"><button type="button" class="dish-pick-open" data-action="open" data-view="${escape(view)}" aria-label="Open ${escape(r.title)}">${recipePicture(r,true)}</button><h2>${escape(r.title)}</h2>${mins?`<p class="small">${mins} min</p>`:''}${needs.length?`<p class="dish-needs">You’ll need: ${escape(needs.join(', '))}</p>`:''}<div class="dish-pick-row">${btn('Cook this','open',`data-view="${escape(view)}"`)}${list.length>1?btn('Something else','dish-next'):''}</div>${saved?btn('I cooked this','dish-cooked',`data-id="${escape(r.id)}"`):''}</section>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-action="dish-next"],[data-action="dish-cooked"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
  if(b.dataset.action==='dish-next'){pickTurn.n++;render();content.querySelector('[data-action="dish-next"]')?.focus({preventScroll:true});return}
  const r=state.userRecipes.find(x=>x.id===b.dataset.id);if(!r||foodTodayMeals(r.id).length)return;
@@ -3636,7 +3641,7 @@ detailView=function(v){
   if(window.RAIKIBA_SYNC_CONFIG?.url==='https://preview.invalid'){const sample=state.userRecipes.find(r=>r.id==='preview-tofu');if(sample)for(const r of state.userRecipes){if(r.id!==sample.id&&r.draftKey==='garlic-tofu-bowl'&&F.sameRecipe(sample,r)){const card=t.content.querySelector('[data-view="user-recipe-'+CSS.escape(r.id)+'"]')?.closest('.dinner-result');let heading=card?.previousElementSibling;while(heading&&!heading.matches('h2'))heading=heading.previousElementSibling;card?.remove();if(heading){let next=heading.nextElementSibling,count=0;while(next?.matches('.dinner-result')){count++;next=next.nextElementSibling}const badge=heading.querySelector('.dinner-count');if(badge)badge.textContent=String(count)}}}}
  }
  if(v==='food-tools')t.content.querySelector('[data-view="dinner-request"]')?.remove();
- if(v==='dinner'){polishEverydayCollection(t.content);if(!moods.size&&!recipeQuery&&!everydayOnly){const bar=t.content.querySelector('.food-browse-toolbar');bar?.insertAdjacentHTML('beforebegin',dishPick());bar?.insertAdjacentHTML('afterend',cookAgainRow()+starterRow())}}
+ if(v==='dinner'){polishEverydayCollection(t.content);if(!moods.size&&!recipeQuery&&!everydayOnly){const bar=t.content.querySelector('.food-browse-toolbar');const pick=dishPick();bar?.insertAdjacentHTML('beforebegin',pick);const title=t.content.querySelector('h1');if(title&&pick.startsWith('<section'))title.textContent='How about this?';bar?.insertAdjacentHTML('afterend',cookAgainRow()+starterRow())}}
  if(v.startsWith('user-recipe-'))addEverydayVariations(t.content,v.slice(12));
  if(v!=='recipe-editor')return t.innerHTML;
  t.content.querySelector('.new-recipe-strip')?.remove();t.content.querySelector('.micro')?.remove();

@@ -18,7 +18,7 @@ const meal=(id,recipeId,recipeTitle,date)=>({id,recipeId,recipeVersionId:'legacy
   for(const width of [320,390,844,1280]){
    const page=await open(width,base0());await page.food();await page.flat();const seen=new Set();for(let i=0;i<6;i++){seen.add(await title(page));await page.locator('[data-action="dish-next"]').click()}
    assert.deepStrictEqual([...seen].sort(),['Prawn soup','Tomato noodles'],'cooked this week is left out');
-   const now=await title(page);await page.reload();await page.clock.runFor(500);await page.food();const first=await title(page);await page.reload();await page.clock.runFor(500);await page.food();assert.strictEqual(await title(page),first,'same dish all day');
+   assert.strictEqual(await page.locator('#content h1').innerText(),'How about this?');assert.match(await page.locator('.dish-needs').innerText(),/^You.ll need: rice$/i);const now=await title(page);await page.reload();await page.clock.runFor(500);await page.food();const first=await title(page);await page.reload();await page.clock.runFor(500);await page.food();assert.strictEqual(await title(page),first,'same dish all day');
    await page.locator('.dish-pick-row [data-action="open"]').click();assert.strictEqual(await page.locator('#content h1').innerText(),first);await page.food();
    await page.locator('[data-action="dish-cooked"]').click();const s=Core.validate(await page.saved());assert.strictEqual(s.cookedMeals.length,2);assert.strictEqual(s.cookedMeals[1].recipeTitle,first);assert.strictEqual(await page.locator('.dish-pick').count(),0);assert((await page.locator('.dish-done').innerText()).includes(first));
    await page.locator('.dish-done button').click();assert.match(await page.locator('#content').innerText(),/Meal recorded today/);
