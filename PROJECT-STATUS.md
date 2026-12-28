@@ -3,7 +3,7 @@
 ## One dish, and Looks in the menu, 28 December 2026 (Claude)
 
 - Food opens on one dish (`dishPick` in `index.html`): Cook this, Something else, I cooked this. Changes daily, skips anything cooked in the last 7 days, breakfasts and avoided foods. Quiet on a trip or once a meal is logged. Nothing stored except the meal record. Without saved recipes it offers a starter meal.
-- Recipes are one shelf of picture tiles (`recipeShelf`), most cooked first; the separate Cook it again row is gone. More (`moreHome`) shows level and next reward, then tiles with live facts, then settings.
+- Recipes are one shelf of picture tiles (`recipeShelf`), most cooked first, every saved recipe shown (no hidden variations) and today's pick last; the separate Cook it again row is gone. More (`moreHome`) shows level and next reward, then tiles with live facts, then settings.
 - Bottom bar is Today, Food, Train. Looks is in the menu for the owner only and opens on look tiles (`looksHome`), routines below. Finish routine and Done for today are gone; old ticks stay in the save.
 - Tests: `tests/dish-pick.cjs`, `tests/newcomer.cjs`. Rollback: `3f2383b`.
 
