@@ -46,10 +46,10 @@ const three=()=>[...basic('w1','2026-11-02',0),...basic('w2','2026-11-05',1),...
    await page.locator('[data-walk="60"]').click();await page.locator('[data-walk-step="-5"]').click();assert.strictEqual(await page.locator('#workoutCardioMinutes').inputValue(),'55');assert.strictEqual(await page.locator('[data-walk][aria-pressed=true]').count(),0);
    await page.tap(/^Finish workout/);s=Core.validate(await page.saved());mine=s.trainingLogs.filter(l=>l.date==='2026-11-11'&&!l.voided);
    assert.deepStrictEqual(mine.filter(l=>l.kind==='cardio').map(l=>[l.mode,l.minutes]),[['Walking',55]]);const done=mine.find(l=>l.kind==='session');assert(done.usual&&done.partial===false);assert.strictEqual(mine.filter(l=>l.kind==='set').length,12);
-   await page.food();assert.deepStrictEqual(await page.locator('.cook-again span').allInnerTexts(),['Tomato noodles','Rice bowl']);await page.flat();
-   await page.locator('.cook-again button').first().click();assert.match(await page.locator('#content h1').innerText(),/Tomato noodles/);
+   await page.food();assert.deepStrictEqual(await page.locator('.recipe-tile strong').evaluateAll(b=>b.slice(0,2).map(x=>x.textContent)),['Tomato noodles','Rice bowl']);await page.flat();
+   await page.locator('.recipe-tile').first().click();assert.match(await page.locator('#content h1').innerText(),/Tomato noodles/);
    assert.deepStrictEqual(page.errors,[]);await page.context().close();console.log('PASS your usual '+width);
   }
-  page=await open(390,save(three()));await page.food();assert.strictEqual(await page.locator('.cook-again').count(),0,'nothing cooked, no row');await page.context().close();
+  page=await open(390,save(three()));await page.food();assert(!/Cooked/.test(await page.locator('.recipe-shelf').first().innerText()),'nothing cooked, no counts');await page.context().close();
  }finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e);process.exit(1)});

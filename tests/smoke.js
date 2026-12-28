@@ -167,7 +167,7 @@ const wxNext = async page => { await page.evaluate(() => [...document.querySelec
     await page.evaluate(() => document.querySelector('[data-action="dinner-reset"]')?.click()); await page.waitForTimeout(300);
   });
   await ok('recipe page: tags edit in one tap, delete asks inside the app then removes', async () => {
-    await page.evaluate(() => [...document.querySelectorAll('#content button')].find(e => /Open recipe/.test(e.innerText)).click()); await page.waitForTimeout(600);
+    await page.evaluate(() => document.querySelector('#content .recipe-tile').click()); await page.waitForTimeout(600);
     assert(await page.evaluate(() => document.querySelectorAll('[data-action="recipe-tag"]').length) === 6, 'tag chips missing');
     const before = await page.evaluate(() => document.querySelectorAll('[data-action="recipe-tag"][aria-pressed="true"]').length);
     await page.evaluate(() => document.querySelector('[data-action="recipe-tag"][data-mood="spicy"]').click()); await page.waitForTimeout(500);

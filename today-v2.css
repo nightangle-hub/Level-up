@@ -94,3 +94,32 @@
 #luApp #chips,#luApp details:has(#more),#luApp .row:has(#finish){display:none!important}
 @media(min-width:900px){.look-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.dish-pick{max-width:560px}}
 @media(min-width:700px){.dish-pick{max-width:none;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);column-gap:22px;align-content:start}.dish-pick-open{grid-row:1/7}.app .dish-pick-open img{max-height:210px}.dish-pick h2{margin-top:4px}.dish-pick-row{max-width:420px}.app .dish-pick>[data-action="dish-cooked"]{max-width:420px}}
+
+/* Recipe shelf */
+.shelf-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 0}
+.app .shelf-head h2{margin:0;font-size:22px}
+.app .shelf-head .shelf-add{width:auto;min-height:44px;margin:0;padding:0 16px;border-radius:22px;font-size:14px}
+.app .food-browse-toolbar{display:block;margin:0 0 14px}
+.recipe-shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}
+.app .recipe-tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:3px;min-width:0;margin:0;padding:0;border:0;background:none;box-shadow:none;color:var(--text);text-align:left;white-space:normal}
+.app .recipe-tile .recipe-picture{width:100%;margin:0 0 5px}
+.app .recipe-tile img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:14px}
+.recipe-tile strong{font-size:15px;font-weight:600;line-height:1.35}
+.recipe-tile small{font-size:12.5px;color:var(--muted)}
+.food-more-recipes>summary{min-height:48px;display:flex;align-items:center;margin-top:14px}
+.food-more-recipes>.recipe-shelf{margin-top:10px}
+.app .shelf-tools{display:block;width:auto;min-height:44px;margin:14px auto 0;padding:0 12px;border:0;background:none;box-shadow:none;color:var(--muted);font-size:14px;text-decoration:underline;text-underline-offset:3px}
+/* More */
+.app .more-title{margin:14px 0 14px}
+.app .more-moss{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:176px;margin:0 0 12px;padding:18px;overflow:hidden;border:1px solid var(--border);border-radius:22px;background-color:var(--card);background-size:cover;background-position:center 40%;color:#fff;text-align:left;white-space:normal}
+.app .more-moss::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(14 26 21/.82),rgb(14 26 21/.5) 55%,rgb(14 26 21/.08))}
+.more-moss-text{position:relative;display:flex;flex-direction:column;gap:5px;flex:1 1 0;min-width:0;font-size:14px;line-height:1.4}
+.more-moss-text small{font-size:13px;opacity:.9}.more-moss-text strong{font:400 30px/1.1 Lora,Georgia,serif}
+.more-bar{display:block;height:6px;max-width:170px;margin:5px 0 3px;border-radius:4px;background:rgb(255 255 255/.28);overflow:hidden}.more-bar i{display:block;height:100%;border-radius:4px;background:#d8ecca}
+.more-next{position:relative;flex:0 0 104px;height:104px;border-radius:18px;overflow:hidden;border:2px solid rgb(255 255 255/.55);background:rgb(14 26 21/.45)}.more-next img{display:block;width:100%;height:100%;object-fit:cover}.more-next:not(.is-scene) img{object-fit:contain;padding:8px}
+.more-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 20px}
+.app .more-tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;min-width:0;min-height:112px;margin:0;padding:15px;border:1px solid var(--border);border-radius:18px;background:var(--card);box-shadow:none;color:var(--text);text-align:left;white-space:normal}
+.more-tile small,.more-tile span{font-size:13px;line-height:1.35;color:var(--muted);overflow-wrap:anywhere}
+.more-tile strong{font:400 21px/1.2 Lora,Georgia,serif;overflow-wrap:anywhere}
+.more-tile:last-child:nth-child(odd){grid-column:1/-1}
+@media(min-width:700px){.recipe-shelf{grid-template-columns:repeat(3,minmax(0,1fr))}.app .food-more-recipes{grid-column:1/-1}.more-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.more-tile:last-child:nth-child(odd){grid-column:auto}.app .dinner-saved{display:block}}
