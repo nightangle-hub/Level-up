@@ -507,7 +507,7 @@ timer=setTimeout(()=>fail('Startup is taking too long. Check your connection and
 .app .bottom>button{display:flex!important;align-items:center;flex:none;width:100%;flex-direction:row;justify-content:flex-start;gap:12px;min-height:48px;padding:0 16px;font-size:15px;text-align:left}
 .app .bottom>button span{font-size:18px}
 .app .shell{max-width:920px;margin:0 auto;padding:36px 48px 64px}
-.app .header{position:relative;padding-right:112px}.app .lu-subrow{padding-right:112px}
+.app .header{position:relative}
 #luApp .row:has(#finish){bottom:12px}
 #luApp #main{display:grid;grid-template-columns:minmax(240px,300px) minmax(0,1fr);grid-template-rows:repeat(6,auto) 1fr auto;column-gap:36px;align-items:start}
 #luApp #main>*{grid-column:1}
@@ -525,7 +525,6 @@ timer=setTimeout(()=>fail('Startup is taking too long. Check your connection and
 .app #content>.concept-row{grid-column:auto;margin:0 0 4px}
 .app #content>.concept-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .app #content>.concept-shortcuts>*{margin:0}
-.app .header{padding-right:0}.app .lu-subrow{padding-right:0}
 #luApp #main{grid-template-columns:minmax(280px,340px) minmax(0,1fr)}
 }
 .app .lu-subrow{display:flex;justify-content:flex-end;margin:6px 0 -6px}.app .lu-more{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:999px;padding:8px 14px;font-size:12px}
@@ -1350,11 +1349,13 @@ dinnerRequestView=function(){if(!dinnerRequest.includes('MEALS ALONGSIDE TRAININ
  let keyboardHeight=null;
  const clamp=(n,min,max)=>Math.max(min,Math.min(n,Math.max(min,max)));
  function bounds(){const css=getComputedStyle(document.documentElement),safe=name=>parseFloat(css.getPropertyValue('--rk-safe-'+name))||0;return {width:document.documentElement.clientWidth||innerWidth,height:keyboardHeight||innerHeight,top:safe('top'),bottom:safe('bottom'),left:safe('left'),right:safe('right')}}
- function defaultPosition(){const a=app.getBoundingClientRect();return {left:Math.min(bounds().width,a.right)-68-(root.offsetWidth||56),top:Math.max(14,bounds().top+14)}}
+ /* His home is beside the menu button, at every width. */
+ function defaultPosition(){const m=(document.getElementById('moreMenu')||document.getElementById('theme')).getBoundingClientRect();return {left:m.left-10-(root.offsetWidth||56),top:Math.max(14,bounds().top+14)}}
  function place(){
   const nav=document.querySelector('.bottom'),size=bounds();
   root.classList.remove('buddy-crowded','buddy-autocompact','buddy-docked');
-  if(!Number.isFinite(prefs.left)||!Number.isFinite(prefs.top)){const p=defaultPosition();prefs.left=clamp(p.left,4,size.width-root.offsetWidth-4);prefs.top=clamp(p.top,4,size.height-root.offsetHeight-4);prefs.vw=size.width;persist()}
+  /* Until she drags him somewhere, he goes home whenever the window changes size. */
+  if(!Number.isFinite(prefs.left)||!Number.isFinite(prefs.top)||!drag&&!prefs.dragged&&prefs.top<=40){const p=defaultPosition();prefs.left=clamp(p.left,4,size.width-root.offsetWidth-4);prefs.top=clamp(p.top,4,size.height-root.offsetHeight-4);prefs.vw=size.width;persist()}
   const width=root.offsetWidth,height=root.offsetHeight;
   const moved=!drag&&Number.isFinite(prefs.vw)&&Math.abs(size.width-prefs.vw)>80&&prefs.left+width/2>prefs.vw/2?size.width-prefs.vw:0;
   let left=clamp(prefs.left+moved,size.left+4,size.width-width-size.right-4);
@@ -1388,7 +1389,7 @@ dinnerRequestView=function(){if(!dinnerRequest.includes('MEALS ALONGSIDE TRAININ
  document.addEventListener('levelup-companion-controls',openControls);
  handle.addEventListener('contextmenu',e=>{e.preventDefault();openControls()});
  handle.addEventListener('keydown',e=>{if(e.shiftKey&&e.key==='F10'){e.preventDefault();openControls()}});
- root.addEventListener('click',e=>{const b=e.target.closest('[data-buddy]');if(!b)return;const a=b.dataset.buddy;if(a==='profile'){close();view='companion-rewards';render();return}if(a==='react'){pet();return}if(a==='left'||a==='right'){prefs.side=a;prefs.left=null;prefs.top=null;close();persist();apply();handle.focus()}else if(a==='mini'){prefs.mini=true;close();persist();apply();handle.focus()}else if(a==='hide'){prefs.hidden=true;close();persist();apply();document.getElementById('theme')?.focus()}else{close();handle.focus()}});
+ root.addEventListener('click',e=>{const b=e.target.closest('[data-buddy]');if(!b)return;const a=b.dataset.buddy;if(a==='profile'){close();view='companion-rewards';render();return}if(a==='react'){pet();return}if(a==='left'||a==='right'){prefs.side=a;prefs.left=null;prefs.top=null;prefs.dragged=false;close();persist();apply();handle.focus()}else if(a==='mini'){prefs.mini=true;close();persist();apply();handle.focus()}else if(a==='hide'){prefs.hidden=true;close();persist();apply();document.getElementById('theme')?.focus()}else{close();handle.focus()}});
  motion.addEventListener('change',()=>{prefs.motion=motion.checked;persist();apply()});
  let holdTimer,held=false,scrollLock=null;
  function lockScroll(){if(scrollLock)return;scrollLock={overflow:document.documentElement.style.overflow,x:scrollX,y:scrollY,body:document.body.getAttribute('style')};document.documentElement.style.overflow='hidden';Object.assign(document.body.style,{position:'fixed',top:-scrollLock.y+'px',left:-scrollLock.x+'px',width:'100%'});root.classList.add('buddy-dragging')}
@@ -1396,7 +1397,7 @@ dinnerRequestView=function(){if(!dinnerRequest.includes('MEALS ALONGSIDE TRAININ
  handle.addEventListener('touchmove',e=>{if(drag)e.preventDefault()},{passive:false});
  handle.addEventListener('pointerdown',e=>{if(e.button!==0)return;const r=root.getBoundingClientRect();drag={x:e.clientX,y:e.clientY,left:r.left,top:r.top,moved:false};held=false;suppressClick=false;handle.setPointerCapture(e.pointerId);holdTimer=setTimeout(()=>{if(drag&&!drag.moved){held=true;suppressClick=true;drag=null;unlockScroll();openControls()}},550)});
  handle.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6&&!drag.moved)return;clearTimeout(holdTimer);if(!drag.moved)lockScroll();drag.moved=true;close();const size=bounds();prefs.left=clamp(drag.left+e.clientX-drag.x,4,size.width-root.offsetWidth-4);prefs.top=clamp(drag.top+e.clientY-drag.y,4,size.height-root.offsetHeight-4);drag.left=prefs.left;drag.top=prefs.top;drag.x=e.clientX;drag.y=e.clientY;place()});
- function endDrag(cancelled=false){clearTimeout(holdTimer);if(drag?.moved){prefs.side=prefs.left+34<innerWidth/2?'left':'right';prefs.vw=innerWidth;persist()}if(drag?.moved||held||cancelled)suppressClick=true;drag=null;unlockScroll();place()}
+ function endDrag(cancelled=false){clearTimeout(holdTimer);if(drag?.moved){prefs.dragged=true;prefs.side=prefs.left+34<innerWidth/2?'left':'right';prefs.vw=innerWidth;persist()}if(drag?.moved||held||cancelled)suppressClick=true;drag=null;unlockScroll();place()}
  handle.addEventListener('pointerup',()=>endDrag());handle.addEventListener('pointercancel',()=>endDrag(true));handle.addEventListener('lostpointercapture',()=>{if(drag)endDrag(true)});
  handle.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();prefs.side=e.key==='ArrowLeft'?'left':'right';prefs.left=null;prefs.top=null;persist();place()});
  document.addEventListener('click',e=>{if(!root.contains(e.target)&&!e.target.closest('[data-action="concept-companion-controls"]'))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){close();handle.focus()}});
