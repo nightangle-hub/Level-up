@@ -13,13 +13,13 @@
 - Special days hang one painted branch in any scene (`holiday()` in `moss-scenes.js`, art in `assets/holidays`): Christmas 1 to 26 Dec, Australia Day 26 Jan, Good Friday to Easter Monday, AFL Grand Final and the day before. Grand Final 2027 is 2 October; add later years to `GRAND_FINAL` when announced.
 - Moss style: same Moss, but calm. Slow weight shifts, breath and small warm lights (`moss-burst`), no z z, no squash and stretch, no emoji. Painted leaves and petals (`assets/companion/bits.webp`) only fall in scenes.
 - Taps: one tap is always nod and heart, a second within 6 s is his newest trick, logging something is wink and spark, a finished workout is Little dance (`reply` in `moss-tricks.js`). Not random.
-- New people: without an account or private plan, `openToAll` hides the knee plan, look guides and reference notes, and Today shows one welcome card (`welcomeSeen`). Test: `tests/newcomer.cjs`.
+- New people: without an account or private plan, `openToAll` hides the knee plan, look guides and reference notes, and Today shows one welcome card (`welcomeSeen`). Their recipe book starts empty with six optional starter meals (`STARTER_KEYS`, `starterMealsV1`), never the owner's dishes. Test: `tests/newcomer.cjs`.
 - Moss faces: `lids` (half closed: from 9 pm, when woken at night, and for an hour after a full workout) and `closed` (asleep, or enjoying something). Never swap Moss into separate pieces, use a canvas or put a filter on him while he moves: both attempts glitched on her iPhone. Move the whole picture. `layers/part_*` is unused and can be deleted in a later release.
 - Scenes follow the clock: morning 5 to 10, night 20 to 5, fireworks 31 Dec 18:00 to 1 Jan 03:00 (`mood()` in `moss-scenes.js`). One switch in Rewards. Wide screens use `assets/prizes/<id>.webp`, upright ones `-tall`.
 - Today picture fills the full width on phones and upright tablets, also after rotating. Page colour and bottom bar reach both edges on tablets.
 - Fixed: finish and milestone pages showed Moss without his outfit; milestone dates read as raw codes; small Edit and recipe tag buttons; open sections could carry over by position between pages.
 
-Checked on Chromium: `rewards`, `next-event`, `postcard`, `today-v2`, `landscape`, `trip-progress`, `training-camp-progression`, `training-camp-staging`, `smoke`, plus a crawl of 120 pages at 390, 600 and 760. Unverified: physical iPhone, live sync. Cache `bloom-zen-v1-today-v2-20261228c`. Rollback: `7d34e23`.
+Checked on Chromium: `rewards`, `next-event`, `postcard`, `today-v2`, `landscape`, `trip-progress`, `training-camp-progression`, `training-camp-staging`, `smoke`, plus a crawl of 120 pages at 390, 600 and 760. Unverified: physical iPhone, live sync. Cache `bloom-zen-v1-today-v2-20261228d`. Rollback: `7d34e23`.
 
 ## Rewards review fixes, 27 December 2026 (Claude)
 
