@@ -305,7 +305,7 @@
     const pct = Math.round(b / CAP * 100), mb = b < 1048576 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1048576).toFixed(1) + ' MB', amber = pct >= 80;
     let h = '<p class="small" style="margin:0 0 10px">' + dot(amber ? '#e0b36a' : '#9bbf9f') + 'Saved data: ' + mb + ' of 2 MB (' + pct + ' percent)</p>';
     if (amber) h += '<p class="hint" role="status">Getting full. Remove a few old recipe pictures or export a backup before saving pauses.</p>';
-    if (!meta.session) h += '<p class="hint">Sign in below so a copy is kept in the cloud, in case your phone clears this app.</p>';
+    if (!meta.session) h += '<p class="hint">This is saved on this device only. If you have an account, sign in below to keep a copy. If not, use Export backup now and then.</p>';
     return h;
   }
   function cardHTML() {
@@ -313,7 +313,7 @@
     const field = 'style="margin:8px 0;width:100%;padding:12px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:9px"';
     let h = '<h2 style="margin:0 0 6px">Sync across devices</h2>' + meterHTML();
     if (!meta.session) {
-      h += '<p class="hint">Sign in once on each device. Only your RaiKiba data is stored, in your own Supabase project.</p>';
+      h += '<p class="hint">Sign in once on each device. Only your own account can read your copy.</p>';
       h += '<label for="rkSyncEmail">Email</label><input id="rkSyncEmail" data-sync-field="email" type="email" autocomplete="username" value="' + esc(ui.email) + '" ' + field + '><label for="rkSyncPw">Password</label><input id="rkSyncPw" data-sync-field="password" type="password" autocomplete="current-password" value="' + esc(ui.password) + '" ' + field + '><button class="subtle-button" data-sync="signin" ' + w + '>Sign in</button>';
       if (ui.message) h += '<p class="hint" role="status">' + esc(ui.message) + '</p>';
       return h;

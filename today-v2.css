@@ -66,3 +66,7 @@
 .app.scene-only .tv .tv-card,.app.scene-only .tv .tv-wedding{display:none}
 .app.scene-only .tv .tv-space{min-height:62vh}
 .app.scene-only.today-v2 #todayArt::after{background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 70%,transparent) 0,transparent 260px,transparent 80%,color-mix(in srgb,var(--bg) 45%,transparent))}
+.tv-welcome{margin:4px 0 14px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.tv-welcome h2{margin:0 0 4px;font-size:20px}
+.tv-welcome p{margin:0 0 6px;font-size:14px;line-height:1.5}
+.app .tv-welcome button{min-height:44px;margin:4px 0 0;padding:0 18px}

@@ -3356,7 +3356,7 @@ mainView=function(){
   <button type="button" class="tv-xp" data-action="open" data-view="companion-rewards"><span><b>Level ${xp.level} · Rewards ›</b><b>${xp.towards} / 100 XP</b></span><i role="progressbar" aria-label="XP towards next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${xp.towards}"><i style="width:${xp.towards}%"></i></i></button>
   ${event?open(escape(window.RaiKibaEvents.chip(event,day))+' ›','next-event').replace('class="subtle-button"','class="tv-chip"'):''}
   <div class="tv-space">${lanterns(day)}<button type="button" class="tv-scene" data-scene-toggle aria-pressed="${app.classList.contains('scene-only')}">${app.classList.contains('scene-only')?'Show today':'View scene'}</button></div>
-  <section class="tv-card" aria-label="Today's quest">${reveal}<h1>${escape(title)}</h1><p>${escape(copy)}</p>${primary}<div class="tv-row"><span>${second}</span>${pauseLink}</div>${wedding}</section>
+  <section class="tv-card" aria-label="Today's quest">${firstOpen()?welcomeCard():''}${reveal}<h1>${escape(title)}</h1><p>${escape(copy)}</p>${primary}<div class="tv-row"><span>${second}</span>${pauseLink}</div>${wedding}</section>
   ${care?'<section class="tv-card tv-care"><h2>Kind to self</h2>'+care+'</section>':''}
  </div>`;
 };
@@ -3705,6 +3705,22 @@ render=function(){
  if(!storageBlocked&&MossScenes.unlocked(total,state.earnedScenes).some(item=>!state.earnedScenes?.[item.id]))save();
  beforeSceneRewardRender();
 };
+/* Someone new, with no account and no private plan, only sees what works for them.
+   The look guides, reference notes and knee plan need private storage, so their links are left out. */
+/* The sync script loads after the first drawing, so its saved sign in is read directly. */
+function hasPrivate(){if(window.RK_ROUTINE||kneePlan())return true;try{return !!(localStorage.getItem('raikiba-private-routine')||JSON.parse(localStorage.getItem('raikiba-sync-meta-v1')||'{}')?.session)}catch{return false}}
+function openToAll(html){
+ if(hasPrivate())return html;
+ const t=document.createElement('template');t.innerHTML=html;
+ for(const b of t.content.querySelectorAll('[data-view]'))if(['training-knee','appearance-looks','appearance-care','face-reference','outfit-notes'].includes(b.dataset.view))b.remove();
+ for(const p of t.content.querySelectorAll('p.capture-note,p.routine-note'))if(/^(Sign in \(menu|Before gaming|Let any irritated|Leave actives|Allow about)/.test(p.textContent))p.remove();
+ return t.innerHTML}
+/* First open only: one card, gone after Got it or the first thing logged. */
+function firstOpen(){return !hasPrivate()&&!state.welcomeSeen&&!(state.trainingLogs||[]).length&&!(state.cookedMeals||[]).length}
+function welcomeCard(){const phone=/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone;return `<div class="tv-welcome" role="group" aria-label="Welcome"><h2>Hi, I’m Moss</h2><p>I grow when you do. Train, cook, or be kind to yourself.</p><p>${phone?'First, tap Share, then Add to Home Screen, and open RaiKiba from there. Your phone may clear it otherwise.':'Everything you log stays on this device. Nobody else can see it.'}</p>${btn('Got it','welcome-done')}</div>`}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-action="welcome-done"]'))return;e.preventDefault();e.stopImmediatePropagation();if(commit(s=>{s.welcomeSeen=true}))render()},true);
+const beforeOpenMain=mainView,beforeOpenDetail=detailView;mainView=function(){return openToAll(beforeOpenMain())};detailView=function(v){return openToAll(beforeOpenDetail(v))};
+for(const event of ['raikiba-signed-in','raikiba-signed-out'])document.addEventListener(event,()=>queueMicrotask(()=>render()));
 render();requestAnimationFrame(()=>{animate();window.LevelUpStartup.ready()});if('serviceWorker'in navigator&&['https:','http:'].includes(location.protocol)){navigator.serviceWorker.register('./service-worker.js').catch(()=>{})}
 })();
 </script><script src="levelup-plan.js"></script><script src="levelup-today.js"></script><script src="levelup-path.js?v=4"></script><script src="levelup-ai-receipt.js"></script><script src="levelup-ai-recipe.js"></script><script src="levelup-picture-prompt.js"></script><script src="raikiba-sync.js"></script><script src="raikiba-private.js"></script></body></html>
