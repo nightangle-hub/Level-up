@@ -67,9 +67,9 @@ function html(){
   let xp={level:1,total:0};try{xp=window.BloomCore.trainingXP(state)}catch(e){}
   const tier=rankFor(xp.level),shown=st.rows.filter(r=>r.id==='clear'?tier>=2:true);
   const cleared=shown.filter(r=>r.done&&r.id!=='clear').map(r=>r.label),gate=tier>=2&&st.rows.find(r=>r.id==='clear').done;
-  const rows=shown.map(r=>'<li class="lut-row'+(r.done?' done':'')+'"><span class="lut-name"><b>'+esc(r.id==='clear'?'Clear':r.label)+'</b><small>'+esc(r.detail)+'</small></span><span class="lut-prog">'+(r.id==='clear'?'':bar(Math.min(r.have,r.target),r.target))+'</span><span class="lut-xp">'+(r.done?'Done':'+'+r.xp+' XP')+'</span></li>').join('');
+  const rows=shown.map(r=>'<li class="lut-row'+(r.done?' done':'')+'"><span class="lut-name"><b>'+esc(r.id==='clear'?'Clear':r.label)+'</b><small>'+esc(r.detail)+'</small></span><span class="lut-prog">'+(r.id==='clear'||r.rest?'':bar(Math.min(r.have,r.target),r.target))+'</span><span class="lut-xp">'+(r.done?'Done':r.rest?'':'+'+r.xp+' XP')+'</span></li>').join('');
   checkXp(xp,st.rows);
-  const qrows=shown.filter(r=>r.id!=='clear'),doneN=qrows.filter(r=>r.done).length;
+  const qrows=shown.filter(r=>r.id!=='clear'&&!r.rest),doneN=qrows.filter(r=>r.done).length;
   return '<section id="luToday" class="lut"><style>'+
   '#luToday ul{list-style:none;margin:0;padding:0}#luToday li{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--border)}#luToday .lut-name,#luToday .lut-t{flex:1;min-width:0;display:flex;flex-direction:column}#luToday small{color:var(--muted);font-size:12px;line-height:1.35}'+
   '#luToday .lut-prog{display:flex;gap:5px}#luToday .lut-dot{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--xp,var(--accent));display:block}#luToday .lut-dot.on{background:var(--xp,var(--accent))}#luToday .lut-xp{font-size:12px;color:var(--muted);min-width:52px;text-align:right}#luToday .done .lut-xp{color:var(--xp,var(--accent))}'+

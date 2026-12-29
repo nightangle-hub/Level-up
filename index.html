@@ -1443,7 +1443,7 @@ commit=function(mutator){
 function mistOwned(){return (state.trainingRewardReveals||[]).includes('mist-100')||C.trainingXP(state).mistUnlocked}
 function missionPosition(d){if(d.missionIndex!==undefined)return d.missionIndex;const i=[0,1,2].find(i=>!d.done[i+'-0']&&!d.done[i+'-1']);return i===undefined?3:i}
 function frameMissionArt(figure,name){const data={'Chest press':[60,690,420,425,[[85,790,225,790,'Press',155,770],[225,835,85,835,'Return',155,860]]],'Chest-supported row':[550,225,435,515,[[855,330,740,330,'Pull',795,308],[740,370,855,370,'Return',795,398]]],'Lat pulldown':[55,270,430,365,[[450,330,450,430,'Pull',440,315],[415,430,415,330,'Return',410,465]]],'Dead bug':[130,1150,800,295,[[610,1260,770,1320,'Extend',735,1250],[780,1360,620,1300,'Return',710,1400]]]};const d=data[name];if(!d)return;const [x,y,w,h,arrows]=d,svg=figure.querySelector('svg'),rect=svg.querySelector('clipPath rect');svg.setAttribute('viewBox',[x,y,w,h].join(' '));svg.setAttribute('preserveAspectRatio','xMidYMid meet');for(const [k,v]of Object.entries({x,y,width:w,height:h}))rect.setAttribute(k,v);let overlay='<defs><marker id="mission-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#865a21"/></marker></defs>';if(name==='Chest press')overlay+='<rect x="60" y="690" width="190" height="34" fill="#f5f2e9"/>';for(const [x1,y1,x2,y2,t,tx,ty]of arrows)overlay+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fffdf8" stroke-width="${name==='Dead bug'?12:8}"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#865a21" stroke-width="${name==='Dead bug'?7:4}" marker-end="url(#mission-arrow)"/><text x="${tx}" y="${ty}" text-anchor="middle" font-family="system-ui,sans-serif" font-size="${name==='Dead bug'?26:17}" fill="#684418" stroke="#fffdf8" stroke-width="5" paint-order="stroke">${t}</text>`;svg.insertAdjacentHTML('beforeend',overlay);figure.querySelector('figcaption').textContent='Example setup · slow return, keep breathing.';}
-const XP_RULES=['Exercises: 10 XP each, up to three per workout. Extra sets add none.','Cardio: 10 XP a day, 20 from 30 minutes, 30 from 60 minutes.','Weekly goals: Move 30, Cook 10, Kind to self 5, and 10 more for all three.','Personal best: 10 XP per exercise, once a week.','Training days teach Moss tricks. XP brings outfits, friends and scenes.','Rest never takes XP away. Correcting a record recalculates it.'];
+const XP_RULES=['Exercises: 10 XP each, up to three per workout. Extra sets add none.','Cardio: 10 XP a day, 20 from 30 minutes, 30 from 60 minutes.','Weekly goals: Move 30, Cook 10, Kind to self 5, and 10 more for all three. Cook rests in trip weeks.','Personal best: 10 XP per exercise, once a week.','Training days teach Moss tricks. XP brings outfits, friends and scenes.','Rest never takes XP away. Correcting a record recalculates it.'];
 function realXPLine(){const x=C.trainingXP(state);return `<p class="mission-xp">Level ${x.level} · ${x.towards}/100 XP</p>`}
 /* Which session finished first that day: only that one brought the milestone. Returns a workout id or a home routine letter. */
 function earnedBy(date){
@@ -3489,19 +3489,21 @@ app.addEventListener('click',e=>{
 
 /* Trip or break. A trip keeps XP going with walks and room sessions; a break pauses training. */
 let tripNotice='';
+/* Trips that started are remembered, so a bonus earned while away is never taken back. */
+function keepTrip(s){const t=s.trip,day=C.date();if(!t||t.from>day)return;s.pastTrips=[...(s.pastTrips||[]),{from:t.from,to:t.to<day?t.to:day}].slice(-200)}
 function tripOrBreakView(){
  const t=state.trip,day=C.date(),live=t&&t.to>=day,on=tripNow(day),rest=everydayCare().match(/<details class="today-offline">[\s\S]*?<\/details>|<section class="today-offline-card">[\s\S]*?<\/section>/)?.[0]||'';
  const form=`<form class="ev-form" data-trip-form><label>First day<input type="date" name="from" required value="${escape(live?t.from:'')}"></label><label>Last day<input type="date" name="to" min="${day}" required value="${escape(live?t.to:'')}"></label><button type="submit" class="subtle-button">${live?'Save dates':'Save trip'}</button></form>`;
- return header('Trip or break')+`<section class="ev-hero"><div><h2>${on?'You are on a trip':live?'Trip saved':'Going away?'}</h2><p class="ev-name"><small>${live?escape(progressDate(t.from))+' to '+escape(progressDate(t.to))+'. ':''}Today suggests a walk or a room session instead of the gym. You still earn XP, and it switches off by itself.</small></p></div>${tripNotice?`<p class="small" role="status">${escape(tripNotice)}</p>`:''}${live?`<details><summary>Change dates</summary>${form}</details><button type="button" class="subtle-button" data-trip-end>${on?'End trip now':'Remove trip'}</button>`:form}</section>${rest}`;
+ return header('Trip or break')+`<section class="ev-hero"><div><h2>${on?'You are on a trip':live?'Trip saved':'Going away?'}</h2><p class="ev-name"><small>${live?escape(progressDate(t.from))+' to '+escape(progressDate(t.to))+'. ':''}Today suggests a walk or a room session instead of the gym. You still earn XP, the Cook goal rests, and it switches off by itself.</small></p></div>${tripNotice?`<p class="small" role="status">${escape(tripNotice)}</p>`:''}${live?`<details><summary>Change dates</summary>${form}</details><button type="button" class="subtle-button" data-trip-end>${on?'End trip now':'Remove trip'}</button>`:form}</section>${rest}`;
 }
 app.addEventListener('submit',e=>{
  const form=e.target.closest('[data-trip-form]');if(!form)return;e.preventDefault();
  const d=new FormData(form),trip={from:String(d.get('from')||''),to:String(d.get('to')||'')};
  if(!C.validTrip(trip)||trip.to<C.date())tripNotice='Choose a last day that is today or later, and after the first day.';
- else if(commit(s=>{s.trip=trip}))tripNotice='';
+ else if(commit(s=>{if(s.trip&&s.trip.to<C.date())keepTrip(s);s.trip=trip}))tripNotice='';
  render();
 });
-app.addEventListener('click',e=>{if(!e.target.closest('[data-trip-end]'))return;tripNotice='';commit(s=>{delete s.trip});render()});
+app.addEventListener('click',e=>{if(!e.target.closest('[data-trip-end]'))return;tripNotice='';commit(s=>{keepTrip(s);delete s.trip});render()});
 /* On a trip, use the routine that needs only floor space once it is open, unless another one is already part way. */
 const beforeTripNextHome=nextHome;
 nextHome=function(day=C.date()){

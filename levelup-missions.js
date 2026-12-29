@@ -2,6 +2,7 @@
    Move: 3 days with a training session or cardio, 30 XP. Cook: 2 days with a cooked meal, 10 XP.
    Kind to self: 2 days this week with any care act (rest, water, walk, cat time, fresh air, calm minute, gratitude, reach out), 5 XP.
    Clear bonus: Move + Cook + Kind to self in one week, 10 XP.
+   Weeks with a trip day in them rest the Cook goal: the bonus needs Move + Kind to self, and a cooked meal still counts.
    Monthly photo check: 10 XP per month. Personal best: 10 XP per exercise per week when you beat every earlier set.
    Monthly boss: train on 12 days in a calendar month, 30 XP. Streak: weeks with 3 move days; one missed week a month is forgiven (shield).
    Pauses (holiday, injury) are stored in levelup-missions-v1 and skip streak weeks and shrink the boss target. Weeks start on Monday. Looks and daily care earn no XP. */
@@ -25,11 +26,13 @@ function gather(state,extras,today){
   for(const m of meals)bucket(weeks,weekStart(m.date),'cook',m.date);
   for(const a of extras.careActs||[]){if(!a||!okDate(a.date)||a.date>today)continue;if(!CARE_KINDS.includes(a.kind))continue;bucket(weeks,weekStart(a.date),'care',a.date)}
   return weeks}
-function weekResult(w,mode){
+/* Only trip days that have arrived count, so removing a trip that has not started never takes XP back. */
+function awayWeek(state,ws,today){const end=addDays(ws,6);return [...(Array.isArray(state&&state.pastTrips)?state.pastTrips:[]),state&&state.trip].some(t=>t&&okDate(t.from)&&okDate(t.to)&&t.from<=today&&t.from<=end&&t.to>=ws)}
+function weekResult(w,mode,away){
   const m=MODES[mode]||MODES.normal;
   const have={move:w?w.move.size:0,cook:w?w.cook.size:0,care:w?w.care.size:0};
   const done={move:have.move>=m.move,cook:have.cook>=m.cook,care:have.care>=TARGET.care};
-  const clear=done.move&&done.cook&&done.care;
+  const clear=done.move&&(done.cook||!!away)&&done.care;
   const xp=(done.move?XP.move:0)+(done.cook?XP.cook:0)+(done.care?XP.care:0)+(clear?XP.bonus:0);
   return {have,done,clear,xp}}
 function addDays(s,n){const d=parse(s);d.setDate(d.getDate()+n);return key(d)}
@@ -65,18 +68,18 @@ function statsCalc(state){
 function compute(state,extras,now){
   const today=typeof now==='string'?now:key(now||new Date());
   const weeks=gather(state,extras,today),modes=(extras&&extras.modes)||{};let total=0;
-  for(const w of Object.keys(weeks))total+=weekResult(weeks[w],modeFor(modes,w)).xp;
+  for(const w of Object.keys(weeks))total+=weekResult(weeks[w],modeFor(modes,w),awayWeek(state,w,today)).xp;
   const month=today.slice(0,7),photoMonths=[...new Set(((extras&&extras.photoMonths)||[]).filter(m=>/^\d{4}-\d{2}$/.test(m)&&m<=month))];
   total+=photoMonths.length*XP.photo;
   const pauses=((extras&&extras.pauses)||[]),pb=pbCalc(state,today),boss=bossCalc(weeks,pauses,today),streak=streakCalc(weeks,pauses,today,modes);
   total+=pb.total*XP.pb+boss.xp;
-  const cws=weekStart(today),curMode=modeFor(modes,cws),cm=MODES[curMode],nextMon=addDays(cws,7),cur=weekResult(weeks[cws],curMode),pending=modes[nextMon]&&modes[nextMon]!==curMode?modes[nextMon]:null;
+  const cws=weekStart(today),curMode=modeFor(modes,cws),cm=MODES[curMode],nextMon=addDays(cws,7),away=awayWeek(state,cws,today),cur=weekResult(weeks[cws],curMode,away),pending=modes[nextMon]&&modes[nextMon]!==curMode?modes[nextMon]:null;
   return {total,week:cur,weekStart:cws,mode:curMode,pendingMode:pending,photoDone:photoMonths.includes(month),pb,boss:boss.cur,streak,paused:activePause(pauses,today),stats:statsCalc(state),
     rows:[
       {id:'move',label:'Move',detail:'Train or cardio, '+cm.move+' days',have:cur.have.move,target:cm.move,xp:XP.move,done:cur.done.move},
-      {id:'cook',label:'Cook',detail:cm.cook+(cm.cook===1?' meal':' meals, different days'),have:cur.have.cook,target:cm.cook,xp:XP.cook,done:cur.done.cook},
+      {id:'cook',label:'Cook',rest:away&&!cur.done.cook,detail:away&&!cur.done.cook?'Resting while you’re away':cm.cook+(cm.cook===1?' meal':' meals, different days'),have:cur.have.cook,target:cm.cook,xp:XP.cook,done:cur.done.cook},
       {id:'care',label:'Kind to self',detail:'Any small act on Today, on 2 days',have:cur.have.care,target:TARGET.care,xp:XP.care,done:cur.done.care},
-      {id:'clear',label:'Clear bonus',detail:'Finish all three this week',have:cur.clear?1:0,target:1,xp:XP.bonus,done:cur.clear}]}}
+      {id:'clear',label:'Clear bonus',detail:away?'Finish Move and Kind to self this week':'Finish all three this week',have:cur.clear?1:0,target:1,xp:XP.bonus,done:cur.clear}]}}
 const STORE='levelup-missions-v1',MIN_DINNERS=3;
 function cleanPauses(a){return (Array.isArray(a)?a:[]).filter(p=>p&&okDate(p.from)&&(p.to===null||p.to===undefined||okDate(p.to)&&p.to>=p.from)).map(p=>({from:p.from.slice(0,10),to:p.to?p.to.slice(0,10):null,reason:REASONS.includes(p.reason)?p.reason:'other'})).slice(-40)}
 function cleanTier(t){return Number.isInteger(t)&&t>=1&&t<=6?t:0}
